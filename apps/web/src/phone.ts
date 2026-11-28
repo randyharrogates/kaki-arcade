@@ -63,7 +63,7 @@ export const phoneCopy = {
   unreachable: ['Can’t reach the room', 'We’ll keep trying.'],
   'host-disconnected': ['Host disconnected', 'We’ll rejoin your seat when the host returns.'],
   replaced: ['You’re connected in another tab', 'Use that tab to stay in your seat.'],
-  'hold-over': ['Your seat hold has ended', 'We’re still trying. You can also join again.'],
+  'hold-over': ['Reconnecting to your seat', 'We’re still trying. You can retry now.'],
   'seat-expired': ['Your seat has expired', 'Join again to take a new seat.'],
   'waiting-for-lobby': ['Waiting for the lobby', 'You can join when the current game ends.'],
   'out-of-date': ['This page needs updating', 'Reload to use the current version.'],
@@ -81,7 +81,7 @@ export interface PhoneView {
   resultStats?: { label: string; value: string | number }[];
   gameSourceReceivedMs?: number; gameSourceRevision?: number; gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
   seat: number | null; colour: string; leader: boolean; connected: boolean;
-  notice: string; renaming: boolean; action: 'Try again' | 'Join' | 'Join another room' | 'Join again' | 'Reload' | null;
+  notice: string; renaming: boolean; action: 'Retry now' | 'Try again' | 'Join' | 'Join another room' | 'Join again' | 'Reload' | null;
 }
 export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'code' | 'name' | 'seat' | 'colour' | 'leader' | 'notice' | 'phase'>> = {}): PhoneView {
   if (['removed', 'seat-expired', 'room-gone', 'waiting-for-lobby', 'left'].includes(state)) input = { ...input, seat: null, colour: '', leader: false };
@@ -89,17 +89,17 @@ export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'cod
     state, title: phoneCopy[state][0], detail: state === 'lobby' && (input.phase === 'playing' || input.phase === 'paused') ? 'Watch the TV.' : state === 'lobby' && input.leader ? "Pick a game when everyone’s in." : phoneCopy[state][1], connected: state === 'lobby' || state === 'name-taken' || state === 'name-replaced' || (input.seat !== null && input.seat !== undefined && ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'rename', 'name-not-sent'].includes(state)),
     action: ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'left'].includes(state) ? 'Join'
       : ['removed', 'room-full', 'room-not-found', 'room-gone', 'cannot-connect'].includes(state) ? 'Join another room'
-      : state === 'could-not-connect' ? 'Try again' : state === 'hold-over' || state === 'seat-expired' ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
+      : state === 'could-not-connect' ? 'Try again' : state === 'hold-over' ? 'Retry now' : state === 'seat-expired' ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
 }
 export interface PhoneDependencies {
   browserId?: string | undefined;
-  clock: ReconnectClock; storage: ReconnectStorage;
+  clock: ReconnectClock; storage: ReconnectStorage; recoveryStorage?: ReconnectStorage;
   dial(options: PhoneReconnectDial, feedback: { unreachable(reason?: string): void; retryAfter(ms: number): void; grant?(limited: boolean): void }): { stop(): void };
   lifecycle?: PhoneReconnectOptions['lifecycle'];
 }
 /** Credentials remain in C-05's closure/store; the view contains only public seat details. */
 export function createPhone(deps: PhoneDependencies, codeQuery: string | null, changed: (view: PhoneView) => void) {
-  const store = createPhoneSeatStore(deps.storage);
+  const store = createPhoneSeatStore(deps.storage, deps.recoveryStorage ? { storage: deps.recoveryStorage, now: () => deps.clock.now() } : undefined);
   let view = phoneView('entry', { code: codeQuery ?? '' });
   let connectingTimer: unknown;
   let joinStartedAt = deps.clock.now();
@@ -412,7 +412,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
 
 /** A disconnected held seat keeps its controller and shows reconnecting until the seat expires. */
 export function phoneController(view: PhoneView) {
-  if (view.renaming) return null;
+  if (view.renaming || view.state === 'hold-over') return null;
   // Layouts arrive during host preparation, before the sender accepts game input.
   // Keep the starting screen until the authoritative room enters the session.
   return ((view.phase === 'playing' || view.phase === 'paused') && !view.teamSetup && view.layout || menuScreen(view)) && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;

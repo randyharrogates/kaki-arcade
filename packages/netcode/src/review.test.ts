@@ -204,13 +204,14 @@ async function hostAndPhones(n: number, candidates = 0, stagger = 40) {
     onState: (s, id) => states.push(`${id}:${s}`) });
   await settle(clock);
   const phonePCs: FakePC[] = []; const phoneErrors: string[] = []; const phonePeers: Peer[] = [];
-  const phones = [];
+  const phones = []; const phoneStates: string[] = [];
   for (let i = 0; i < n; i++) { phones.push(createPhoneTransport({ ...base(clock), socket: server.socket,
+    onState: state => phoneStates.push(state),
     code: CODE.toLowerCase().replace(/(....)/, '$1-'),
     factory: () => { const pc = new TricklePC(clock, candidates); phonePCs.push(pc); return pc; },
     onJoined: noop, onPeer: (p) => phonePeers.push(p), onError: (e) => phoneErrors.push(e) })); await settle(clock, stagger); }
   await settle(clock, 5000);
-  return { clock, server, host, hostPCs, hostErrors, states, phones, phonePCs, phoneErrors, phonePeers };
+  return { phoneStates, clock, server, host, hostPCs, hostErrors, states, phones, phonePCs, phoneErrors, phonePeers };
 }
 function connectAll(h: Awaited<ReturnType<typeof hostAndPhones>>): void {
   h.hostPCs.forEach((pc, i) => { const phone = h.phonePCs[i]; if (phone) joinChannels(pc, phone); });
@@ -280,6 +281,7 @@ describe('review: against the real pairing core', () => {
     const hostId = h.server.room.sockets.find((s) => s.role === 'host')?.id ?? '';
     h.server.sever(hostId); await settle(h.clock, 1000);
     expect(h.hostPCs.length).toBe(2);
+    expect(h.phoneStates).not.toContain('closed');
     expect(h.phonePCs.length).toBe(2); // phone must build a new RTCPeerConnection for the new host PC
   });
   it('R8 one rejected candidate does not kill the whole link', async () => {

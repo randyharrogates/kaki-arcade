@@ -105,12 +105,15 @@ export function createPhoneTransport(options: PhoneTransportOptions) {
   let iceExpiresAt = Infinity;
   let refreshing = false;
   let refreshTimer: unknown;
+  let peerGeneration = 0;
   const awaitingIce: Extract<ToPhoneSignal, { t: 'from-host' }>[] = [];
   let joined: Extract<ToPhoneSignal, { t: 'joined' }> | null = null;
   function makePeer(info: Extract<ToPhoneSignal, { t: 'joined' }>): void {
+    const generation = ++peerGeneration;
     peer?.close(); pairing?.discardPeer('');
     peer = createPeer({ ...options, role: 'phone', connectionId: info.peer, ice: info.ice,
       onState(state, connectionId) {
+        if (stopped || generation !== peerGeneration) return;
         if (state === 'closed') pairing?.discardPeer('');
         options.onState(state, connectionId);
       },

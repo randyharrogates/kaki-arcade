@@ -40,6 +40,8 @@ describe('PLAT-007 bounded recovery and plain states', () => {
     expect(r.sent.at(-1)?.t).toBe('resume');
     r.dial.onControl({ v: 1, t: 'refused', reason: 'seat-expired' });
     expect(r.store.read()).toBeNull();
+    expect(r.sent.at(-1)?.t).toBe('resume');
+    r.driver.rejoin(); r.dial.onState('control-open');
     expect(r.sent.at(-1)).toEqual({ v: 1, t: 'hello', name: 'Guest' });
     r.driver.stop(); expect(r.clock.tasks.size).toBe(0);
   });
@@ -55,7 +57,8 @@ describe('PLAT-007 bounded recovery and plain states', () => {
     const r = unit(); r.dial.onState('control-open');
     expect(r.sent.at(-1)).toEqual({ v: 1, t: 'resume', seatToken: SECRET });
     r.dial.onControl({ v: 1, t: 'refused', reason: 'seat-expired' });
-    expect(r.store.read()).toBeNull(); expect(r.sent.at(-1)?.t).toBe('hello');
+    expect(r.store.read()).toBeNull(); expect(r.sent.at(-1)?.t).toBe('resume');
+    r.driver.rejoin(); r.dial.onState('control-open');
     r.dial.onControl({ v: 1, t: 'refused', reason: 'game-running' });
     expect(r.driver.state).toBe('waiting-for-lobby');
     r.dial.onControl({ v: 1, t: 'room', phase: 'lobby', leader: false, players: 1, team: null });
@@ -87,7 +90,7 @@ describe('PLAT-007 bounded recovery and plain states', () => {
 });
 
 describe('PLAT-007 terminal protocol failures', () => {
-  it.each(['bad-message', 'opening-timeout', 'bad-token'])('%s does not retry', reason => {
+  it.each(['bad-message', 'bad-token'])('%s does not retry', reason => {
     const r = unit(); r.dial.onError(reason); r.clock.advance(121000);
     expect(r.driver.state).toBe('cannot-connect'); expect(r.attempts).toHaveLength(1);
     r.driver.stop();
@@ -104,7 +107,7 @@ describe('D-086 phone hold and clock boundaries', () => {
     const r = unit(); r.dial.onError('network-failed'); r.clock.advance(125000);
     expect(r.driver.state).toBe('hold-over');
     r.driver.rejoin(); r.dial.onState('control-open');
-    expect(r.sent.at(-1)).toEqual({ v: 1, t: 'hello', name: 'Guest' });
+    expect(r.sent.at(-1)).toEqual({ v: 1, t: 'resume', seatToken: SECRET });
     r.dial.onState('closed'); r.clock.advance(30000);
     r.dial.onError('room-not-found');
     const count = r.attempts.length; r.clock.advance(600000);
@@ -159,6 +162,45 @@ it('PLAT-011 every join and resume carries the same private browser identity', (
   const r = unit(true, browserId); r.dial.onState('control-open');
   expect(r.sent.at(-1)).toMatchObject({ t: 'resume', browserId });
   r.dial.onControl({ v: 1, t: 'refused', reason: 'seat-expired' });
+  r.driver.rejoin(); r.dial.onState('control-open');
   expect(r.sent.at(-1)).toMatchObject({ t: 'hello', browserId });
   r.driver.stop();
+});
+
+it('PLAT-007 retries displaced signalling admissions with the saved seat token', () => {
+  const r = unit();
+  for (const [reason, delay] of [['opening-timeout', 1000], ['room-full', 2000]] as const) {
+    const prior = r.dial;
+    prior.onError(reason);
+    r.clock.advance(delay);
+    expect(r.dial).not.toBe(prior);
+  }
+  r.dial.onState('control-open');
+  expect(r.sent).toEqual([{v:1, t:'resume', seatToken:SECRET}]);
+  r.driver.stop();
+});
+
+it('PLAT-007 closed tabs recover distinct credentials without persisting nicknames', () => {
+  const clock = new Clock();
+  const phones = [0, 1, 2].map(i => {
+    const storage = new MemoryStorage();
+    const backup = { storage, now: () => clock.now() };
+    const seat = { code: CODE, seatToken: SECRET + String(i), nickname: 'Fern', roomToken: SECRET + String(i + 3), droppedAt: null };
+    const tab = createPhoneSeatStore(new MemoryStorage(), backup);
+    expect(tab.write(seat)).toBe(true);
+    expect([...storage.data.values()].join('')).not.toContain('Fern');
+    return { seat, backup, tab };
+  });
+  for (const { seat, backup, tab } of phones.reverse()) {
+    const reopened = createPhoneSeatStore(new MemoryStorage(), backup);
+    expect(reopened.read()).toEqual({ ...seat, nickname: null });
+    const rotated = { ...seat, roomToken: seat.roomToken + 'x' };
+    tab.write({ ...seat, droppedAt: clock.now() });
+    expect(reopened.write(rotated, true)).toBe(true);
+    tab.write({ ...seat, droppedAt: clock.now() });
+    tab.clear();
+    expect(createPhoneSeatStore(new MemoryStorage(), backup).read()).toEqual({ ...rotated, nickname: null });
+  }
+  clock.advance(12 * 60 * 60 * 1000);
+  for (const {backup} of phones) expect(createPhoneSeatStore(new MemoryStorage(), backup).read()).toBeNull();
 });

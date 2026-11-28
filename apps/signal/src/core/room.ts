@@ -218,6 +218,8 @@ function handleOpening(
             const previous = phones().find((p) => m.roomToken !== null && equalSecret(
               p.roomToken, m.roomToken));
             if (previous) {
+                // A lost replacement acknowledgement must not strand a returning phone in a full room.
+                s.roomToken = previous.roomToken;
                 error(previous.id, 'not-allowed');
                 out.closes.push(previous.id);
                 remove(previous.id);

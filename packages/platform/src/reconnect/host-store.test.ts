@@ -76,7 +76,7 @@ describe('PLAT-009 bounded host persistence and strict restore', () => {
     if (restored?.retryable) throw new Error('Unexpected retryable restore');
     expect(restored?.room).toMatchObject({ phase: 'lobby', leader: 1, allowRunningJoin: false });
     expect(restored?.room.players).toHaveLength(8);
-    expect(restored?.room.players.every(p => p.disconnectedAt === (p.seat === 3 ? 1000 : r.clock.now()))).toBe(true);
+    expect(restored?.room.players.every(p => p.disconnectedAt === (p.seat === 3 && (phase === 'lobby' || phase === 'results') ? 1000 : r.clock.now()))).toBe(true);
     expect(restored?.room.players[0]).toMatchObject({ seat: 1, colour: 0, name: 'Guest 1', team: 'blue' });
     expect(restored?.scores).toEqual(input.scores);
     expect(restored?.results).toEqual(input.results);

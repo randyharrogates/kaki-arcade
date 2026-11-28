@@ -17,6 +17,7 @@ export function phoneBrowserDependencies(baseUrl: string): PhoneDependencies {
     cancel: (id: unknown) => { if (typeof id === 'number') window.clearTimeout(id); } };
   return { clock, browserId: browserIdentity(),
     storage: { getItem: key => sessionStorage.getItem(key), setItem: (key, value) => { sessionStorage.setItem(key, value); }, removeItem: key => { sessionStorage.removeItem(key); } },
+    recoveryStorage: { getItem: key => localStorage.getItem(key), setItem: (key, value) => { localStorage.setItem(key, value); }, removeItem: key => { localStorage.removeItem(key); } },
     lifecycle: { subscribe(receive) {
       const sleep = (): void => { receive('sleep'); };
       const wake = (): void => { receive('wake'); };

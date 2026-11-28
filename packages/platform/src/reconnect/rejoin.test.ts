@@ -118,10 +118,28 @@ it('PLAT-011 sends removed refusal when removal races a pending name choice', ()
   const browserId = 'fresh-browser-123456';
   f.host.receive('fresh', { v: 1, t: 'hello', name: 'New', browserId });
   const claim = { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 2 } };
-  f.host.receive('fresh', claim); f.host.dropped('fresh'); f.attach('pending');
+  f.host.receive('fresh', claim); f.host.dropped('fresh');
+  f.attach('original'); f.host.receive('original', { v: 1, t: 'hello', name: null, browserId: 'private-browser-two' });
+  f.host.dropped('original'); f.attach('pending');
   f.host.receive('pending', { v: 1, t: 'hello', name: 'New', browserId });
   f.host.host({ type: 'remove', seat: 2 });
   f.sent.set('pending', []); f.host.receive('pending', claim);
   expect(f.sent.get('pending')).toContainEqual({ v: 1, t: 'refused', reason: 'removed' });
   expect(f.sent.get('pending')?.some(m => m.t === 'view')).toBe(false); f.host.stop();
+});
+
+it('PLAT-034 restores simultaneous long absences in reverse order after match end', () => {
+  const f = setup();
+  f.host.host({ type: 'phase', phase: 'playing', allowRunningJoin:false });
+  const players = f.host.room.players.slice();
+  for (const p of players) f.host.dropped(p.connectionId);
+  f.clock.advance(4 * 60 * 1000);
+  f.host.host({ type: 'phase', phase: 'results', allowRunningJoin:false });
+  f.clock.advance(60000);
+  for (const p of players.reverse()) {
+    const id = 'replacement-' + p.connectionId;
+    f.attach(id); f.host.receive(id, {v:1,t:'resume',seatToken:p.seatToken,browserId:p.browserId});
+    expect(f.host.room.players.find(player => player.connectionId === id)).toMatchObject({seat:p.seat, name:p.name, colour:p.colour, seatToken:p.seatToken});
+  }
+  f.host.stop();
 });

@@ -113,7 +113,7 @@ export function createReconnectRoom(o: {
       const identity = { browserId: message.t === 'hello' || message.t === 'resume' ? message.browserId : seat?.browserId, connectionId: id, deviceId: seat?.deviceId ?? id,
         ...(seat ? { seat: seat.seat } : {}) };
       let result: RoomResult;
-      if (message.t === 'hello' && !seat && !room.blocked?.some(p => p.browserId && p.browserId === message.browserId || p.claimedBy !== undefined && p.claimedBy === message.browserId || p.formerClaimers?.some(id => id === message.browserId)) && !room.players.some(p => message.browserId && p.browserId === message.browserId) && choices().length) {
+      if (message.t === 'hello' && !seat && !room.blocked?.some(p => p.browserId && p.browserId === message.browserId || p.claimedBy !== undefined && p.claimedBy === message.browserId || p.formerClaimers?.some(id => id === message.browserId)) && !room.players.some(p => message.browserId && (p.browserId === message.browserId || p.claimedBy === message.browserId)) && choices().length) {
         choosing.set(id, { name: message.name, browserId: message.browserId }); offer(id); return;
       }
       if (message.t === 'action' && message.data && typeof message.data === 'object' && !Array.isArray(message.data) && message.data.control === 'rejoin-seat') {

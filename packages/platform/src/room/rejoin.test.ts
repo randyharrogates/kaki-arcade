@@ -24,7 +24,8 @@ it('PLAT-007 lobby still expires after two minutes; running seats stay held unti
   room = applyHostEvent(room, { type: 'expire' }, 200000).state;
   expect(room.players).toHaveLength(1);
   room = applyHostEvent(room, { type: 'phase', phase: 'results', allowRunningJoin: false }, 200000).state;
-  expect(applyHostEvent(room, { type: 'expire' }, 200001).state.players).toHaveLength(0);
+  expect(applyHostEvent(room, { type: 'expire' }, 200001).state.players).toHaveLength(1);
+  expect(applyHostEvent(room, { type: 'expire' }, 320001).state.players).toHaveLength(0);
 });
 it('PLAT-034 crafted claims cannot take a connected seat', () => {
   const room = applyPhoneEvent(createRoom(), first, { type: 'join', name: 'Randy', seatToken: token }, 0).state;

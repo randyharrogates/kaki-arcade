@@ -57,7 +57,7 @@ describe('C-08 phone view (PLAT-002 to PLAT-009, CTRL-008)', () => {
     expect(f.view.state).toBe('too-long'); f.phone.join(CODE, 'Fern'); f.seat('Fern 2'); expect(f.view.notice).toContain('Name taken');
     f.seat('Player 3', true); expect(f.view.notice).toContain('changed'); f.phone.stop();
   });
-  it.each([['room-full', 'room-full'], ['room-not-found', 'room-not-found'], ['room-expired', 'room-not-found'], ['not-allowed', 'entry'], ['bad-token', 'cannot-connect'], ['bad-message', 'cannot-connect'], ['opening-timeout', 'cannot-connect'], ['bad-version', 'out-of-date'], ['unsupported-version', 'out-of-date']])('maps %s to %s', (error, state) => {
+  it.each([['room-full', 'room-full'], ['room-not-found', 'room-not-found'], ['room-expired', 'room-not-found'], ['not-allowed', 'entry'], ['bad-token', 'cannot-connect'], ['bad-message', 'cannot-connect'], ['opening-timeout', 'connecting'], ['bad-version', 'out-of-date'], ['unsupported-version', 'out-of-date']])('maps %s to %s', (error, state) => {
     const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onError(error); expect(f.view.state).toBe(state); f.phone.stop();
   });
   it('shows full for the ninth join, then allows another room', () => {
@@ -85,7 +85,7 @@ describe('C-08 phone view (PLAT-002 to PLAT-009, CTRL-008)', () => {
   });
   it('offers rejoin after the hold and waits for a running game to finish', () => {
     const f = fixture(true); f.dial.onHost(false); f.clock.advance(120001); expect(f.view.state).toBe('hold-over');
-    expect(f.view.action).toBe('Join again'); f.phone.rejoin();
+    expect(f.view.action).toBe('Retry now'); f.phone.rejoin();
     f.dial.onControl({ v: 1, t: 'refused', reason: 'game-running' }); expect(f.view.state).toBe('waiting-for-lobby');
     f.phone.stop();
   });
@@ -133,6 +133,8 @@ it('PLAT-007 publishes seat expiry, then lets the authoritative host seat the re
   const f = fixture(true); f.dial.onState('control-open');
   f.dial.onControl({ v: 1, t: 'refused', reason: 'seat-expired' });
   expect(f.view).toMatchObject({ state: 'seat-expired', action: 'Join again' });
+  expect(f.sent.at(-1)).toMatchObject({ t: 'resume' });
+  f.phone.rejoin(); f.dial.onState('control-open');
   expect(f.sent.at(-1)).toEqual({ v: 1, t: 'hello', name: 'Fern' });
   f.seat(); expect(f.view.state).toBe('lobby'); f.phone.stop();
 });
