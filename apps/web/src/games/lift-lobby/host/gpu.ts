@@ -37,10 +37,11 @@ out vec4 pixel;
 const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
 void main() {
   if(surface.a<0. && float(bayer[(int(gl_FragCoord.x)&3)+4*(int(gl_FragCoord.y)&3)])+.5>(1.+surface.a)*16.) discard;
+  if(surface.a==1.) {pixel=vec4(surface.rgb,1.);return;}
   vec3 normal=normalize(n);
   float diffuse=max(0.,dot(normal,vec3(-.48,.36,.80)));
   float visibility=1.;
-  if(all(greaterThan(shadowCoord,vec3(0.))) && all(lessThan(shadowCoord,vec3(1.)))) {
+  if(diffuse>0. && all(greaterThan(shadowCoord,vec3(0.))) && all(lessThan(shadowCoord,vec3(1.)))) {
     // Depth changes across a filter footprint on a sloped receiver. Compare each tap
     // at its own depth to keep large floors clean without moving shadows off feet.
     vec2 slope=vec2(19./44.*dot(normal,vec3(.6,.8,0.)),17./44.*dot(normal,vec3(-.64,.48,-.60)))/max(diffuse,.12);
@@ -53,7 +54,7 @@ void main() {
   vec3 sky=mix(vec3(.32,.33,.36),vec3(.78,.83,.89),normal.z*.5+.5);
   vec3 irradiance=sky+vec3(.82,.74,.62)*diffuse*visibility;
   vec3 colour=surface.rgb*pow(irradiance,vec3(.4545));
-  pixel=vec4(mix(colour,surface.rgb,max(0.,surface.a)),1.);
+  pixel=vec4(colour,1.);
 }`;
 const depthVertex = `#version 300 es
 ${attributes}

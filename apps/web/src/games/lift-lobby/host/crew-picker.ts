@@ -41,9 +41,9 @@ export function crewBoard() {
   el.hidden = true;
   let previous = '';
   function paint(view: LiftView, localSeat: boolean) {
-    guidance.hidden = !localSeat;
+    if(guidance.hidden===localSeat) guidance.hidden=!localSeat;
     const picks = view.crew;
-    el.hidden = !picks;
+    if(el.hidden===Boolean(picks)) el.hidden=!picks;
     if (!picks) { previous=''; return; }
     const movers = view.arenas.flatMap(a=>a.movers);
     const key = picks.map(p=>[p.seat,p.cursor,p.choice,p.online,movers.find(m=>m.id===p.id)?.name].join(':')).join('/');

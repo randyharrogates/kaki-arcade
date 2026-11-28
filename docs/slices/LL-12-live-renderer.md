@@ -19,3 +19,10 @@ Merge with the LL-11 Blender geometry and LL-13 solid-volume simulation. The int
 The 23 focused tests passed against the physical lowering implementation, including every set-down pose and the exact audio contact time. TypeScript, changed-file ESLint and design lint passed.
 
 Review: clean
+
+
+## Display-sized drawing buffers
+
+The 1080p four-versus-four layout displays each floor at roughly 933 × 525 physical pixels at device-pixel ratio one. Each pane previously rendered 1,440,000 colour pixels, then downsampled them into that space. A 944 × 531 backing store now covers the full pane with its original aspect ratio and multisampling. High-density displays retain up to 1600 × 900 at full detail. The lower-detail cap remains 800 × 450. The crew picker retains the concealed boards’ layout to allocate the final buffers before the first round frame. A resize redraws the last world state, including during a pause.
+
+Unlit seat identifiers and surfaces facing away from the light skip shadow-map reads that contribute zero to their colour. Host status and CSS attributes update when their values change. The integrator owns the repeat hardware measurement.
