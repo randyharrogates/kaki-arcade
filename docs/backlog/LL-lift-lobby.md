@@ -11,3 +11,5 @@ The post-v1 campaign has eight jobs. [Approved rules](../games/lift-lobby.md)
 | Performance and acceptance | LL-008 | Measure worst-case eight-player co-op and versus on the target PC and TV. |
 
 The reviewed implementation covers [environments](../slices/LL-04-environments.md), [movement and grip](../slices/LL-05-mover-motion.md), [simulated contact and original audio](../slices/LL-06-interaction-feedback.md) and [TV presentation and multiplayer route recordings](../slices/LL-07-presentation.md). Recorded runs cover all eight jobs with one, two, four and eight connected movers plus unequal teams. Hardware timing and a fresh crew’s living-room playtest remain open.
+
+LL-08 through LL-10 integrated the neighbourhood crew, the unique phone claims and the eight-controller playtest. The final capture covers reconnect and ready-count clearance at 720p and 1080p.

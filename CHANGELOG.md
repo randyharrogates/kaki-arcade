@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-28 — Lift Lobby
 
+- LL-003, LL-006, LL-008. Eight original neighbourhood animals are selectable on the phones. The TV tracks claims across both teams, and returning phones keep their mover.
+
 - LL-001–008. Rebuilt all eight interiors, animated the moving crew’s hands and feet, and added sound and motion for handoffs, wet wheels, folding counters, lift arrivals and blocked transfers. Crews now select jobs by photograph and receive an illustrated receipt with their actual medal times. [First Flat](uat/evidence/LL-05-mover-motion/merged-build/coop.mp4) · [Team versus](uat/evidence/LL-05-mover-motion/merged-build/versus.mp4)
 
 - Added eight moving jobs for one to eight players with cooperative carrying, throws, loading lifts, timed medals, optional challenges and saved crew records. Team versus gives each crew its own floor.
