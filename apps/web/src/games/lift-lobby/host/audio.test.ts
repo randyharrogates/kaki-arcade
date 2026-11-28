@@ -1,7 +1,9 @@
+import { BUTTON, createTick } from '@kaki/platform/kit';
 import type { Sound } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
-import { initLift } from '../src/rules';
-import { liftStageMusic, playLiftAudio } from './audio';
+import { signal } from '../src/feedback';
+import { advanceLift, initLift } from '../src/rules';
+import { crewEffect, liftStageMusic, playLiftAudio } from './audio';
 
 const sound = () => ({play:vi.fn<Sound['play']>(), getLevel:()=>70, setLevel:vi.fn()});
 const roster = [
@@ -25,6 +27,7 @@ it('starts all eight arrangements and schedules each beat once across frozen vie
 it('lets both crews sound independently and plays the shared warning and finish once', () => {
   const view = initLift(roster,{stage:1},true,null);
   const delivered = {...view,tick:1,remaining:5,arenas:view.arenas.map(a => ({...a,items:a.items.map(i=>({...i,delivered:true}))}))};
+  for(const arena of delivered.arenas) signal(arena,1,'delivery',{x:17,y:7},null,0);
   const mixer = sound();
   playLiftAudio(view,delivered,mixer);
   expect(mixer.play.mock.calls.map(c => c[1])).toEqual(['effects','effects','effects']);
@@ -37,8 +40,75 @@ it('lets both crews sound independently and plays the shared warning and finish 
 it('sounds an obstacle impact even while the crew keeps their grips', () => {
   const view = initLift(roster,{stage:2},true,null);
   const next = {...view,tick:1,arenas:view.arenas.map(a=>({...a,impacts:a.team === 0 ? a.impacts+1 : a.impacts}))};
+  const crew=next.arenas[0]; if (!crew) throw Error('Expected arena');
+  signal(crew,1,'impact',{x:9,y:5},null,0,1);
   const mixer = sound();
   playLiftAudio(view,next,mixer);
   playLiftAudio(next,{...next,tick:2},mixer);
   expect(mixer.play.mock.calls.map(c => c[1])).toEqual(['effects']);
+});
+
+it('suppresses repeated jamb rattle and old events after a skipped render',()=>{
+  const view=initLift(roster,{stage:1},false,null);
+  const arena=view.arenas[0];if(!arena) throw Error('Expected crew');
+  const next={...view,tick:14,arenas:[{...arena}]};
+  const after=next.arenas[0];if(!after)throw Error('Expected crew');
+  signal(after,1,'impact',{x:5,y:5},null,0);
+  signal(after,13,'impact',{x:5,y:5},null,0);
+  const mixer=sound();
+  playLiftAudio(view,next,mixer);
+  expect(mixer.play).not.toHaveBeenCalled();
+  const fresh={...next,tick:15,arenas:[{...after}]};
+  const updated=fresh.arenas[0];if(!updated)throw Error('Expected crew');
+  signal(updated,15,'catch',{x:5,y:5},'one',0);
+  playLiftAudio(next,fresh,mixer);
+  expect(mixer.play.mock.calls.map(c=>c[1])).toEqual(['effects']);
+});
+
+it('prioritises blocked lift feedback over setting down and sounds thrown landings distinctly',()=>{
+  const view=initLift(roster,{stage:3},false,null), before=view.arenas[0];
+  if (!before) throw Error('Missing arena');
+  const a=structuredClone(before), at={x:8,y:5}, step={...view,tick:1};
+  signal(a,1,'land',at,'one',0);signal(a,1,'release',at,'one',0);
+  expect(crewEffect(before,a,0,step)?.cue).toBe('set-down');
+  signal(a,1,'blocked',at,'one',0);
+  expect(crewEffect(before,a,0,step)?.cue).toBe('blocked');
+  const placed=structuredClone(before);
+  signal(placed,1,'land',at,'one',0); signal(placed,1,'delivery',at,null,0);
+  expect(crewEffect(before,placed,0,step)).toMatchObject({cue:'delivery',afterLower:true});
+  const flight=structuredClone(before);signal(flight,1,'land',at,null,0);
+  expect(crewEffect(before,flight,0,step)?.cue).toBe('land');
+  signal(flight,1,'delivery',at,null,0);
+  expect(crewEffect(before,flight,0,step)?.afterLower).toBeUndefined();
+});
+
+it('distinguishes wet and dry footsteps and plays wheel accents only on the ground',()=>{
+  const view=initLift(roster,{stage:7},false,null), before=view.arenas[0];
+  if(!before) throw Error('Missing arena');
+  const a=structuredClone(before),m=a.movers[0],prior=before.movers[0],wheel=a.items.find(i=>i.kind==='trolley');
+  if (!m||!prior||!wheel) throw Error('Missing movers or trolley');
+  const step={...view,tick:18};
+  m.x=4;m.y=7;prior.x=3.95;prior.y=7;
+  expect(crewEffect(before,a,17,step)?.cue).toBe('step');
+  m.x=12;prior.x=11.95;
+  expect(crewEffect(before,a,17,step)?.cue).toBe('wet-step');
+  m.x=prior.x;wheel.x=12;wheel.y=7;wheel.vx=.07;wheel.z=.5;
+  expect(crewEffect(before,a,17,step)).toBeUndefined();
+  wheel.z=0;expect(crewEffect(before,a,17,step)?.cue).toBe('wet-wheel');
+  wheel.x=4;expect(crewEffect(before,a,17,step)?.cue).toBe('wheel');
+});
+
+it('releases a waiting sofa handle without a floor-contact sound',()=>{
+  const view=initLift(roster,{stage:1},false,null), arena=view.arenas[0];
+  const sofa=arena?.items.find(i=>i.kind==='sofa'), mover=arena?.movers[0];
+  if(!arena||!sofa||!mover) throw Error('Expected sofa and mover');
+  mover.x=sofa.x-sofa.w/2-.35; mover.y=sofa.y;
+  const press=createTick({frames:new Map([[mover.id,{
+    pressed:1<<BUTTON.FACE_BOTTOM,held:0,released:0,axes:[0,0,0,0],age:0,seq:0,
+  }]])});
+  const held=advanceLift(view,press), released=advanceLift(held,press);
+  const before=held.arenas[0],after=released.arenas[0];
+  if(!before||!after) throw Error('Expected crew');
+  expect(after.events.filter(e=>e.tick===released.tick).map(e=>e.kind)).toEqual(['release']);
+  expect(crewEffect(before,after,held.tick,released)).toBeUndefined();
 });

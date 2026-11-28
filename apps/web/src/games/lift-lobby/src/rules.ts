@@ -1,3 +1,5 @@
+import { carryMode, eventsOf, gripPoint, impactPoint, signal } from './feedback';
+import type { GripEnd, LiftEvent } from './feedback';
 import { BUTTON } from '@kaki/platform';
 import type { PlayerInfo, StepInputs } from '@kaki/platform';
 import { bodyOf, distanceToBody, inside, overlaps, pointInside } from './geometry';
@@ -27,6 +29,7 @@ export interface Load extends Body {
   vz: number;
 }
 export interface Arena {
+  events: LiftEvent[];
   team: 0 | 1;
   movers: Mover[];
   items: Load[];
@@ -103,7 +106,7 @@ function makeArena(team: 0 | 1, players: readonly PlayerInfo[], stage: Stage, cr
     const { w, h } = FURNITURE[load.kind];
     return { ...load, id, w, h, z: 0, vx: 0, vy: 0, vz: 0, delivered: false, holders: [] };
   });
-  return { team, movers: players.map((p, i) => makeMover(p, stage, i+spawnOffset, false)), items, delivered: 0, total: items.length, score: 0, folded: false, medal: null, challengeMet: true, finishTick: null, startingCrew: players.length, bestTicks: null, impacts: 0, lastImpactTick: -12 };
+  return { team, events: [], movers: players.map((p, i) => makeMover(p, stage, i+spawnOffset, false)), items, delivered: 0, total: items.length, score: 0, folded: false, medal: null, challengeMet: true, finishTick: null, startingCrew: players.length, bestTicks: null, impacts: 0, lastImpactTick: -12 };
 }
 export function initLift(players: readonly PlayerInfo[], settings: LiftSettings, teams: boolean, previous: unknown, seed = 0): LiftState {
   const stage = getStage(settings.stage);
@@ -135,17 +138,27 @@ function liftPair(stage: Stage, p: Point) {
     return [exit, entry] as const;
   return null;
 }
-function transport(body: Body, stage: Stage, arena: Arena, except: number) {
+function transport(body: Body, stage: Stage, arena: Arena, except: number, mover: string, tick: number) {
   const pair = liftPair(stage, body);
-  if (!pair || !inside(body, pair[0]))
-    return;
-  const next = { ...body, x: body.x + pair[1].x - pair[0].x, y: body.y + pair[1].y - pair[0].y };
-  return clear(next, stage, arena, except) ? next : undefined;
+  if (!pair || !inside(body, pair[0])) return;
+  const next = { ...body, x: body.x + pair[1].x-pair[0].x, y: body.y + pair[1].y-pair[0].y };
+  const clearExit = clear(next,stage,arena,except);
+  signal(arena,tick,clearExit ? 'transfer' : 'blocked',body,mover,except<0 ? null : except,0,next);
+  return clearExit ? next : undefined;
+}
+/** Last eligible elapsed tick for each timed medal (60 ticks per second). */
+export function medalTimes(stage: Stage, crew: number) {
+  const allowance = stage.seconds * 60 * Math.max(.60, 1 - (crew - 1) * .045);
+  const lastTick = (ratio: number) => {
+    // Use the scoring comparison at the integer boundary, including floating point rounding.
+    const upper = Math.ceil(allowance * ratio);
+    return upper / allowance <= ratio ? upper : upper - 1;
+  };
+  return {gold:lastTick(.48),silver:lastTick(.75)};
 }
 function setMedal(tick: number, stage: Stage, arena: Arena): Medal {
-  const crewAllowance = Math.max(.60, 1 - (arena.startingCrew - 1) * .045);
-  const ratio = tick / (stage.seconds * 60 * crewAllowance);
-  return ratio <= .48 ? 'gold' : ratio <= .75 ? 'silver' : 'bronze';
+  const limits=medalTimes(stage,arena.startingCrew);
+  return tick<=limits.gold ? 'gold' : tick<=limits.silver ? 'silver' : 'bronze';
 }
 function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number) {
   if (item.holders.length || item.z > 0 || item.delivered)
@@ -155,6 +168,11 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
     item.vx = 0;
     item.vy = 0;
     arena.delivered++;
+    signal(arena,tick,'delivery',item,null,item.id);
+    if (stage.id===6 && item.kind==='table' && !arena.items.some(i=>i.kind==='table' && !i.delivered)) {
+      const piano=arena.items.find(i=>i.kind==='piano');
+      if(piano) signal(arena,tick,'unlock',piano,null,piano.id);
+    }
     arena.score += 100;
     if (stage.id === 4 && item.kind === 'chiller' && arena.items.some(i => i.kind === 'crate' && !i.delivered))
       arena.challengeMet = false;
@@ -176,15 +194,10 @@ function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
     if (item.holders.length >= (heavy ? 2 : 1))
       continue;
     if (heavy) {
-      const c = Math.cos(item.angle), s = Math.sin(item.angle);
-      const position = (p: Point) => (p.x - item.x) * c + (p.y - item.y) * s;
-      const side = Math.sign(position(mover));
-      const handle = { x: item.x + side * c * item.w / 2, y: item.y + side * s * item.w / 2 };
-      if (Math.hypot(mover.x - handle.x, mover.y - handle.y) > 1.0)
-        continue;
-      const other = arena.movers.find(m => m.id === item.holders[0]);
-      if (other && Math.sign(position(other)) === side)
-        continue;
+      const handle=gripPoint(item,mover);
+      if (Math.hypot(mover.x-handle.x,mover.y-handle.y)>1) continue;
+      const partner=arena.movers.find(m=>m.id===item.holders[0]);
+      if (partner && gripPoint(item,partner).end===handle.end) continue;
     }
     const d = distanceToBody(mover, item);
     if (d < distance) {
@@ -194,11 +207,19 @@ function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
   }
   return best;
 }
+function releaseGrip(mover: Mover, item: Load, arena: Arena, tick: number, supported=carryMode(arena,item)) {
+  const handle=gripPoint(item,mover);
+  detach(mover,arena);
+  if ((supported==='carried' || supported==='dolly') && (carryMode(arena,item)==='floor' || carryMode(arena,item)==='waiting')) {
+    signal(arena,tick,'land',item,mover.id,item.id);
+  }
+  signal(arena,tick,'release',handle,mover.id,item.id,handle.end);
+}
 function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: number) {
   const item = mover.holding === null ? undefined : arena.items[mover.holding];
   if (pressed & (1 << BUTTON.FACE_BOTTOM)) {
     if (item) {
-      detach(mover, arena);
+      releaseGrip(mover,item,arena,tick);
       if (!item.holders.length && FURNITURE[item.kind].rolls) {
         item.vx *= .70;
         item.vy *= .70;
@@ -209,7 +230,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
       }
       const pair = liftPair(stage, item);
       if (!item.holders.length && pair && pair[0] === stage.lift?.entry) {
-        const next = transport(item, stage, arena, item.id);
+        const next = transport(item, stage, arena, item.id, mover.id, tick);
         if (next) {
           item.x = next.x;
           item.y = next.y;
@@ -221,9 +242,15 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     }
     else {
       const target = nearest(mover, arena, stage);
+      const touched=target ?? arena.items.find(i=>!i.delivered && distanceToBody(mover,i)<1.02);
+      const handle=touched ? gripPoint(touched,mover) : {...mover,end:0 as const};
+      signal(arena,tick,'reach',handle,mover.id,touched?.id??null,handle.end);
+      if (!target) signal(arena,tick,'miss',handle,mover.id,touched?.id??null,handle.end);
       if (target) {
+        signal(arena,tick,target.z>0 ? 'catch' : 'grip',handle,mover.id,target.id,handle.end,undefined,target.z>0 ? target.z : undefined);
         mover.holding = target.id;
         target.holders.push(mover.id);
+        if (carryMode(arena,target)!=='waiting') signal(arena,tick,'lift',target,mover.id,target.id,handle.end);
         target.z = 0;
         target.vx = 0;
         target.vy = 0;
@@ -233,46 +260,81 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     return;
   }
   if (pressed & (1 << BUTTON.FACE_TOP) && item && !FURNITURE[item.kind].heavy) {
+    const handle=gripPoint(item,mover);
+    signal(arena,tick,'release',handle,mover.id,item.id,handle.end);
     detach(mover, arena);
     item.vx = Math.cos(mover.angle) * .16;
     item.vy = Math.sin(mover.angle) * .16;
     item.vz = .14;
     item.z = .05;
+    signal(arena,tick,'throw',item,mover.id,item.id);
     if (stage.id === 3)
       arena.challengeMet = false;
     return;
   }
   if (pressed & (1 << BUTTON.FACE_RIGHT) && !item) {
-    if (stage.fold && distanceToBody(mover, bodyOf(stage.fold)) < 1.2)
+    if (!arena.folded && stage.fold && distanceToBody(mover, bodyOf(stage.fold)) < 1.2) {
       arena.folded = true;
-    const next = transport(person(mover), stage, arena, -1);
+      signal(arena,tick,'fold',bodyOf(stage.fold),mover.id);
+    }
+    const next = transport(person(mover), stage, arena, -1, mover.id, tick);
     if (next) {
       mover.x = next.x;
       mover.y = next.y;
     }
   }
 }
+// A catch can place a mover partly inside a load's footprint. After release, allow an
+// outward step through that existing overlap while keeping walls and other loads solid.
+function walkClear(from: Point, to: Point, stage: Stage, arena: Arena) {
+  const next = person(to);
+  if (!inside(next,FIELD) || walls(stage).some(w=>overlaps(next,w))
+    || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
+  const prior=person(from);
+  return arena.items.every(item=>{
+    if (item.delivered || !overlaps(next,item)) return true;
+    if (!overlaps(prior,item)) return false;
+    const local = (p: Point) => {
+      const dx=p.x-item.x,dy=p.y-item.y,c=Math.cos(item.angle),s=Math.sin(item.angle);
+      const extent=RADIUS*(Math.abs(c)+Math.abs(s));
+      return Math.min(item.w/2+extent-Math.abs(dx*c+dy*s),item.h/2+extent-Math.abs(dy*c-dx*s),
+        item.w/2*Math.abs(c)+item.h/2*Math.abs(s)+RADIUS-Math.abs(dx),
+        item.w/2*Math.abs(s)+item.h/2*Math.abs(c)+RADIUS-Math.abs(dy));
+    };
+    return local(to)<=local(from) && Math.hypot(to.x-item.x,to.y-item.y)>Math.hypot(from.x-item.x,from.y-item.y);
+  });
+}
 function freeWalk(m: Mover, direction: Point, arena: Arena, stage: Stage) {
   if (direction === still || m.holding !== null)
     return;
   m.angle = Math.atan2(direction.y, direction.x);
   const x = m.x + direction.x * WALK, y = m.y + direction.y * WALK;
-  if (clear(person({ x, y: m.y }), stage, arena))
+  if (walkClear(m,{ x, y: m.y },stage,arena))
     m.x = x;
-  if (clear(person({ x: m.x, y }), stage, arena))
+  if (walkClear(m,{ x: m.x, y },stage,arena))
     m.y = y;
 }
-function impact(arena: Arena, tick: number) {
+function impact(arena: Arena, tick: number, item: Load, contact: Point & {end: GripEnd}) {
+  const last=eventsOf(arena).findLast(e=>e.kind==='impact' && e.item===item.id);
+  if (!last || tick-last.tick>=12) signal(arena,tick,'impact',contact,null,item.id,contact.end);
   if (tick - arena.lastImpactTick >= 12) {
     arena.impacts++;
     arena.lastImpactTick = tick;
   }
 }
+function blocker(body: Body, stage: Stage, arena: Arena, except: number) {
+  return walls(stage).find(w=>overlaps(body,w))
+    ?? (stage.fold && !arena.folded && overlaps(body,bodyOf(stage.fold)) ? bodyOf(stage.fold) : undefined)
+    ?? arena.items.find(i=>i.id!==except && !i.delivered && overlaps(body,i));
+}
 function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, tick: number) {
   const holders = arena.movers.filter(m => m.holding === item.id);
   const connected = arena.movers.filter(m => m.connected).length;
-  if (!holders.length || (FURNITURE[item.kind].heavy && holders.length < 2 && connected > 1))
+  if (!holders.length || (FURNITURE[item.kind].heavy && holders.length < 2 && connected > 1)) {
+    item.vx=0;
+    item.vy=0;
     return;
+  }
   let x = 0, y = 0, spin = 0;
   for (const mover of holders) {
     const v = axis(inputs, mover), rx = mover.x - item.x, ry = mover.y - item.y;
@@ -292,16 +354,22 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
   const speed = (FURNITURE[item.kind].heavy ? (holders.length === 1 ? .52 : .80) : .90) * WALK / holders.length;
   const dx = x * speed, dy = y * speed;
   spin = Math.max(-.055, Math.min(.055, spin));
+  let contact: (Point & {end: GripEnd}) | undefined;
   const attempt = (tx: number, ty: number, rotation: number): boolean => {
     if (!tx && !ty && !rotation)
       return true;
     const next = { ...item, x: item.x + tx, y: item.y + ty, angle: item.angle + rotation };
-    if (!clear(next, stage, arena, item.id))
+    if (!clear(next, stage, arena, item.id)) {
+      contact ??= impactPoint(next,blocker(next,stage,arena,item.id));
       return false;
+    }
     const c = Math.cos(rotation), s = Math.sin(rotation);
     const positions = holders.map(m => ({ x: next.x + (m.x - item.x) * c - (m.y - item.y) * s, y: next.y + (m.x - item.x) * s + (m.y - item.y) * c }));
-    if (!positions.every(p => clear(person(p), stage, arena, item.id)))
+    const blocked = positions.find(p=>!clear(person(p),stage,arena,item.id));
+    if (blocked) {
+      contact ??= impactPoint(next,undefined,blocked);
       return false;
+    }
     holders.forEach((m, i) => { const p = positions[i]; if (p) {
       m.x = p.x;
       m.y = p.y;
@@ -314,7 +382,7 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
   item.vx = 0;
   item.vy = 0;
   if (!attempt(dx, dy, spin)) {
-    impact(arena,tick);
+    impact(arena,tick,item,contact ?? {...item,end:0});
     if (attempt(dx, 0, 0))
       item.vx = dx;
     if (attempt(0, dy, 0))
@@ -336,13 +404,14 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
       item.y = next.y;
     }
     else {
-      impact(arena,tick);
+      impact(arena,tick,item,impactPoint(next,blocker(next,stage,arena,item.id)));
       item.vx = 0;
       item.vy = 0;
     }
     if (item.z > 0) {
       item.vz -= .009;
       item.z = Math.max(0, item.z + item.vz);
+      if (!item.z) signal(arena,tick,'land',item,null,item.id);
     }
     if (!item.z) {
       const drag = stage.wet && pointInside(item, stage.wet) && FURNITURE[item.kind].rolls ? .985 : .85;
@@ -374,10 +443,11 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       if (mover.holding !== null) {
         const item = arena.items[mover.holding];
         if (item) {
+          const prior=old.items[item.id];
+          releaseGrip(mover,item,arena,tick,prior ? carryMode(old,prior) : carryMode(arena,item));
           item.vx = 0;
           item.vy = 0;
         }
-        detach(mover, arena);
       }
       continue;
     }
@@ -389,8 +459,15 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   for (const item of arena.items) {
     if (item.delivered)
       continue;
-    if (item.holders.length)
+    if (item.holders.length) {
+      const prior=old.items[item.id];
+      if (prior?.holders.length) {
+        const was=carryMode(old,prior), now=carryMode(arena,item);
+        if (was==='waiting' && now==='dolly') signal(arena,tick,'lift',item,item.holders[0]??null,item.id);
+        if (was==='dolly' && now==='waiting') signal(arena,tick,'land',item,item.holders[0]??null,item.id);
+      }
       moveHeld(item, arena, stage, inputs, tick);
+    }
     else
       loose(item, arena, stage, tick);
     if (stage.wet && FURNITURE[item.kind].rolls && pointInside(item, stage.wet))
@@ -436,7 +513,20 @@ export function advanceLift(state: LiftState, inputs: StepInputs): LiftState {
   return { ...state, tick, remaining, arenas, over };
 }
 export function leaveLift(state: LiftState, id: string): LiftState {
-  return { ...state, arenas: state.arenas.map(arena => ({ ...arena, movers: arena.movers.filter(m => m.id !== id), items: arena.items.map(i => i.holders.includes(id) ? { ...i, holders: i.holders.filter(h => h !== id), vx: 0, vy: 0 } : i) })) };
+  return {...state,arenas:state.arenas.map(old=>{
+    const leaving=old.movers.find(m=>m.id===id);
+    if (!leaving) return old;
+    const arena={...old,movers:old.movers.filter(m=>m.id!==id),items:[...old.items]};
+    if (leaving.holding!==null) {
+      const original=old.items[leaving.holding];
+      if (original) {
+        const item={...original,holders:[...original.holders],vx:0,vy:0};
+        arena.items[item.id]=item;
+        releaseGrip({...leaving},item,arena,state.tick,carryMode(old,original));
+      }
+    }
+    return arena;
+  })};
 }
 export function joinLift(state: LiftState, player: PlayerInfo): LiftState {
   if (state.arenas.some(a => a.movers.some(m => m.id === player.id)))
