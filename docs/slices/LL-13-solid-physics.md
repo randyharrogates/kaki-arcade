@@ -9,6 +9,8 @@ Requirements LL-009, LL-003, LL-006 and LL-008. All eight venues share determini
 - Four controller-only rehearsals use original venue spawns and production controls. The carton clears the 1.22 m bedroom return, hits the 1.67 m television cabinet, and stays on the .859 m fruit crate. Two carriers move and tilt a sofa, raise both ends and set it down together. The original solo and team route inputs are preserved. Route playback now waits through each controlled set-down and permits rolling cargo to coast onto the lorry.
 - Targeted simulation, control and route tests cover every solo venue, crew sizes in the recorded routes and unequal versus teams. TypeScript, changed-file ESLint and design lint are checked on the issue branch.
 
+Review: clean at `d6772b9cc`. All 68 targeted tests, TypeScript project build, changed-file ESLint and design lint passed.
+
 ## Requests
 
 - Integrator to capture normal renderer UAT and frame strips for the four rehearsals on main, then run the batch hardware and performance checks. The renderer reads cargo pitch, roll and bottom-pivot height, elevated grips, and support-contact release events from the replicated simulation.
