@@ -284,8 +284,14 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   warningArt.ctx.lineJoin='round';
   paintWarning(warningArt.ctx,5,5,SEAT_NUMERAL,TIMBER_WORK_RING.gold);
   warningArt.texture.source.update();
-  const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());const burnWarning=new Sprite(warningArt.texture);burnWarning.visible=false;cue.sprite.addChild(cueRaster.sprite,...art,burnWarning);cueRaster.sprite.visible=false;stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,burnWarning,workingBadge:cueRaster.sprite,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
+  const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());const burnWarning=new Sprite(warningArt.texture);burnWarning.visible=false;cue.sprite.addChild(cueRaster.sprite,...art,burnWarning);cueRaster.sprite.visible=false;stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,burnWarning,workingBadge:cueRaster.sprite,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',rackStock:-1,notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
   // Small, pre-Ready plaque strips; their bounds are already covered by the kitchen rectangle.
+  const washDirections = new Map(levels.map(level => [level.id,level.tiles.map((cell,tile) => {
+    if (cell.kind !== 'station' || cell.stationType !== 'dish-rack') return undefined;
+    const sink = level.tiles.findIndex(s => s.kind === 'station' && s.stationType === 'sink' && s.kitchen === cell.kitchen);
+    if (sink < 0) return undefined;
+    return Math.atan2((Math.floor(sink/level.width)-Math.floor(tile/level.width))*DEPTH,sink%level.width-tile%level.width);
+  })]));
   const labels=levels.flatMap(level=>level.tiles.flatMap((_,index)=>{
     const extinguisher=index===level.extinguisherTile;
     const pass=level.twists?.some(t=>t.kind==='pass-counter'&&t.tiles?.includes(index));
@@ -477,12 +483,17 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card&&card.sprite.visible&&!card.seen&&!card.exiting){card.exiting=true;card.exitAt=tick;card.fromX=card.sprite.x;card.fromY=card.sprite.y;}}
     for(let i=0;i<stations.length;i++){
       const r=stations[i],station=view.stations[i];if(!r)continue;r.sprite.visible=!!station;if(!station){r.cue.sprite.visible=false;r.note.sprite.visible=false;continue;}
-      if (station.type === 'dish-rack' || station.type === 'return-counter') r.sprite.visible = false;
+      if (station.type === 'return-counter') r.sprite.visible = false;
+      const rackStock = station.type === 'dish-rack' ? station.supply.length : -1;
       const rejection=station.rejection===r.rejectionRef?r.rejection:station.rejection?rejectionText(station.rejection):'';
       r.rejectionRef=station.rejection;
-      if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type){
+      if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type||r.rackStock!==rackStock){
         r.ctx.clearRect(0,0,r.canvas.width,r.canvas.height);
-        if (r.sprite.visible) paintStationSymbol(r.ctx,assets,station.type,TILE/2,PLAQUE_Y);
+        r.rackStock = rackStock;
+        const cell = view.level.tiles[station.tile];
+        if (rackStock >= 0 && cell?.kind === 'station') {
+          paintStationSymbol(r.ctx,assets,cell.container ?? 'plate',TILE/2,PLAQUE_Y,rackStock,washDirections.get(view.level.id)?.[station.tile]);
+        } else if (r.sprite.visible) paintStationSymbol(r.ctx,assets,station.type,TILE/2,PLAQUE_Y);
         r.texture.source.update();r.nameLevel=view.level;r.nameTile=station.tile;r.nameType=station.type;
       }
       const cells=filledCells(station.status,station.total?station.progress/station.total:0);

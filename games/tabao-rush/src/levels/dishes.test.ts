@@ -114,6 +114,20 @@ it('guides a cook adding noodles after the broth is already in a bowl', () => {
   expect(instruction()).toBe('✕ Take finished dish');
 });
 
+it('identifies an empty level eight cup rack and names Wash', () => {
+  const level = LEVELS.find(l => l.ordinal === 8);
+  if (!level) throw new Error('Missing full-house stage');
+  const cook = new Cook(level, 'kopi-teh');
+  const rack = cook.rack('cup');
+  cook.go(rack);
+  const supply = cook.state.stations?.[rack]?.supply;
+  if (!supply?.length) throw new Error('Missing stock');
+  const station = cook.state.stations?.[rack];
+  if (!station) throw new Error('Missing cup rack');
+  cook.state = { ...cook.state, stations: { ...cook.state.stations, [rack]: { ...station, supply: [] } } };
+  expect(recipeInstruction(cook.state,'p0')).toBe('Cups empty · Check Wash');
+});
+
 it('guides a level eight cook through washing and returning a used cup', () => {
   const level = LEVELS.find(l => l.ordinal === 8);
   if (!level) throw new Error('Missing full-house stage');

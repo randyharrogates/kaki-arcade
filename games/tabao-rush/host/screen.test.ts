@@ -209,7 +209,7 @@ function scanHotPath(planted?:string){
     'levelChanged||r.type!==station.type||r.status!==station.status||r.fire!==station.fire||r.cells!==cells',
     // Guard covers held identities, station contents/fire/done, level, cook count and order IDs.
     'acceptanceChanged',
-    'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
+    'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type||r.rackStock!==rackStock',
     'r.rejection!==rejection','colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot',
     // DOM picker work runs only before play or once at its exit.
     "view.phase==='pick'||previous.phase==='pick'",
@@ -364,7 +364,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true},
   for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===104).some(c=>c.words.includes(word))).toBe(false);
   const observed=(root as unknown as {__trObserve():{stationSymbols:{operation:string}[];labels:unknown[]}}).__trObserve();
   expect(observed.labels).toEqual([]);
-  expect(observed.stationSymbols.map(s=>s.operation)).toEqual(view.stations.filter(s=>s.type!=='dish-rack'&&s.type!=='return-counter').map(s=>s.type));
+  expect(observed.stationSymbols.map(s=>s.operation)).toEqual(view.stations.filter(s=>s.type!=='return-counter').map(s=>s.type));
   expect(view.stations.every(station=>station.status==='empty')).toBe(true);
   expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(false);
   // Only console backdrop and tutorial fallback allocate full-board canvases.
@@ -1001,7 +1001,7 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
   const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
   const {floorTagRun}=await import('./floor-tags');
   const tagCount=view.level.twists?.flatMap(t=>t.tiles??[]).filter(tile=>floorTagRun(view.level,tile)?.first===tile).length ?? 0;
-  const expected=Number(view.level.extinguisherTile!==undefined)+view.stations.filter(s=>s.type!=='dish-rack'&&s.type!=='return-counter').length;
+  const expected=Number(view.level.extinguisherTile!==undefined)+view.stations.filter(s=>s.type!=='return-counter').length;
   const floorLayer=stage.children.find(s=>s.zIndex===FLOOR_TAG_DEPTH);
   expect(floorLayer).toBeDefined();
   const decals=(floorLayer as unknown as Pixi.Container).children.filter(s=>s.visible);
