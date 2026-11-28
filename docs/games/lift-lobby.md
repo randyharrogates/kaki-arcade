@@ -6,7 +6,7 @@ A moving crew clears Singapore flats, shops and event spaces. Each job begins wi
 
 | ID | Requirement and acceptance |
 |---|---|
-| LL-001 | One to eight phone controllers can play co-op. One shared camera shows the whole job at every crew size. Solo movers can transport a heavy load with a dolly. Bigger crews receive parallel work. |
+| LL-001 | One to eight phone controllers can play co-op. One shared camera introduces the whole job, then frames all active movers and their loads. Solo movers can transport a heavy load with a dolly. Bigger crews receive parallel work. |
 | LL-002 | Two teams compete on equivalent copies of the same job, with one view per team and a shared clock. Objects and deliveries belong to one team. The winning team is determined by delivery performance, with equal results shown as ties. |
 | LL-003 | Players can move, take and release a handle, pivot a load and throw light items. Heavy objects support paired grips. Visible floor contact, grip markers and team/player identifiers communicate what players control. A disconnect releases the absent mover’s grip safely. |
 | LL-004 | All eight jobs are selectable and playable. Their collision geometry, manifest, routes and signature tasks differ. Test solo, two, four and eight players and asymmetric teams. |
@@ -18,11 +18,19 @@ A moving crew clears Singapore flats, shops and event spaces. Each job begins wi
 
 ## Live 3D gameplay
 
-LL-009 applies on all eight stages, to shared co-op and both versus views. Draw the world from live, lit, depth-tested meshes for the building, movers, furniture and fixtures. Menus may use rendered portraits and job photographs. The fixed cutaway camera shows continuous movement in every ground direction. The eight movers share reach, speed and strength.
+LL-009 applies on all eight stages, to shared co-op and both versus views. Draw the world from live, lit, depth-tested meshes for the building, movers, furniture and fixtures. Menus may use rendered portraits and job photographs. The cutaway keeps its viewing angle as it pans across the floor and adjusts its framing to the crew. Players can move continuously in every ground direction. The eight movers share reach, speed and strength.
 
 Furniture occupies a solid volume. Height, support, tilt and orientation come from the authoritative simulation. Gripping lifts a load to the hands. Rotating a sofa can catch its corner on a doorway. Throwing a carton gives it horizontal velocity and a vertical arc. It can strike a raised obstacle or land on another load. A stable stack settles, and removing its support lets it fall. Show floor contact, both carriers’ hands and the moment a load settles. Preserve existing scoring, job-specific mechanics, reconnection, reduced-motion support, music and effects.
 
 Acceptance requires actual gameplay captures of all eight stages in co-op and versus, a paired sofa carry through a doorway, a throw over a low obstacle, a blocked higher obstacle and a box settling on another box. Check depth occlusion and grip attachment from the actual 4v4 camera. Confirm the physical outcomes from the simulation and the visible outcomes from the production renderer. Keep the existing hardware, transfer and frame-time budgets.
+
+### Camera and footwork
+
+Open on the job and its lorry. As the crew clusters, ease closer so hands and handles read clearly. As it spreads, pan and widen in time to keep everyone and their carried loads on screen. Each versus pane follows its own team. Keep the viewing angle, stick directions and HUD stable. Suppress small framing changes when players shuffle in place. Reduced motion uses the stable wide view.
+
+A quick start, sharp turn or brake should register in the mover’s posture. Short boot-contact puffs can emphasize a push-off or a heavy drag. Trigger them from actual travel and let them dissipate at the point of contact. A stationary player produces no trail. Preserve grip attachment and the visibility of feet and furniture handles. Check a solo lorry run, two crews travelling in different directions and eight movers spreading apart.
+
+The developers describe framing every character and limiting how far a level forces the camera out. The owner’s office sequence shows different rooms occupying the centre as play moves. The house sequence shows brief white puffs behind running movers. Our easing, thresholds and particle timings are original implementation choices. [SMG’s camera and animation breakdown](https://store.steampowered.com/news/posts/?appids=996770&enddate=1585570100&feed=steam_community_announcements)
 
 ## Choose a mover
 
@@ -105,7 +113,7 @@ The First Flat sequence above remains the first motion review. For the later job
 
 ## Developer intent and production rules
 
-These findings concern the original *Moving Out*. The earlier sections describe what is visible in its footage. Here the evidence is what SMG, DevM and Team17 say they designed, tested or discarded. The rules in bold are our application to Lift Lobby. The reference supported up to four local players. Eight movers, phone controls, a fixed shared camera, two versus panes and the solo dolly are Lift Lobby decisions. Their readability needs its own evidence. [Publisher’s game description](https://www.team17.com/games/moving-out)
+These findings concern the original *Moving Out*. The earlier sections describe what is visible in its footage. Here the evidence is what SMG, DevM and Team17 say they designed, tested or discarded. The rules in bold are our application to Lift Lobby. The reference supported up to four local players. Eight movers, phone controls, a shared crew-following camera, two versus panes and the solo dolly are Lift Lobby decisions. Their readability needs its own evidence. [Publisher’s game description](https://www.team17.com/games/moving-out)
 
 ### Character animation and visual direction
 

@@ -10,3 +10,7 @@ The four recordings use the production host, original meshes, music and sound ef
 | [Lift and lower a sofa](live-contact/tilt.mp4) | Two movers hold opposite handles. One raises their end, both lift, and then their hands descend with the sofa through floor contact. |
 
 Each clip contains 1080p H.264 video and a two-channel AAC track. Decoded audio peaks range from −13.0 to −10.3 dBFS. Listening on the TCL's own speakers remains part of the owner's playtest.
+
+In two 4v4 recordings, all eight species take turns carrying the sofa. In each pane the pair pivots the long side through the doorway, turns outside, lowers the load and opens its hands. The far mover passes behind the sofa while its player marker stays visible. [First cast](cast/crew-a.mp4) · [Second cast](cast/crew-b.mp4) · [First cast frames](cast/crew-a-doorway.jpg) · [Second cast frames](cast/crew-b-doorway.jpg)
+
+The [stage contact sheet](eight-jobs.webp) shows each co-op job. The [eight-controller campaign report](../LL-01-lift-lobby/first-webgl-1128/REPORT.md) includes both versus arenas for every job, independent crew scoring and the shared results. The [controller-driven delivery frames](phone-delivery-strip.jpg) follow the carton from the flat to the lorry.
