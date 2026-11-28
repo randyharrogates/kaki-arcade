@@ -18,6 +18,7 @@ export interface LiftEvent extends Point {
   toY: number | null;
   z?: number;
   fallSpeed?: number;
+  localContact?: Point;
 }
 const HISTORY = 48;
 /** A replay snapshot recorded before LL-06 has no event history. */
@@ -28,7 +29,9 @@ export function signal(arena: Arena, tick: number, kind: LiftEventKind, point: P
   mover: string | null = null, item: number | null = null, end: GripEnd = 0, destination?: Point, z?: number, fallSpeed?: number) {
   const prior = eventsOf(arena);
   const seq = (prior.at(-1)?.seq ?? 0) + 1;
+  const struck=kind==='impact' ? arena.items.find(i=>i.id===item) : undefined;
   arena.events = [...prior.slice(1 - HISTORY), {
+    ...(struck ? {localContact:localPoint(struck,point)} : {}),
     seq, tick, kind, mover, item, x:point.x, y:point.y, end,
     toX:destination?.x ?? null, toY:destination?.y ?? null, ...(z===undefined ? {} : {z}), ...(fallSpeed===undefined ? {} : {fallSpeed}),
   }];

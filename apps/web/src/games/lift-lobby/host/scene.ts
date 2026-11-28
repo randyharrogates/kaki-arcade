@@ -5,7 +5,7 @@ import { transformPoint } from '../src/volume';
 import { eventsOf } from '../src/feedback';
 import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
-import { makePropMotion } from './prop-motion';
+import { foldPhase, makePropMotion } from './prop-motion';
 import { makeFootwork } from './footwork';
 import { crewIndex } from './crew-motion';
 import { makeMotion, loadPose } from './motion';
@@ -107,8 +107,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     const line=(a:Joint,b:Joint,r:number,c:Vector)=>{add(solid,'round',rod(a,b,r),c);};
     const events=eventsOf(arena);
     if(job.fold) {
-      const frame=events.findLast(e=>e.kind==='fold');
-      const phase=arena.folded ? (reduced || !frame ? 4 : Math.min(4,1+Math.floor(Math.max(0,tick-frame.tick)/4))) : 0;
+      const phase=foldPhase(arena,tick,reduced);
       add(solid,'fold-'+String(phase),pose({x:job.fold.x+job.fold.w/2,y:job.fold.y+job.fold.h/2,z:0}));
     }
     for (const item of arena.items) {
@@ -117,7 +116,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       const transform={...item,z};
       add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
-      props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting',at);
+      props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
       if(mode==='dolly') {
         add(solid,'block',pose(at(0,0,-.07),item.angle,item.pitch,item.roll,item.w*.49,item.h*.54,.045),gold);
         for(const x of [-1,1]) for(const y of [-1,1])

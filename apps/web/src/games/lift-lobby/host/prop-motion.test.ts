@@ -87,3 +87,39 @@ it('marks an outstanding table on a refused piano grip, then lights both piano e
   expect(free.get('round')?.count).toBe(2);
   expect(free.get('round')?.data[12]).not.toBe(free.get('round')?.data[32]);
 });
+it('keeps an impact in furniture space and removes corner tilt on a later placement',()=>{
+  const a=floor(2),table=load(a,'table'),prop=makePropMotion(getStage(2));
+  table.angle=0;
+  signal(a,132,'impact',{x:table.x+1,y:table.y+.42},null,table.id,1);
+  const local=a.events.at(-1)?.localContact;
+  expect(local?.x).toBeCloseTo(1);
+  table.x+=3;table.angle=Math.PI/2;
+  const hit:Queue=new Map();prop.cargo(hit,a,table,table,135,false,1,true);
+  expect(hit.get('furniture-table-top')?.data[2]).toBeLessThan(0);
+  signal(a,150,'land',table,'p0',table.id);
+  const land:Queue=new Map();prop.cargo(land,a,table,table,153,false,1,true);
+  expect(land.get('furniture-table-top')?.data[2]).toBeCloseTo(0);
+  expect(land.get('furniture-table-top')?.data[6]).toBeCloseTo(0);
+});
+it('keeps the latch on the rising leaf seam at every baked phase',()=>{
+  const a=floor(4),stage=getStage(4),prop=makePropMotion(stage),fold=stage.fold;
+  if(!fold) throw Error('Missing stall');
+  a.folded=true;signal(a,140,'fold',fold,'p0');
+  for(const [i,degrees] of [21,43,66,86].entries()) {
+    const q:Queue=new Map();prop.fixtures(q,a,140+i*4,false);
+    const angle=degrees*Math.PI/180;
+    expect(q.get('block')?.data[14]).toBeCloseTo(.90+(fold.h-.28)*.47*Math.sin(angle)+.09*Math.cos(angle));
+  }
+});
+it('holds wheel spin and the fork’s relative heading during airborne turns and in reduced motion',()=>{
+  const item=load(floor(5),'chair');
+  const first=wheelTravel(undefined,item,1,false,false,true);
+  item.x+=.14;
+  const roll=wheelTravel(first,item,2,false,false,true);
+  item.angle+=Math.PI/2;
+  const lifted=wheelTravel(roll,item,3,false,false,false);
+  expect(lifted.heading-lifted.bodyAngle).toBeCloseTo(roll.heading-roll.bodyAngle);
+  expect(lifted.spin).toEqual(roll.spin);
+  const reduced=wheelTravel(roll,item,3,false,true,true);
+  expect(reduced.spin).toBe(0);expect(reduced.heading).toBe(item.angle);
+});
