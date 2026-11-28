@@ -187,6 +187,29 @@ class PipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'PERF-024 round'):
                 p.check(self.root / 'multi/manifest.json')
 
+    def test_card_handoff_charges_native_strip_and_restored_canvases(self):
+        # Use an odd source height to exercise the runtime's ceil on half detail.
+        frame = dict(sourceSize=[176, 231])
+        frames = {name: frame for name in ['card-back', 'card-as', 'card-flip-0']}
+        atlas = dict(set='peek-poker-cards', frames=frames)
+        for detail, w, h in [('full', 176, 231), ('half', 88, 116)]:
+            transferred, extra = p.card_preload_cost([atlas], detail)
+            self.assertGreater(transferred, 0)
+            # Three restored, one masked face, three scratch surfaces and two eight-pose sheets.
+            self.assertEqual(extra, (3 + 1 + 3 + 2 * 8) * w * h * 4)
+        image = Image.new('RGBA', (176, 231), (0, 127, 127, 255))
+        image.save(self.source / 'card.png')
+        config = dict(sets=[dict(id='peek-poker-cards', frames=[
+            dict(id=name, file='card.png') for name in frames])],
+            rounds={'peek-poker': ['peek-poker-cards']})
+        out = self.root / 'cards'
+        manifest = p.pack(config, self.source, out)
+        atlas_bytes = manifest['rounds']['peek-poker']['totals']['full']['gpuBytes']
+        _, added = p.card_preload_cost(manifest['atlases'], 'full')
+        with patch.object(p, 'DECODED', atlas_bytes + added - 1):
+            with self.assertRaisesRegex(ValueError, r'PERF-024 round peek-poker/full.*exceeds by 1 bytes'):
+                p.check(out / 'manifest.json')
+
     def test_schema_and_tampering(self):
         manifest = copy.deepcopy(self.manifest)
         self.assertEqual(manifest['version'], 1)
