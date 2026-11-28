@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUTTON, createTick } from '@kaki/platform/kit';
 import { advanceLift, initLift } from '../src/rules';
-import { gripPoint, signal } from '../src/feedback';
+import { gripPoint, gripPoint3D, signal } from '../src/feedback';
 import { loadPose, makeMotion } from './motion';
 import { crewIndex } from './crew-motion';
 
@@ -42,6 +42,21 @@ describe('world-space mover animation',()=>{
         expect(arm.open).toBe(false);
       }
     }
+  });
+  it('anchors both gloves on a rail tilted in three axes above the lorry deck',()=>{
+    const {arena,sofa,mover}=fixture();
+    const partner=need(arena.movers[1]);
+    sofa.holders=[mover.id,partner.id];mover.holding=sofa.id;partner.holding=sofa.id;
+    sofa.pitch=.14;sofa.roll=-.21;sofa.z=.71;sofa.angle=.61;
+    mover.z=.42;
+    const rig=makeMotion(false)(arena,mover,40);
+    const target=gripPoint3D(sofa,mover);
+    for(const axis of ['x','y','z'] as const)
+      expect((rig.arms[0].tip[axis]+rig.arms[1].tip[axis])/2).toBeCloseTo(target[axis],7);
+    expect(Math.hypot(rig.arms[0].tip.x-rig.arms[1].tip.x,
+      rig.arms[0].tip.y-rig.arms[1].tip.y,rig.arms[0].tip.z-rig.arms[1].tip.z)).toBeCloseTo(.32);
+    expect(Math.abs(rig.arms[0].tip.z-rig.arms[1].tip.z)).toBeGreaterThan(.03);
+    expect(rig.legs[1].tip.z).toBeCloseTo(.42);
   });
   it('lowers the load to its contact shadow before the hands open and the receipt fades',()=>{
     const {arena,sofa,mover}=fixture(),sample=makeMotion(false);

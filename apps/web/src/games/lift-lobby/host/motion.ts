@@ -1,6 +1,7 @@
 import { crewGesture, crewIndex } from './crew-motion';
 import { carryMode, eventsOf, gripPoint, gripPoint3D } from '../src/feedback';
 import type { LiftEvent } from '../src/feedback';
+import { transformPoint } from '../src/volume';
 import { FURNITURE } from '../src/stages';
 import type { Arena, Load, Mover, Point } from '../src/types';
 
@@ -109,7 +110,14 @@ export function makeMotion(reduced:boolean) {
         // The two glove centres straddle the accepted grip along the item's edge.
         const tangent=FURNITURE[target.kind].heavy || handle.end ? gripAngle+Math.PI/2 : gripAngle;
         const handOrder=Math.cos(tangent-(angle+Math.PI/2))>=0 ? 1 : -1;
-        const contact=local(handle,tangent,side*.16*handOrder,0,targetZ);
+        const offset=side*.16*handOrder;
+        let contact=local(handle,tangent,offset,0,targetZ);
+        if (held && heldGrip) {
+          // Both gloves stay on the pitched/rolled rail, including its vertical component.
+          const across=FURNITURE[held.kind].heavy || !!handle.end;
+          const delta=transformPoint({...held,x:0,y:0,z:0},across?0:offset,across?offset:0,0);
+          contact={x:heldGrip.x+delta.x,y:heldGrip.y+delta.y,z:heldGrip.z+delta.z};
+        }
         let reach=1;
         if (released) reach=(1-ease((age-7)/7))*(1-ease((dist(handle,mover)-(savedGrip?.reach??.96))/.30));
         else if (action?.kind==='grip') reach=ease((age+1)/4);

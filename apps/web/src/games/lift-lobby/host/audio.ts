@@ -1,3 +1,4 @@
+import { groundAt } from '../src/volume';
 import { pointInside } from '../src/geometry';
 import type { Arena } from '../src/rules';
 import { FURNITURE, getStage } from '../src/stages';
@@ -222,11 +223,11 @@ export function crewEffect(before: Arena, arena: Arena, previousTick: number, ne
 
   // Do not backfill motion sounds after a gap between renders.
   if (next.over || next.tick-previousTick>=8 || Math.floor(next.tick/18)===Math.floor(previousTick/18)) return;
-  const wet=getStage(next.stage).wet;
+  const {wet,truck}=getStage(next.stage);
   const moving=arena.items.find(i=>{
-    if (i.delivered || i.z!==0 || Math.abs(i.vx)+Math.abs(i.vy)<=.01) return false;
+    if (i.delivered || Math.abs(i.vx)+Math.abs(i.vy)<=.01) return false;
     const support=carryMode(arena,i);
-    return support==='dolly' || support==='floor' && FURNITURE[i.kind].rolls;
+    return support==='dolly' || (support==='floor' && FURNITURE[i.kind].rolls && !i.vz && Math.abs(i.z-groundAt(i,truck))<.025);
   });
   if (moving) return {cue:wet && pointInside(moving,wet) ? 'wet-wheel':'wheel',material:moving.kind};
   const walking=arena.movers.find(m=>{

@@ -22,10 +22,13 @@ export function clipMatrix(right:Vector,up:Vector,eye:Vector,focus:Joint,halfW:n
     right[1]/halfW,up[1]/halfH,-eye[1]/depth,0,right[2]/halfW,up[2]/halfH,-eye[2]/depth,0,
     -dot(right)/halfW,-dot(up)/halfH,dot(eye)/depth,1]);
 }
-export const cameraRight:Vector=[Math.cos(Math.PI/9),-Math.sin(Math.PI/9),0];
-const elevation=40*Math.PI/180,azimuth=Math.PI/9;
-export const cameraUp:Vector=[-Math.sin(azimuth)*Math.sin(elevation),-Math.cos(azimuth)*Math.sin(elevation),Math.cos(elevation)];
-export const cameraEye:Vector=[Math.sin(azimuth)*Math.cos(elevation),Math.cos(azimuth)*Math.cos(elevation),Math.sin(elevation)];
-export const camera=clipMatrix(cameraRight,cameraUp,cameraEye,{x:10.12,y:6.72,z:.53},800/61,450/61,64);
+/** Orthographic cutaway camera; both crews use the same lens and world scale. */
+export function roomCamera(azimuth=Math.PI/9,elevation=40*Math.PI/180) {
+  const right:Vector=[Math.cos(azimuth),-Math.sin(azimuth),0];
+  const up:Vector=[-Math.sin(azimuth)*Math.sin(elevation),-Math.cos(azimuth)*Math.sin(elevation),Math.cos(elevation)];
+  const eye:Vector=[Math.sin(azimuth)*Math.cos(elevation),Math.cos(azimuth)*Math.cos(elevation),Math.sin(elevation)];
+  return {right,up,eye,matrix:clipMatrix(right,up,eye,{x:10.12,y:6.72,z:.53},800/61,450/61,64)};
+}
+export const gameCamera=roomCamera();
 export const sun:Vector=[-.48,.36,.8];
 export const light=clipMatrix([.6,.8,0],[-.64,.48,-.60],sun,{x:10,y:7,z:1},19,17,44);

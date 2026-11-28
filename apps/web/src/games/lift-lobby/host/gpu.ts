@@ -1,5 +1,5 @@
 import type { Mesh } from './live-mesh';
-import { camera, light } from './transforms';
+import { gameCamera, light } from './transforms';
 import type { Matrix, Vector } from './transforms';
 
 const attributes = `
@@ -38,10 +38,13 @@ void main() {
   float diffuse=max(0.,dot(normal,vec3(-.48,.36,.80)));
   float visibility=1.;
   if(all(greaterThan(shadowCoord,vec3(0.))) && all(lessThan(shadowCoord,vec3(1.)))) {
-    float depth=shadowCoord.z-max(.00018,.001*(1.-diffuse));
+    // Depth changes across a filter footprint on a sloped receiver. Compare each tap
+    // at its own depth to keep large floors clean without moving shadows off feet.
+    vec2 slope=vec2(19./44.*dot(normal,vec3(.6,.8,0.)),17./44.*dot(normal,vec3(-.64,.48,-.60)))/max(diffuse,.12);
+    float depth=shadowCoord.z-.00014-.65*texel*(abs(slope.x)+abs(slope.y));
     visibility=0.;
     for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) {
-      visibility+=texture(shadows,vec3(shadowCoord.xy+vec2(x,y)*texel,depth))/9.;
+      visibility+=texture(shadows,vec3(shadowCoord.xy+vec2(x,y)*texel,depth+dot(slope,vec2(x,y)*texel)))/9.;
     }
   }
   vec3 sky=mix(vec3(.32,.33,.36),vec3(.78,.83,.89),normal.z*.5+.5);
@@ -58,7 +61,6 @@ void main() {}`;
 
 function program(gl:WebGL2RenderingContext,vs:string,fs:string) {
   const p=gl.createProgram();
-  if (!p) throw new Error('Cannot allocate Lift Lobby material');
   for (const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]] as const) {
     const shader=gl.createShader(type);
     if (!shader) throw new Error('Cannot allocate Lift Lobby shader');
@@ -75,7 +77,6 @@ function program(gl:WebGL2RenderingContext,vs:string,fs:string) {
 
 function depthTarget(gl:WebGL2RenderingContext,size:number) {
   const texture=gl.createTexture(), framebuffer=gl.createFramebuffer();
-  if (!framebuffer || !texture) throw new Error('Cannot allocate Lift Lobby shadow map');
   gl.bindTexture(gl.TEXTURE_2D,texture);
   gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
@@ -102,7 +103,6 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
   let staging=new Float32Array(640);
   for (const [name,data] of meshes) {
     const vao=gl.createVertexArray(),vertices=gl.createBuffer(),indices=gl.createBuffer(),instances=gl.createBuffer();
-    if (!vao||!vertices||!indices||!instances) throw new Error('Cannot allocate Lift Lobby geometry');
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,vertices); gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);
     gl.vertexAttribPointer(0,3,gl.SHORT,false,12,0);
@@ -148,7 +148,7 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
     return triangles;
   }
   return {
-    render(stage:Queue,solid:Queue,labels:Queue,view=camera) {
+    render(stage:Queue,solid:Queue,labels:Queue,view=gameCamera.matrix) {
       gl.useProgram(depth);
       gl.uniformMatrix4fv(shadowProjection,false,light);
       gl.viewport(0,0,size,size);

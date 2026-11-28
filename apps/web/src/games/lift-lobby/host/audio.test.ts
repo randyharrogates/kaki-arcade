@@ -98,6 +98,15 @@ it('distinguishes wet and dry footsteps and plays wheel accents only on the grou
   wheel.x=4;expect(crewEffect(before,a,17,step)?.cue).toBe('wheel');
 });
 
+it('plays a wheel instead of footsteps when a solo mover brings an elevated dolly up the lorry ramp',()=>{
+  const view=initLift(roster.slice(0,1),{stage:1},false,null);
+  const before=view.arenas[0],a=structuredClone(before);
+  if(!before || !a) throw Error('Missing arena');
+  const sofa=a.items.find(item=>item.kind==='sofa'),m=a.movers[0];
+  if(!sofa || !m) throw Error('Missing mover or sofa');
+  sofa.holders=[m.id];m.holding=sofa.id;sofa.z=.27;sofa.vx=.06;m.x+=.06;
+  expect(crewEffect(before,a,17,{...view,tick:18})?.cue).toBe('wheel');
+});
 it('releases a waiting sofa handle without a floor-contact sound',()=>{
   const view=initLift(roster,{stage:1},false,null), arena=view.arenas[0];
   const sofa=arena?.items.find(i=>i.kind==='sofa'), mover=arena?.movers[0];

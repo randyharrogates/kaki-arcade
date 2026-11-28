@@ -6,7 +6,7 @@ import type { RoomArt } from './artwork';
 import { makeScene } from './scene';
 
 export async function loadBenchmarkAssets(detail: 'full' | 'half') {
-  return { images: await prepareArt(8,detail === 'half'), detail };
+  return { images: await prepareArt(8), detail };
 }
 export const benchmarkScene: NonNullable<MountedHostScreen['benchmarkScene']> = (root, opts) => {
   const { images,detail } = opts.assets as { images: RoomArt; detail: 'full' | 'half' };

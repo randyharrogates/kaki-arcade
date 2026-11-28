@@ -157,7 +157,7 @@ export const LiftScreen: MountedHostScreen = {
               const cargo = node('span','ll-cargo');
               const icon = node('i','ll-cargo-icon');
               // A CSS window on the decoded game atlas keeps the manifest tied to the actual load.
-              const row = art.furnitureRows[kind] ?? 0;
+              const row = art.furnitureRows[kind];
               icon.style.setProperty('--ll-cell-row',String(row));
               cargo.append(icon,node('span','ll-cargo-name',FURNITURE[kind].name + (amount > 1 ? ' ×' + String(amount) : '')));
               p.manifest.append(cargo);
@@ -196,17 +196,17 @@ export const LiftScreen: MountedHostScreen = {
       if (v.crew) {
         panels = []; paint(opts); registerChrome();
         // Decode this job while picking. The ready gate and the live floor share the cached images.
-        await prepareArt(v.stage,opts.detail === 'half');
+        await prepareArt(v.stage);
         return;
       }
       panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));
       paint(opts);
-      const images = await prepareArt(v.stage,opts.detail === 'half');
+      const images = await prepareArt(v.stage);
       if (version !== request) return;
       for (const p of panels) {
         p.hero.src = images.receipt.src;
         p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
-        p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections ?? art.cell.directions));
+        p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections));
         p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * .5)));
         p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
       }

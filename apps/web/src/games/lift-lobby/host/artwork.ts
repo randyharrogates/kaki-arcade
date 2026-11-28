@@ -1,3 +1,4 @@
+import { gameCamera } from './transforms';
 import manifest from './art/manifest.json';
 import { getStage } from '../src/stages';
 import { blockMesh, decodeMesh, roundedMesh } from './live-mesh';
@@ -32,7 +33,7 @@ function mesh(name:string) {
   return pending;
 }
 // Detail changes framebuffer and shadow resolution. Both modes use the same solid models.
-export async function prepareArt(stage:number,_half=false) {
+export async function prepareArt(stage:number) {
   const job=getStage(stage);
   const names=new Set(['stage-'+String(job.id),'boot','glove-left-open','glove-right-open','glove-left-closed','glove-right-closed']);
   for (let i=0;i<8;i++) names.add('trunk-'+String(i));
@@ -51,5 +52,7 @@ export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;
 
 // The contact-sheet annotator uses the same fixed camera as the live scene.
 export function project(x:number,y:number,z=0) {
-  return {x:360.1094+57.3213*x-20.8632*y,y:91.4483+13.4106*x+36.8454*y-46.7287*z};
+  const m=gameCamera.matrix;
+  const ndc=(axis:number) => (m[axis]??0)*x+(m[4+axis]??0)*y+(m[8+axis]??0)*z+(m[12+axis]??0);
+  return {x:(1+ndc(0))*art.width/2,y:(1-ndc(1))*art.height/2};
 }

@@ -9,7 +9,7 @@ import { makeMotion, loadPose } from './motion';
 import type { Joint } from './motion';
 import { device, white } from './gpu';
 import type { Queue } from './gpu';
-import { basis, cameraRight, cameraUp, cameraEye, origin, pose, rod } from './transforms';
+import { basis, gameCamera, origin, pose, rod } from './transforms';
 import type { Matrix, Vector } from './transforms';
 
 const colour=(hex:string):Vector=>[0,2,4].map(i=>parseInt(hex.slice(i+1,i+3),16)/255) as [number,number,number];
@@ -28,7 +28,8 @@ const bars=[
   [0,.50,.27,.065],[.27,.25,.065,.22],[.27,-.25,.065,.22],[0,-.50,.27,.065],
   [-.27,-.25,.065,.22],[-.27,.25,.065,.22],[0,0,.27,.065],
 ] as const;
-function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean) {
+function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean,camera:typeof gameCamera) {
+  const {right:cameraRight,up:cameraUp,eye:cameraEye}=camera;
   const face=(x:number,y:number,offset:number,w:number,h:number,depth:number)=>basis(
     scaled(cameraRight,w),scaled(cameraUp,h),scaled(cameraEye,depth),{
       x:p.x+cameraRight[0]*x+cameraUp[0]*y+cameraEye[0]*offset,
@@ -42,7 +43,7 @@ function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean) {
   });
 }
 
-export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean) {
+export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean,camera=gameCamera) {
   canvas.width=lower ? 800 : 1600; canvas.height=lower ? 450 : 900;
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:!lower,depth:true,stencil:false,powerPreference:'high-performance'});
   if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
@@ -52,20 +53,22 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   const motion=makeMotion(reduced);
   let gpu=device(gl,assets.meshes,lower);
   let previous:Arena|undefined,lastTick=-1,dead=false;
+  let latest:Arena|undefined,latestTick=0;
   function lost(event:Event) { event.preventDefault();canvas.dataset.liftRenderer='restoring'; }
   function restored() {
     if(dead || !gl) return;
     gpu=device(gl,assets.meshes,lower);
-    const arena=previous;
     previous=undefined;
-    if(arena) draw(arena,lastTick);
+    if(latest) draw(latest,latestTick);
   }
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',restored);
   function draw(arena:Arena,tick:number) {
-    if(dead || !gl || gl.isContextLost() || (previous===arena && tick===lastTick)) return;
+    if(dead || !gl) return;
+    latest=arena;latestTick=tick;
+    if(gl.isContextLost() || (previous===arena && tick===lastTick)) return;
     const solid:Queue=new Map(),labels:Queue=new Map();
-    const line=(a:Joint,b:Joint,r:number,c:Vector)=>add(solid,'round',rod(a,b,r),c);
+    const line=(a:Joint,b:Joint,r:number,c:Vector)=>{add(solid,'round',rod(a,b,r),c);};
     const events=eventsOf(arena);
     if(job.fold) {
       const frame=events.findLast(e=>e.kind==='fold');
@@ -111,7 +114,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         line(arm.root,arm.bend,.105,jacket[index]??paper);line(arm.bend,arm.tip,.070,fur[index]??paper);
         add(solid,'glove-'+(side===0?'left':'right')+'-'+(arm.open?'open':'closed'),pose(arm.tip,yaw));
       }
-      marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,split?.25:.19,mover.connected);
+      marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,split ? .25 : .19,mover.connected,camera);
     }
     const transfer=events.findLast(e=>e.kind==='transfer'||e.kind==='blocked');
     if(job.lift && transfer && tick-transfer.tick<54) {
@@ -142,7 +145,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         }
       }
     }
-    const count=gpu.render(scenery,solid,labels);
+    const count=gpu.render(scenery,solid,labels,camera.matrix);
     canvas.dataset.liftRenderer='webgl2';canvas.dataset.liftStage=String(stage);
     canvas.dataset.liftTick=String(tick);canvas.dataset.liftTriangles=String(count);
     previous=arena;lastTick=tick;

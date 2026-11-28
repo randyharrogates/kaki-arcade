@@ -10,7 +10,8 @@ export function decodeMesh(bytes: ArrayBuffer): Mesh {
   const vertexCount = header.getUint32(4, true);
   const indexCount = header.getUint32(8, true);
   const indexOffset = 12 + vertexCount * 12;
-  if (header.getUint32(0, true) !== 0x314d4c4c || !vertexCount || !indexCount ||
+  const magic = 0x314d4c4c; // design-lint-ignore-line: binary LLM1 mesh header, not a colour
+  if (header.getUint32(0, true) !== magic || !vertexCount || !indexCount ||
       indexCount % 3 || bytes.byteLength !== indexOffset + 4 * indexCount)
     throw new Error('Invalid Lift Lobby mesh');
   const indices = new Uint32Array(bytes, indexOffset, indexCount);
