@@ -19,7 +19,7 @@ const webRequire=createRequire(join(root,'apps/web/package.json'));
 const vite=join(dirname(webRequire.resolve('vite/package.json')),'bin/vite.js');
 const output=process.argv[2],modeArg=process.argv[3];
 if(!output || (modeArg && !['coop','versus','reduced','crew','physics'].includes(modeArg))) throw Error('Expected OUTPUT_DIRECTORY [coop|versus|reduced|crew|physics]');
-const out=resolve(output),modes=modeArg==='physics'?['over','blocked','stack']:modeArg==='crew'?['crew-a','crew-b']:modeArg?[modeArg]:['coop','versus','reduced'];
+const out=resolve(output),modes=modeArg==='physics'?['over','blocked','stack','tilt']:modeArg==='crew'?['crew-a','crew-b']:modeArg?[modeArg]:['coop','versus','reduced'];
 const scratch=await mkdtemp(join(tmpdir(),'ll-motion-footage-'));
 await mkdir(out,{recursive:true});
 const bundle=spawn(process.execPath,[vite,'build',here,'--outDir',scratch,'--logLevel','error'],{stdio:'inherit'});

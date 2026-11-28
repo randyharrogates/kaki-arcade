@@ -55,11 +55,12 @@ window.begin=async (split,half,cast=null,throwJob=null)=>{
   const rect=document.querySelector('.ll-room').getBoundingClientRect();
   const scale=Math.min(rect.width/art.width,rect.height/art.height);
   return {events,...(cast===null?{}:{selectedBySeat:roster}),inputs:snapshots.map(({state,label,input})=>{
-    const focus=state.arenas[0].items.find(i=>i.kind===(throwJob || state.tick<220?'box':'sofa'));
+    const watchingBox=throwJob ? throwJob!=='tilt' : state.tick<220;
+    const focus=state.arenas[0].items.find(i=>i.kind===(watchingBox?'box':'sofa'));
     const view=project(focus.x,focus.y,(focus.z || 0)+.65);
     const x=rect.x+(rect.width-scale*art.width)/2+scale*view.x;
     const y=rect.y+(rect.height-scale*art.height)/2+scale*view.y;
-    return {tick:state.tick,label,input,focus:[x,y],...(throwJob?{box:{x:focus.x,y:focus.y,z:focus.z,vz:focus.vz}}:{})};
+    return {tick:state.tick,label,input,focus:[x,y],...(throwJob?{load:{kind:focus.kind,x:focus.x,y:focus.y,z:focus.z,vz:focus.vz,pitch:focus.pitch,roll:focus.roll}}:{})};
   })};
 };
 </script></body></html>
