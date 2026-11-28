@@ -1,7 +1,7 @@
 import { createRng, shuffled } from '@kaki/sim-core';
 import type { PlayerAction, PlayerInfo, StepInputs } from '@kaki/platform';
 import bank from './secrets.json';
-import { basePoints, streakBonus } from './points';
+import { correctGuessPoints, setterPointsPerMiss, streakBonus } from './points';
 import type { TerrainPhase } from './view-types';
 
 export interface TerrainSettings { target: number; turns: number }
@@ -11,7 +11,6 @@ interface Seat {
   score: number;
   joinedMidGame: boolean;
   lastGuessCorrect?: boolean;
-  belowTargetPoints?: number | null;
   answer: string | null;
   // Earlier saved matches recorded one-point awards as booleans.
   awarded: number | boolean;
@@ -40,6 +39,7 @@ const clueTicks = 90 * 60;
 const guessTicks = 45 * 60;
 const scoreTimeout = 10 * 60;
 export const scoreDelay = 30;
+export const lowClueFeedback = 'Below target. Try another clue.';
 export const answersDelay = 39;
 export const revealDuration = 5 * 60;
 
@@ -76,7 +76,7 @@ export function initTerrain(seed: number, players: readonly PlayerInfo[], settin
       turns.push({ setter: player.id, word: secret.word, forms: secret.forms });
     }
   }
-  return { pointUnit: basePoints, tick: 0, revision: 0, round: 0, turns, previousWords, target: settings.target, phase: 'clue',
+  return { pointUnit: 100, tick: 0, revision: 0, round: 0, turns, previousWords, target: settings.target, phase: 'clue',
     players: players.map(info => seat(info, false)), clues: [], setterReady: false, remaining: clueTicks, pending: null };
 }
 
@@ -151,13 +151,13 @@ function applyScore(state: TerrainState, event: ScoreEvent | undefined): Terrain
   const belowTarget = event.score !== null && event.score < state.target;
   const checked = updateSeat({ ...state, pending: null }, setterId,
     {
-      feedback: event.score === null ? 'Scoring unavailable. Try your clue again.' : belowTarget ? 'Below target. Each other player earns 100 points.' : '',
+      feedback: event.score === null ? 'Scoring unavailable. Try your clue again.' : belowTarget ? lowClueFeedback : '',
     });
   if (event.score === null) return checked;
   const clues = [...checked.clues, { text: request.clue, score: event.score, tick: checked.tick }];
   return event.score >= state.target
     ? setPhase({ ...checked, clues }, 'guess', guessTicks)
-    : { ...checked, clues, players: checked.players.map(p => p.info.id === setterId ? p : { ...p, score: p.score + basePoints, belowTargetPoints: p.belowTargetPoints === null ? null : (p.belowTargetPoints ?? 0) + basePoints }) };
+    : { ...checked, clues };
 }
 
 function settleWinners(state: TerrainState): TerrainState {
@@ -167,11 +167,11 @@ function settleWinners(state: TerrainState): TerrainState {
     .map(p => p.info.id));
   const players = state.players.map(p => {
     if (p.info.id === active.setter) {
-      const awarded = (guessers.length - correct.size) * basePoints;
+      const awarded = (guessers.length - correct.size) * setterPointsPerMiss;
       return { ...p, awarded, score: p.score + awarded };
     }
     const hit = correct.has(p.info.id);
-    const awarded = hit ? basePoints + (p.lastGuessCorrect ? streakBonus : 0) : 0;
+    const awarded = hit ? correctGuessPoints + (p.lastGuessCorrect ? streakBonus : 0) : 0;
     return { ...p, awarded, score: p.score + awarded, lastGuessCorrect: hit };
   });
   return setPhase({ ...state, players }, 'reveal', revealDuration);
@@ -181,20 +181,15 @@ function advanceTurn(state: TerrainState): TerrainState {
   const round = state.round + 1;
   if (round >= state.turns.length) return setPhase(state, 'over', 0);
   return setPhase({ ...state, round, setterReady: false, clues: [], players: state.players.map(p => ({
-    ...p, answer: null, awarded: 0, belowTargetPoints: 0, feedback: '',
+    ...p, answer: null, awarded: 0, feedback: '',
   })) }, 'clue', clueTicks);
 }
 
 /** Resume old host snapshots in whole points, including boolean awards from v1. */
 export function currentPoints(state: TerrainState): TerrainState {
-  if (state.pointUnit === basePoints) return state;
-  const lowClues = state.clues.filter(clue => clue.score < state.target).length;
-  const setter = turn(state).setter;
-  return { ...state, pointUnit: basePoints, players: state.players.map(p => ({
-    ...p, score: p.score * basePoints, awarded: Number(p.awarded) * basePoints,
-    // Legacy late-join snapshots omit the join tick. Show the reliable match total in that case.
-    belowTargetPoints: p.info.id === setter || !lowClues || typeof p.awarded === 'boolean'
-      ? 0 : p.joinedMidGame ? null : lowClues * basePoints,
+  if (state.pointUnit === 100) return state;
+  return { ...state, pointUnit: 100, players: state.players.map(p => ({
+    ...p, score: p.score * 100, awarded: Number(p.awarded) * 100,
   })) };
 }
 

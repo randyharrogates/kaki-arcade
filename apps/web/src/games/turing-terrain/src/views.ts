@@ -1,5 +1,5 @@
 import type { ControllerLayout, PrivateView, Results, Secret } from '@kaki/platform';
-import { controlId, currentPoints, scoreDelay, turn } from './rules';
+import { controlId, currentPoints, lowClueFeedback, scoreDelay, turn } from './rules';
 import type { TerrainState } from './rules';
 import type { TerrainView } from './view-types';
 
@@ -19,7 +19,7 @@ export function publicView(state: TerrainState): TerrainView {
       text, tick, score: state.tick - tick >= scoreDelay || guessesVisible ? score : null,
     })),
     players: state.players.map(p => ({
-      ...p.info, score: p.score, awarded: Number(p.awarded), belowTargetPoints: p.belowTargetPoints === undefined ? 0 : p.belowTargetPoints, locked: p.answer !== null,
+      ...p.info, score: p.score, awarded: Number(p.awarded), locked: p.answer !== null,
       ...(guessesVisible && p.info.id !== active.setter ? { answer: p.answer ?? '' } : {}),
     })),
   };
@@ -49,7 +49,8 @@ export function privateView(state: TerrainState, id: string): PrivateView | null
   const blocks: PrivateView['blocks'][number][] = [];
   if (state.phase === 'clue' && setter) {
     blocks.push({ kind: 'text', text: active.word, tone: 'title' });
-    blocks.push({ kind: 'text', text: player.feedback || (state.pending ? 'Scoring your clue…' : 'Send one to three words.'), tone: 'note' });
+    const feedback = player.feedback.startsWith('Below target.') ? lowClueFeedback : player.feedback;
+    blocks.push({ kind: 'text', text: feedback || (state.pending ? 'Scoring your clue…' : 'Send one to three words.'), tone: 'note' });
   } else if (state.phase === 'clue') {
     blocks.push({ kind: 'text', text: 'Watch the clues on the TV.' });
   } else if (state.phase === 'guess') {

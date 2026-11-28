@@ -69,7 +69,7 @@ export default async function terrain(h) {
     if (!n) {
       const winningAwards = h.host.locator('.tt-award').filter({ hasText: /\bCorrect\b/ });
       await winningAwards.nth(1).waitFor();
-      assert.deepEqual(await winningAwards.locator('.tt-point').allTextContents(), ['+200', '+200']);
+      assert.deepEqual(await winningAwards.locator('.tt-point').allTextContents(), ['+150', '+150']);
       await h.shot('simultaneous-winners', h.host);
     }
   }
