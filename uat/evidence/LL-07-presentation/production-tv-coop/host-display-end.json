@@ -1,0 +1,104 @@
+{
+  "placementAfter": {
+    "time": "2026-11-28T11:09:18.766Z",
+    "windowId": 1581847574,
+    "browserPid": 87775,
+    "cdpBounds": {
+      "left": -1920,
+      "top": 31,
+      "width": 1920,
+      "height": 1049,
+      "windowState": "maximized"
+    },
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "visible": "visible"
+    },
+    "tv": {
+      "active": true,
+      "bounds": {
+        "height": 1080,
+        "left": -1920,
+        "top": 0,
+        "width": 1920
+      },
+      "builtin": false,
+      "height": 1080,
+      "id": 3,
+      "main": false,
+      "mirrored": false,
+      "modeId": 61,
+      "pixelHeight": 1080,
+      "pixelWidth": 1920,
+      "refreshHz": 60,
+      "width": 1920
+    },
+    "coreGraphics": {
+      "browserWindows": [
+        {
+          "bounds": {
+            "height": 1049,
+            "left": -1920,
+            "top": 31,
+            "width": 1920
+          },
+          "id": 5521
+        }
+      ],
+      "displays": [
+        {
+          "active": true,
+          "bounds": {
+            "height": 956,
+            "left": 0,
+            "top": 0,
+            "width": 1470
+          },
+          "builtin": true,
+          "height": 956,
+          "id": 1,
+          "main": true,
+          "mirrored": false,
+          "modeId": 6,
+          "pixelHeight": 1912,
+          "pixelWidth": 2940,
+          "refreshHz": 60,
+          "width": 1470
+        },
+        {
+          "active": true,
+          "bounds": {
+            "height": 1080,
+            "left": -1920,
+            "top": 0,
+            "width": 1920
+          },
+          "builtin": false,
+          "height": 1080,
+          "id": 3,
+          "main": false,
+          "mirrored": false,
+          "modeId": 61,
+          "pixelHeight": 1080,
+          "pixelWidth": 1920,
+          "refreshHz": 60,
+          "width": 1920
+        }
+      ]
+    },
+    "physicallyOnTv": [
+      {
+        "bounds": {
+          "height": 1049,
+          "left": -1920,
+          "top": 31,
+          "width": 1920
+        },
+        "id": 5521
+      }
+    ],
+    "cdpOnTv": true
+  },
+  "hardwareAfter": "Graphics/Displays:\n\n    Apple M3:\n\n      Chipset Model: Apple M3\n      Type: GPU\n      Bus: Built-In\n      Total Number of Cores: 10\n      Vendor: Apple (0x106b)\n      Metal Support: Metal 4\n      Displays:\n        Color LCD:\n          Display Type: Built-in Liquid Retina Display\n          Resolution: 2560 x 1664 Retina\n          Main Display: Yes\n          Mirror: Off\n          Online: Yes\n          Automatically Adjust Brightness: Yes\n          Connection Type: Internal\n        Beyond TV:\n          Resolution: 1920 x 1080 (1080p FHD - Full High Definition)\n          UI Looks like: 1920 x 1080 @ 60.00Hz\n          Mirror: Off\n          Online: Yes\n          Rotation: Supported\n          Television: Yes\n\n"
+}

@@ -36,6 +36,8 @@ Six focused motion tests passed, including support-foot stability, opposite-end 
 
 Review: clean
 
+The [final co-op, versus and reduced-motion recordings](../../uat/evidence/LL-05-mover-motion/merged-build/) use the merged game and its stereo mix. The input companion and slowed contact replay cover hand placement, shared carrying and release.
+
 ## Requests
 
 Integrate with LL-04 room artwork, LL-06 authoritative events and audio, and LL-07 room feedback. Record the rendered rig choice and batch evidence in the shared trackers.

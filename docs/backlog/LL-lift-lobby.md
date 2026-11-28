@@ -9,3 +9,5 @@ The post-v1 campaign has eight jobs. [Approved rules](../games/lift-lobby.md)
 | Blender materials, venue details and mover poses | LL-006 | Inspect doors, handles, silhouettes and loading zones at both TV sizes. |
 | Stage music and movement cues | LL-007 | Listen to the eight stage loops and action cues. Verify separate music and effects levels. |
 | Performance and acceptance | LL-008 | Measure worst-case eight-player co-op and versus on the target PC and TV. |
+
+The reviewed implementation covers [environments](../slices/LL-04-environments.md), [movement and grip](../slices/LL-05-mover-motion.md), [simulated contact and original audio](../slices/LL-06-interaction-feedback.md) and [TV presentation and multiplayer route recordings](../slices/LL-07-presentation.md). Recorded runs cover all eight jobs with one, two, four and eight connected movers plus unequal teams. Hardware timing and a fresh crew’s living-room playtest remain open.

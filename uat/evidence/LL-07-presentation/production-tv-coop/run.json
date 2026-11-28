@@ -1,0 +1,300 @@
+{
+  "slice": "lift-stage8-coop",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node --expose-gc /private/tmp/kaki-lift-perf.mjs coop",
+  "commit": "0dc5e884bffdcd30ac473adb28cd169797476773",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 508.213667,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 643.4427909999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 283.11041699999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 296.6094579999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 314.854292,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 301.3054999999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 315.50216699999964,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 312.4261660000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 316.58420899999874,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 364.1603750000013,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 438.80070799999885,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 425.7733329999992,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 409.6606670000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 416.48141699999906,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 372.8266249999997,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 423.2925840000007,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 424.4757920000011,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 428.70116600000074,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 420.78529100000014,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 429.16358299999956,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 416.0627089999998,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 419.0286669999987,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 414.3035830000008,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 424.73241699999926,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 372.9209159999991,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 299.93162500000017
+    },
+    {
+      "name": "Ben",
+      "ms": 127.69191599999976
+    },
+    {
+      "name": "Jia",
+      "ms": 139.1571670000003
+    },
+    {
+      "name": "Sal",
+      "ms": 145.95491700000002
+    },
+    {
+      "name": "Ali",
+      "ms": 135.3778340000008
+    },
+    {
+      "name": "Rui",
+      "ms": 145.72762500000044
+    },
+    {
+      "name": "Kai",
+      "ms": 131.14095799999996
+    },
+    {
+      "name": "Tim",
+      "ms": 143.9646670000002
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-full-crew-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-full-crew-end.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-full-crew-start.jpg",
+    "02-host-full-crew-end.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-full-crew-start.jpg",
+      "bytes": 301801
+    },
+    {
+      "file": "02-host-full-crew-end.jpg",
+      "bytes": 226289
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 2560
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3331
+    },
+    {
+      "file": "host-display-end.json",
+      "bytes": 2869
+    },
+    {
+      "file": "host-display-start.json",
+      "bytes": 2871
+    },
+    {
+      "file": "perf.json",
+      "bytes": 228041
+    },
+    {
+      "file": "stage8-workload.json",
+      "bytes": 6135
+    },
+    {
+      "file": "run.json",
+      "bytes": 6251
+    }
+  ],
+  "totalBytes": 780185,
+  "maxBytes": 12582912
+}

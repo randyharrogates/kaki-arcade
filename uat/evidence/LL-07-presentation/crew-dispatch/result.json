@@ -1,0 +1,472 @@
+{
+  "runs": [
+    {
+      "name": "sequential",
+      "crew": [
+        8
+      ],
+      "manifest": [
+        [
+          "box",
+          "fan",
+          "sofa",
+          "chair",
+          "crate",
+          "cabinet",
+          "box"
+        ]
+      ],
+      "deliveries": [
+        {
+          "tick": 219,
+          "team": 0,
+          "item": "box",
+          "id": 0,
+          "by": [
+            "p1"
+          ]
+        },
+        {
+          "tick": 451,
+          "team": 0,
+          "item": "fan",
+          "id": 1,
+          "by": [
+            "p2"
+          ]
+        },
+        {
+          "tick": 802,
+          "team": 0,
+          "item": "sofa",
+          "id": 2,
+          "by": [
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "tick": 1089,
+          "team": 0,
+          "item": "chair",
+          "id": 3,
+          "by": [
+            "p5"
+          ]
+        },
+        {
+          "tick": 1408,
+          "team": 0,
+          "item": "crate",
+          "id": 4,
+          "by": [
+            "p6"
+          ]
+        },
+        {
+          "tick": 1775,
+          "team": 0,
+          "item": "cabinet",
+          "id": 5,
+          "by": [
+            "p7",
+            "p8"
+          ]
+        },
+        {
+          "tick": 2116,
+          "team": 0,
+          "item": "box",
+          "id": 6,
+          "by": [
+            "p1"
+          ]
+        }
+      ],
+      "peakMovingHolders": 2,
+      "peakDistinctMovingLoads": 1,
+      "allMovingTicks": 0,
+      "bothCrewsCarryTicks": 0,
+      "bothDeliverTicks": 0,
+      "example": {
+        "tick": 560,
+        "loads": [
+          [
+            {
+              "id": 2,
+              "kind": "sofa",
+              "seats": [
+                "p3",
+                "p4"
+              ]
+            }
+          ]
+        ]
+      },
+      "finish": 2116,
+      "seconds": 35.267,
+      "medal": [
+        "gold"
+      ],
+      "seatsCarrying": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ]
+    },
+    {
+      "name": "coop",
+      "crew": [
+        8
+      ],
+      "manifest": [
+        [
+          "box",
+          "fan",
+          "sofa",
+          "chair",
+          "crate",
+          "cabinet",
+          "box"
+        ]
+      ],
+      "deliveries": [
+        {
+          "tick": 219,
+          "team": 0,
+          "item": "box",
+          "id": 0,
+          "by": [
+            "p1"
+          ]
+        },
+        {
+          "tick": 232,
+          "team": 0,
+          "item": "fan",
+          "id": 1,
+          "by": [
+            "p2"
+          ]
+        },
+        {
+          "tick": 288,
+          "team": 0,
+          "item": "chair",
+          "id": 3,
+          "by": [
+            "p5"
+          ]
+        },
+        {
+          "tick": 327,
+          "team": 0,
+          "item": "crate",
+          "id": 4,
+          "by": [
+            "p6"
+          ]
+        },
+        {
+          "tick": 362,
+          "team": 0,
+          "item": "sofa",
+          "id": 2,
+          "by": [
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "tick": 489,
+          "team": 0,
+          "item": "cabinet",
+          "id": 5,
+          "by": [
+            "p7",
+            "p8"
+          ]
+        },
+        {
+          "tick": 592,
+          "team": 0,
+          "item": "box",
+          "id": 6,
+          "by": [
+            "p1"
+          ]
+        }
+      ],
+      "peakMovingHolders": 8,
+      "peakDistinctMovingLoads": 6,
+      "allMovingTicks": 74,
+      "bothCrewsCarryTicks": 0,
+      "bothDeliverTicks": 0,
+      "example": {
+        "tick": 145,
+        "loads": [
+          [
+            {
+              "id": 0,
+              "kind": "box",
+              "seats": [
+                "p1"
+              ]
+            },
+            {
+              "id": 1,
+              "kind": "fan",
+              "seats": [
+                "p2"
+              ]
+            },
+            {
+              "id": 2,
+              "kind": "sofa",
+              "seats": [
+                "p3",
+                "p4"
+              ]
+            },
+            {
+              "id": 3,
+              "kind": "chair",
+              "seats": [
+                "p5"
+              ]
+            },
+            {
+              "id": 4,
+              "kind": "crate",
+              "seats": [
+                "p6"
+              ]
+            },
+            {
+              "id": 5,
+              "kind": "cabinet",
+              "seats": [
+                "p7",
+                "p8"
+              ]
+            }
+          ]
+        ]
+      },
+      "finish": 592,
+      "seconds": 9.867,
+      "medal": [
+        "gold"
+      ],
+      "seatsCarrying": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ]
+    },
+    {
+      "name": "versus",
+      "crew": [
+        4,
+        4
+      ],
+      "manifest": [
+        [
+          "box",
+          "fan",
+          "sofa",
+          "chair",
+          "crate"
+        ],
+        [
+          "box",
+          "fan",
+          "sofa",
+          "chair",
+          "crate"
+        ]
+      ],
+      "deliveries": [
+        {
+          "tick": 219,
+          "team": 0,
+          "item": "box",
+          "id": 0,
+          "by": [
+            "p1"
+          ]
+        },
+        {
+          "tick": 219,
+          "team": 1,
+          "item": "box",
+          "id": 0,
+          "by": [
+            "p5"
+          ]
+        },
+        {
+          "tick": 232,
+          "team": 0,
+          "item": "fan",
+          "id": 1,
+          "by": [
+            "p2"
+          ]
+        },
+        {
+          "tick": 232,
+          "team": 1,
+          "item": "fan",
+          "id": 1,
+          "by": [
+            "p6"
+          ]
+        },
+        {
+          "tick": 362,
+          "team": 0,
+          "item": "sofa",
+          "id": 2,
+          "by": [
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "tick": 362,
+          "team": 1,
+          "item": "sofa",
+          "id": 2,
+          "by": [
+            "p7",
+            "p8"
+          ]
+        },
+        {
+          "tick": 569,
+          "team": 0,
+          "item": "chair",
+          "id": 3,
+          "by": [
+            "p1"
+          ]
+        },
+        {
+          "tick": 569,
+          "team": 1,
+          "item": "chair",
+          "id": 3,
+          "by": [
+            "p5"
+          ]
+        },
+        {
+          "tick": 696,
+          "team": 0,
+          "item": "crate",
+          "id": 4,
+          "by": [
+            "p2"
+          ]
+        },
+        {
+          "tick": 696,
+          "team": 1,
+          "item": "crate",
+          "id": 4,
+          "by": [
+            "p6"
+          ]
+        }
+      ],
+      "peakMovingHolders": 8,
+      "peakDistinctMovingLoads": 6,
+      "allMovingTicks": 99,
+      "bothCrewsCarryTicks": 626,
+      "bothDeliverTicks": 5,
+      "example": {
+        "tick": 120,
+        "loads": [
+          [
+            {
+              "id": 0,
+              "kind": "box",
+              "seats": [
+                "p1"
+              ]
+            },
+            {
+              "id": 1,
+              "kind": "fan",
+              "seats": [
+                "p2"
+              ]
+            },
+            {
+              "id": 2,
+              "kind": "sofa",
+              "seats": [
+                "p3",
+                "p4"
+              ]
+            }
+          ],
+          [
+            {
+              "id": 0,
+              "kind": "box",
+              "seats": [
+                "p5"
+              ]
+            },
+            {
+              "id": 1,
+              "kind": "fan",
+              "seats": [
+                "p6"
+              ]
+            },
+            {
+              "id": 2,
+              "kind": "sofa",
+              "seats": [
+                "p7",
+                "p8"
+              ]
+            }
+          ]
+        ]
+      },
+      "finish": 696,
+      "seconds": 11.6,
+      "medal": [
+        "gold",
+        "gold"
+      ],
+      "seatsCarrying": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ]
+    }
+  ],
+  "timeSavedTicks": 1524,
+  "timeSavedSeconds": 25.4,
+  "percentSaved": 72.023
+}
