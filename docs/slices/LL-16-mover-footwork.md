@@ -10,6 +10,8 @@ The [before-and-after board](../../design-gate/lift-lobby/presentation/footwork-
 
 Four new response tests cover actual support height, planted hands and boots, direction changes, motion sampling, heavy scuffs, half detail, reduced motion, disconnects, teleports and replay rewinds. The ten existing rig tests pass alongside them. TypeScript project build, changed-file ESLint and design lint pass.
 
+Review: clean at `ad000cd8`. The independent reviewer inspected the comparison board, the depth-tested effects pass and both accessibility/detail settings.
+
 ## Requests
 
 Integrate the fifth optional GPU render queue alongside LL-15’s camera matrix, and keep the live reduced-motion query connected to both motion systems. Final TV and split-screen UAT belongs to the integrated main build.
