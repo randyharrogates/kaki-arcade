@@ -9,3 +9,5 @@ The UAT checks the eight portrait images and drives the eight seats through the 
 ## Requests
 
 Inspect the final picker and active movers at 4v4 scale on main.
+
+Review: clean

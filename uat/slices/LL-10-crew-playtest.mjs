@@ -55,12 +55,11 @@ export default async function crewPlaytest(h) {
   await picker.waitFor({ state: 'hidden' });
   const view = h.host.locator('.ll-game:visible').last();
   await h.until(async () => view.evaluate(root => {
-    const state = /** @type {import('../../apps/web/src/games/lift-lobby/src/index.ts').LiftView | undefined} */ (Reflect.get(root, '__liftView'));
-    return state?.arenas?.[0]?.movers?.length === 8 && state.tick > 0;
+    const state = /** @type {HTMLElement & {__liftView?: import('../../apps/web/src/games/lift-lobby/src/index.ts').LiftView}} */ (root).__liftView;
+    return state?.arenas[0]?.movers.length === 8 && state.tick > 0;
   }), { timeoutMs: 15000, label: 'The whole selected crew is playing' });
   const choices = await view.evaluate(root => {
-    const state = /** @type {{ arenas: { movers: {seat: number, characterIndex: number}[] }[] }} */
-      (Reflect.get(root, '__liftView'));
+    const state = /** @type {HTMLElement & {__liftView: {arenas: {movers: {seat: number, characterIndex: number}[]}[]}}} */ (root).__liftView;
     return state.arenas.flatMap(arena => arena.movers).sort((a, b) => a.seat - b.seat)
       .map(mover => mover.characterIndex);
   });
