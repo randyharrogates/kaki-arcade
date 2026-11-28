@@ -13,3 +13,7 @@ The [camera board](../../design-gate/lift-lobby/motion/crew-camera.webp) shows t
 ## Requests
 
 Include this slice in the main campaign and hardware performance run. Preserve the independent framing of both crews when merging the mover footwork update in the same renderer.
+
+Sixteen focused camera, mesh and replay tests passed. They include an eight-seat spread checked every tick, opposing four-player crews, a raised platform, tilted and airborne cargo, disconnected seats and a replay rewind. TypeScript, changed-file ESLint and design lint passed.
+
+Review: clean
