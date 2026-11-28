@@ -115,7 +115,7 @@ export function makePropMotion(stage:Stage) {
     const c=Math.cos(angle),s=Math.sin(angle);
     add(solid,'stage-'+String(stage.id)+'-tailgate',pose({x:0,y:hinge.y*(1-c)+hinge.z*s,
       z:dip+hinge.z*(1-c)-hinge.y*s},0,0,angle));
-    if(tick>=0 && tick<120 && !arena.delivered && arena.finishTick===null) {
+    if(tick>=0 && tick<120 && arena.finishTick===null) {
       const z=reduced?1.1:.60+.65*ease(tick/16),x=truck.x+.7,y=truck.y+truck.h*.53;
       line({x,y,z:z+.6},{x,y,z},.077,amber);
       for(const dx of [-.29,.29]) line({x:x+dx,y,z:z+.26},{x,y,z},.069,ivory);

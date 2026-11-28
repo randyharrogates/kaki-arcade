@@ -70,6 +70,7 @@ it('lights the destination sill in either service direction and keeps a blocked 
 it('removes the lorry opening marker at the end of the opening manifest cue',()=>{
   const a=floor(1),props=makePropMotion(getStage(1));
   const q:Queue=new Map(),settled:Queue=new Map();
+  a.delivered=1;
   props.fixtures(q,a,119,false);props.fixtures(settled,a,120,false);
   expect(q.get('round')?.count).toBe(3);
   expect(settled.has('round')).toBe(false);
