@@ -17,3 +17,17 @@ python3 design-gate/lift-lobby/art/pack.py /private/tmp/lift-lobby-render
 - `render.py` exports the 1,600 × 900 stage plates, projectors, collision masks, transparent sprite strips and posed print artwork. The projector matches Blender world coordinates with simulation south mapped to negative Blender Y. Furniture uses a 224 × 256 pixel cell, pivot [112, 174].
 - `pack.py` writes full and half-resolution rooms and furniture, 540 × 304 furnished job photos, a 768 × 494 cover, and a 960 × 700 lorry receipt. The two 1,600 × 900 camera comparisons remain lossless PNGs.
 - A detailed stage and its furniture atlas occupy up to 715,290 compressed bytes and 68.5 MiB decoded. At half resolution the figures are 443,980 bytes and 17.1 MiB. These measurements exclude crew, UI and audio.
+
+## Live 3D geometry
+
+The live renderer consumes indexed Blender geometry. Regenerate and verify the catalogue from the checkout with:
+
+```sh
+tools/agents/memcheck.sh render
+blender -b --python-exit-code 1 --python design-gate/lift-lobby/art/export_meshes.py
+python3 design-gate/lift-lobby/art/verify_meshes.py
+```
+
+Passing mesh names after Blender's `--` regenerates a subset, for example `stage-1 furniture-sofa`. The catalogue contains the furnished static geometry for eight venues, thirteen movable loads, five stall positions, eight animal trunks and five shared hand/foot parts. Stages include signage, foliage, streetscape and the lorry. Placements, dimensions and materials come from the same construction functions as the job photographs. Small bevels, round segments and font triangles are tessellated for the gameplay camera.
+
+Every .bin begins with ASCII LLM1 followed by two little-endian uint32 counts for vertices and triangle indices. Vertices are interleaved in 12 bytes: three signed int16 positions at 512 units per metre, three signed int8 normalized normals and three unsigned int8 sRGB components. Little-endian uint32 indices follow. Faces wind counterclockwise in the simulation's x,y,z coordinate system. Ground y increases towards the street, z points up. The centre of each load's floor footprint is its pivot, while the crew parts retain their authored local attachment coordinates. A neutral trunk faces +y.

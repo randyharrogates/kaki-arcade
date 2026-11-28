@@ -21,6 +21,8 @@ SEATS = ['D9483B','2F7FD6','F2B21B','39A85B','8E5BD0','F07C2A','22A6A6','D95C9A'
 SKIN = ['C68A60','A76D49','E2AC84','825A43','CA966E','B07753','E2AD80','A26B4D']
 HAIR = ['453932','302D30','684B40','332E30','59423A','392E2C','5F4C3C','363339']
 TARGET = None
+# The live camera is further from each primitive than the studio portrait lens.
+LIVE_GEOMETRY = False
 
 
 @lru_cache(None)
@@ -62,9 +64,9 @@ def cube_mesh(w,d,h,bevel):
     bmesh.ops.create_cube(bm,size=1)
     for v in bm.verts:
         v.co.x *= w; v.co.y *= d; v.co.z *= h
-    if bevel > 0:
+    if bevel > (.016 if LIVE_GEOMETRY else 0):
         bmesh.ops.bevel(bm,geom=list(bm.edges),offset=min(bevel,min(w,d,h)*.44),
-                        segments=3,affect='EDGES',profile=.5)
+                        segments=1 if LIVE_GEOMETRY else 3,affect='EDGES',profile=.5)
     result=bpy.data.meshes.new('rounded joinery')
     bm.to_mesh(result); bm.free()
     return result
@@ -78,9 +80,9 @@ def box(name,pos,size,key,bevel=.04,rot=(0,0,0)):
 def round_mesh(shape):
     bm=bmesh.new()
     if shape == 'ball':
-        bmesh.ops.create_uvsphere(bm,u_segments=20,v_segments=12,radius=1)
+        bmesh.ops.create_uvsphere(bm,u_segments=12 if LIVE_GEOMETRY else 20,v_segments=8 if LIVE_GEOMETRY else 12,radius=1)
     else:
-        bmesh.ops.create_cone(bm,cap_ends=True,cap_tris=False,segments=32,radius1=1,radius2=1,depth=1)
+        bmesh.ops.create_cone(bm,cap_ends=True,cap_tris=False,segments=16 if LIVE_GEOMETRY else 32,radius1=1,radius2=1,depth=1)
     for face in bm.faces:
         face.smooth = shape == 'ball' or len(face.verts)==4
     mesh=bpy.data.meshes.new(shape)
