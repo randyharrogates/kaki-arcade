@@ -84,6 +84,13 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     }) });
     expect(await page.locator('.tt-secret').textContent()).toBe('Harbour');
     expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+1750', '+1700', '+1600', '+1600', '+1600', '+1600', '+1600']);
+    const clearance = await page.evaluate(() => {
+      const heading = document.querySelector('.tt-centre h2');
+      const rear = document.querySelectorAll('.tt-player .tt-award');
+      if (!heading || !rear[2] || !rear[3]) throw new Error('Missing reveal geometry');
+      return heading.getBoundingClientRect().top - Math.max(rear[2].getBoundingClientRect().bottom, rear[3].getBoundingClientRect().bottom);
+    });
+    expect(clearance).toBeGreaterThan(0);
     const evidenceDir = process.env.KAKI_TERRAIN_EVIDENCE_DIR;
     if (evidenceDir) {
       await mkdir(evidenceDir, { recursive: true });

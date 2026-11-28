@@ -202,7 +202,7 @@ export function TerrainScreen({ view, width, height, sound, soundHistory, conten
         {timed && <Clock seconds={Math.ceil(view.ticksRemaining / 60)} total={view.phase === 'clue' ? 90 : 45}/>}
         {view.players.map(p => <Guest key={p.id} player={p} place={places.get(p.id) ?? p.seat-1} setter={p.id === view.setterId} phase={view.phase}/>)}
         <Microphone place={places.get(view.setterId)}/>
-        <section class="tt-centre">
+        <section class="tt-centre" data-settled={secretShown || undefined}>
           <h2>{phaseText(view, setter)}</h2>
           {secretShown ? <strong class="tt-secret" key={view.round}>{view.secret}</strong>
             : <div class="tt-deal">{view.clues.slice(firstDealt).map((clue,i) => <Card key={`${String(view.round)}-${String(i+firstDealt)}`} clue={clue} index={i+firstDealt} target={view.target}/>)}</div>}
