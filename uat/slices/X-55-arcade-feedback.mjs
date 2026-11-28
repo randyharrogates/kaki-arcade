@@ -61,7 +61,8 @@ export default async function feedback(h) {
     assert.ok(anotherWrong);
     await guest.getByRole('button', {name:anotherWrong,exact:true}).click();
     await leader.getByText('Try again', {exact:true}).first().waitFor();
-    await h.shot('answers-reopened', leader, undefined, false);
+    assert.equal(await leader.getByRole('button', {name:right,exact:true}).evaluate(button => getComputedStyle(button).outlineStyle), 'solid');
+    await h.shot('answers-reopened', leader);
     await guest.getByRole('button', {name:right,exact:true}).click();
     await h.host.getByText('2 / 2 answered', {exact:true}).first().waitFor();
     await h.shot('reveal');

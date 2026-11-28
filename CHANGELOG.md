@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-28 — Guess awards and kitchen guidance
+
+- Turing Terrain awards 150 once for a correct guess, plus a flat 50 on a streak. Below-target clues pay zero. The setter earns 100 per wrong or blank guess.
+- Twelve Wok the Fudge food masters and thirteen kitchens were rebaked, including laksa noodles, dressed rojak, kaya toast, poached chicken, plating mats and dirty returns. [Station audit](uat/evidence/A-21-food-and-appliances/station-audit.png)
+- Wok the Fudge guides cooks to reachable clean vessels. Rabakz highlights available retries. Ali Bomb animates anonymous card and row swaps using Blender-rendered backs.
+
 ## 2026-11-28 — Arcade play feedback
 
 - Wok Kaki shows vessel stock and the direction of Wash at empty racks. The trolley glides and cooks lean into a dash. [Kitchen changes](docs/slices/T-84-kitchen-motion-stock.md)

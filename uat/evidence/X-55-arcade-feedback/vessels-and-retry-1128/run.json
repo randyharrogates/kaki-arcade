@@ -1,0 +1,248 @@
+{
+  "slice": "X-55-arcade-feedback",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- X-55-arcade-feedback --phones 2 --out vessels-and-retry-1128",
+  "commit": "7d32122ca2df31e8dd8901c0e6d7a36c4878ecee",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1293.9792920000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 432.09458399999994,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 161.44700000000012,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 165.3474580000002,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 156.94779199999994,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 120.97749999999996,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Use the last clean cup on Zi char full house",
+      "ms": 18859.550042000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 936.8751249999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 141.19466699999975,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 179.64716699999917,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 210.80904200000077,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 249.8842079999995,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 165.11220799999865,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 189.5149590000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 216.92974999999933,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 205.3103749999973,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 202.26816699999836,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 289.510624999999,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Check a Rabakz submission on the TV and both phones",
+      "ms": 4633.564749999998,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-empty-cup-rack-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-empty-cup-rack-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-answered-count.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "04-phone1-private-submission.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "05-phone1-answers-reopened.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-reveal.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-empty-cup-rack-tv.jpg",
+    "02-phone1-empty-cup-rack-phone.jpg",
+    "03-host-answered-count.jpg",
+    "04-phone1-private-submission.jpg",
+    "05-phone1-answers-reopened.jpg",
+    "06-host-reveal.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-empty-cup-rack-tv.jpg",
+      "bytes": 297746
+    },
+    {
+      "file": "02-phone1-empty-cup-rack-phone.jpg",
+      "bytes": 159232
+    },
+    {
+      "file": "03-host-answered-count.jpg",
+      "bytes": 255461
+    },
+    {
+      "file": "04-phone1-private-submission.jpg",
+      "bytes": 193712
+    },
+    {
+      "file": "05-phone1-answers-reopened.jpg",
+      "bytes": 211897
+    },
+    {
+      "file": "06-host-reveal.jpg",
+      "bytes": 260608
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3028
+    },
+    {
+      "file": "run.json",
+      "bytes": 5453
+    }
+  ],
+  "totalBytes": 1387174,
+  "maxBytes": 12582912
+}

@@ -12,6 +12,9 @@ requirement.
 
 ## Non-negotiables
 
+Feedback coverage for TR-008, RZ-005 and PP-031 is recorded in [kitchen and trivia feedback](slices/X-56-play-feedback.md) and [Ali Bomb handoffs](slices/P-33-blender-handoff.md). [Turing scoring](slices/TT-03-guess-awards.md) covers single awards and streaks.
+
+
 | ID | Pri | Requirement | Milestone | Status | Code | Tests | Evidence |
 |---|---|---|---|---|---|---|---|
 | NN-1 | MUST | Everything runs in a web browser: the big screen and the phone controllers | M3 | in progress | `apps/web/` (host page and phone controller in the browser) | `uat/slices/C-15-console-e2e.mjs` | `uat/evidence/C-15-console-e2e/round6-p8/` (eight emulated phones; real devices to come) |

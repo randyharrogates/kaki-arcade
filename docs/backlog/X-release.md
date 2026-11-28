@@ -53,3 +53,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 ### X-31 follow-up (2026-11-25)
 
 - PLAT-034: the Rabakz final phase never publishes content bounds, so its room-code chip uses the D-315 fallback placement (top right). After a host window resize, the fallback chip sits at opacity 0 until RoomCode's settled pass (about 377 ms). The integrator's DOM probe in X-31 (round 6) showed every frame hidden from frame 3 to 377 ms at 1920→1280. Make the fallback placement survive a resize without fading (or publish bounds in the final phase), and add a per-frame live-resize check through the real screen in that phase. Check the other phases and games that use the fallback placement for the same fade.
+
+### X-56 · Play feedback
+
+The integrated slice covers the Wok the Fudge title, reachable vessels and the Rabakz retry window. [Slice](../slices/X-56-play-feedback.md)
