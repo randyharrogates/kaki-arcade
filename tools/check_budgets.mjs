@@ -173,6 +173,8 @@ export function classifiedBundleSizes(output, manifest) {
     if (key === 'src/pages/tv-help-route.tsx') return '/tv-help';
     for (const id of Object.keys(games)) if ([`../../games/${id}/src/index.ts`, `../../games/${id}/host/index.ts`].includes(key)) return id;
     if (['src/games/lift-lobby/src/index.ts', 'src/games/lift-lobby/host/index.ts'].includes(key)) return 'lift-lobby';
+    // The phone lazy-loads the same portrait sheet URLs that the TV picker imports.
+    if (key.startsWith('_portraits-') && manifest['src/games/lift-lobby/host/index.ts']?.imports?.includes(key)) return 'lift-lobby';
     if (['src/games/turing-terrain/src/index.ts', 'src/games/turing-terrain/src/rules.ts', 'src/games/turing-terrain/host/index.ts'].includes(key)) return 'turing-terrain';
     if (key === '../../content/rabakz/src/session.ts' || key === 'virtual:rabakz-bank') return 'rabakz';
     // controller-image-declarations.ts dynamically loads this data-only Wok Kaki leaf.
