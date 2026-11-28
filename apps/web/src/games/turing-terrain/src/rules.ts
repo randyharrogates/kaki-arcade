@@ -11,7 +11,7 @@ interface Seat {
   score: number;
   joinedMidGame: boolean;
   lastGuessCorrect?: boolean;
-  belowTargetPoints?: number;
+  belowTargetPoints?: number | null;
   answer: string | null;
   // Earlier saved matches recorded one-point awards as booleans.
   awarded: number | boolean;
@@ -157,7 +157,7 @@ function applyScore(state: TerrainState, event: ScoreEvent | undefined): Terrain
   const clues = [...checked.clues, { text: request.clue, score: event.score, tick: checked.tick }];
   return event.score >= state.target
     ? setPhase({ ...checked, clues }, 'guess', guessTicks)
-    : { ...checked, clues, players: checked.players.map(p => p.info.id === setterId ? p : { ...p, score: p.score + basePoints, belowTargetPoints: (p.belowTargetPoints ?? 0) + basePoints }) };
+    : { ...checked, clues, players: checked.players.map(p => p.info.id === setterId ? p : { ...p, score: p.score + basePoints, belowTargetPoints: p.belowTargetPoints === null ? null : (p.belowTargetPoints ?? 0) + basePoints }) };
 }
 
 function settleWinners(state: TerrainState): TerrainState {
@@ -188,8 +188,13 @@ function advanceTurn(state: TerrainState): TerrainState {
 /** Resume old host snapshots in whole points, including boolean awards from v1. */
 export function currentPoints(state: TerrainState): TerrainState {
   if (state.pointUnit === basePoints) return state;
+  const lowClues = state.clues.filter(clue => clue.score < state.target).length;
+  const setter = turn(state).setter;
   return { ...state, pointUnit: basePoints, players: state.players.map(p => ({
     ...p, score: p.score * basePoints, awarded: Number(p.awarded) * basePoints,
+    // Legacy late-join snapshots omit the join tick. Show the reliable match total in that case.
+    belowTargetPoints: p.info.id === setter || !lowClues || typeof p.awarded === 'boolean'
+      ? 0 : p.joinedMidGame ? null : lowClues * basePoints,
   })) };
 }
 

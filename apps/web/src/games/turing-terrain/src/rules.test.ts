@@ -185,6 +185,14 @@ describe('Turing Terrain', () => {
     expect(step(step(legacy)).players[0]?.score).toBe(150);
   });
 
+  it('restores low-clue awards for original seats and keeps a legacy late join’s match total', () => {
+    const legacy = start();
+    delete legacy.pointUnit;
+    legacy.clues = [{ text: 'dock', score: 30, tick: 1 }];
+    legacy.players = legacy.players.map((p,i) => ({ ...p, score: i === 1 ? 1 : 0, joinedMidGame: i === 2 }));
+    expect(game.publicView(legacy).players.map(p => [p.score, p.belowTargetPoints])).toEqual([[0, 0], [100, 100], [0, null]]);
+  });
+
   it('bonuses consecutive correct guesses across setter turns and resets on a blank', () => {
     let state = start(2, 90, 5);
     const awards = [];

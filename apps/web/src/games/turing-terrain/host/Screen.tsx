@@ -89,7 +89,7 @@ function Guest({ player, place, setter, phase }: { player: Player; place: number
       <div key={publicAnswers && !setter ? 'public' : player.locked ? 'tile' : 'waiting'} class="tt-player-state"
         data-face={publicAnswers && !setter || undefined}>{label}</div>
       {settled && <div class="tt-award">
-        <b class="tt-point">+{award}</b>
+        <b class="tt-point">{player.belowTargetPoints === null ? `Score ${String(player.score)}` : `+${String(award)}`}</b>
         <span>{reasons.join(' · ') || (phase === 'forfeit' ? 'Time expired' : setter ? 'No missed guesses' : 'No correct guess')}</span>
       </div>}
     </div>
