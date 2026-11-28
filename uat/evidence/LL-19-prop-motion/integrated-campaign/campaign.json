@@ -1,0 +1,338 @@
+[
+  {
+    "stage": 1,
+    "action": "grip",
+    "tick": 29,
+    "finalTick": 1951,
+    "delivered": 5,
+    "total": 5,
+    "opponent": 0,
+    "score": 9349,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 29
+      },
+      {
+        "kind": "grip",
+        "tick": 29
+      },
+      {
+        "kind": "lift",
+        "tick": 29
+      },
+      {
+        "kind": "land",
+        "tick": 228
+      },
+      {
+        "kind": "release",
+        "tick": 228
+      },
+      {
+        "kind": "delivery",
+        "tick": 228
+      }
+    ],
+    "half": false,
+    "muted": true
+  },
+  {
+    "stage": 2,
+    "action": "lift",
+    "tick": 52,
+    "finalTick": 2143,
+    "delivered": 5,
+    "total": 5,
+    "opponent": 0,
+    "score": 10657,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 52
+      },
+      {
+        "kind": "grip",
+        "tick": 52
+      },
+      {
+        "kind": "lift",
+        "tick": 52
+      },
+      {
+        "kind": "land",
+        "tick": 269
+      },
+      {
+        "kind": "release",
+        "tick": 269
+      },
+      {
+        "kind": "delivery",
+        "tick": 269
+      }
+    ],
+    "half": false,
+    "muted": true
+  },
+  {
+    "stage": 3,
+    "action": "transfer",
+    "tick": 78,
+    "finalTick": 1701,
+    "delivered": 5,
+    "total": 5,
+    "opponent": 0,
+    "score": 12899,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 26
+      },
+      {
+        "kind": "grip",
+        "tick": 26
+      },
+      {
+        "kind": "lift",
+        "tick": 26
+      },
+      {
+        "kind": "land",
+        "tick": 78
+      },
+      {
+        "kind": "release",
+        "tick": 78
+      },
+      {
+        "kind": "transfer",
+        "tick": 78
+      },
+      {
+        "kind": "delivery",
+        "tick": 202
+      },
+      {
+        "kind": "impact",
+        "tick": 726
+      }
+    ],
+    "half": false,
+    "muted": true
+  },
+  {
+    "stage": 4,
+    "action": "fold",
+    "tick": 112,
+    "finalTick": 2125,
+    "delivered": 5,
+    "total": 5,
+    "opponent": 0,
+    "score": 11275,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "fold",
+        "tick": 112
+      },
+      {
+        "kind": "reach",
+        "tick": 199
+      },
+      {
+        "kind": "grip",
+        "tick": 199
+      },
+      {
+        "kind": "lift",
+        "tick": 199
+      },
+      {
+        "kind": "land",
+        "tick": 404
+      },
+      {
+        "kind": "release",
+        "tick": 404
+      },
+      {
+        "kind": "delivery",
+        "tick": 404
+      }
+    ],
+    "half": false,
+    "muted": true
+  },
+  {
+    "stage": 5,
+    "action": "release",
+    "tick": 247,
+    "finalTick": 3304,
+    "delivered": 6,
+    "total": 6,
+    "opponent": 0,
+    "score": 10796,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 42
+      },
+      {
+        "kind": "grip",
+        "tick": 42
+      },
+      {
+        "kind": "lift",
+        "tick": 42
+      },
+      {
+        "kind": "land",
+        "tick": 247
+      },
+      {
+        "kind": "release",
+        "tick": 247
+      },
+      {
+        "kind": "delivery",
+        "tick": 247
+      },
+      {
+        "kind": "impact",
+        "tick": 1733
+      }
+    ],
+    "half": false,
+    "muted": true
+  },
+  {
+    "stage": 6,
+    "action": "unlock",
+    "tick": 945,
+    "finalTick": 3200,
+    "delivered": 6,
+    "total": 6,
+    "opponent": 0,
+    "score": 12100,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 45
+      },
+      {
+        "kind": "grip",
+        "tick": 45
+      },
+      {
+        "kind": "lift",
+        "tick": 142
+      },
+      {
+        "kind": "land",
+        "tick": 349
+      },
+      {
+        "kind": "release",
+        "tick": 349
+      },
+      {
+        "kind": "delivery",
+        "tick": 349
+      },
+      {
+        "kind": "unlock",
+        "tick": 945
+      }
+    ],
+    "half": false,
+    "muted": true
+  },
+  {
+    "stage": 7,
+    "action": "release",
+    "tick": 229,
+    "finalTick": 2666,
+    "delivered": 6,
+    "total": 6,
+    "opponent": 0,
+    "score": 11134,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 39
+      },
+      {
+        "kind": "grip",
+        "tick": 39
+      },
+      {
+        "kind": "lift",
+        "tick": 39
+      },
+      {
+        "kind": "land",
+        "tick": 229
+      },
+      {
+        "kind": "release",
+        "tick": 229
+      },
+      {
+        "kind": "delivery",
+        "tick": 229
+      }
+    ],
+    "half": true,
+    "muted": true
+  },
+  {
+    "stage": 8,
+    "action": "transfer",
+    "tick": 87,
+    "finalTick": 2332,
+    "delivered": 6,
+    "total": 6,
+    "opponent": 0,
+    "score": 14468,
+    "over": true,
+    "markTicks": [
+      {
+        "kind": "reach",
+        "tick": 32
+      },
+      {
+        "kind": "grip",
+        "tick": 32
+      },
+      {
+        "kind": "lift",
+        "tick": 32
+      },
+      {
+        "kind": "land",
+        "tick": 87
+      },
+      {
+        "kind": "release",
+        "tick": 87
+      },
+      {
+        "kind": "transfer",
+        "tick": 87
+      },
+      {
+        "kind": "delivery",
+        "tick": 215
+      }
+    ],
+    "half": false,
+    "muted": true
+  }
+]

@@ -1,0 +1,169 @@
+{
+  "slice": "LL-17-round-presentation",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "Two paired phones. Close and return second seat during the job.",
+  "commit": "3c06e9d9108d2d7b47b1b858905bcf88454f616b",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1401.267791,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 325.5937909999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 243.26829199999975,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 141.68720800000028,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 175.62374999999975,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 164.8771670000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 161.98699999999963,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.7540829999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 161.6046669999996,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 151.85574999999972,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 164.33358399999997,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 158.070917,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 188.73337500000025
+    },
+    {
+      "name": "Ben",
+      "ms": 124.09341600000016
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-returning-seat-on-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-page-phone-controllers-remain-usable.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-returning-seat-on-tv.jpg",
+    "02-page-phone-controllers-remain-usable.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-returning-seat-on-tv.jpg",
+      "bytes": 362009
+    },
+    {
+      "file": "02-page-phone-controllers-remain-usable.jpg",
+      "bytes": 186901
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2121
+    },
+    {
+      "file": "returned-phone.png",
+      "bytes": 285762
+    },
+    {
+      "file": "run.json",
+      "bytes": 3598
+    }
+  ],
+  "totalBytes": 840428,
+  "maxBytes": 12582912
+}

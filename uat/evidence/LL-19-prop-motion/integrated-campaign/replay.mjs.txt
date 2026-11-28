@@ -1,0 +1,63 @@
+import {createRequire} from 'node:module';
+import {resolve,join,extname} from 'node:path';
+import {mkdtemp,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+const root=process.cwd(), require=createRequire(join(root,'apps/web/package.json'));
+const {build}=await import(pathToFileURL(require.resolve('vite')).href);
+const {chromium}=createRequire(join(root,'package.json'))('playwright');
+const scratch=await mkdtemp(join(tmpdir(),'ll-campaign-film-')), out=resolve(process.argv[2]);
+await mkdir(out,{recursive:true});
+const src=root+'/apps/web/src/games/lift-lobby';
+await writeFile(join(scratch,'index.html'),`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0}main{position:absolute;inset:0}</style></head><body data-theme="console"><main></main><script type="module">
+import '${root}/packages/ui/tokens.css';
+import {LiftScreen} from '${src}/host/index.ts';
+import {advanceLift,initLift} from '${src}/src/rules.ts';
+import routes from '${src}/src/crew-routes.fixture.json';
+window.start=async(stage,half)=>{
+ const crew=4,versus=true,route=routes.find(r=>r.crew===crew && r.stage===stage);
+ const players=Array.from({length:8},(_,i)=>({id:'p'+(i+1),seat:i+1,name:'Mover '+(i+1),colour:'seat-'+(i+1),team:i<4?0:1}));
+ let state=initLift(players,{stage},versus,{},0);
+ const opts={width:innerWidth,height:innerHeight,detail:half?'half':'full'};
+ const screen=LiftScreen.mount(document.querySelector('main'),{...opts,view:state});await screen.ready;
+ const history=[state],seen=new Set(),marks=[];
+ function apply(frames){
+  state=advanceLift(state,{frames,connected:new Map(),disconnected:[],actions:[],leader:null});history.push(state);
+  const a=state.arenas[0];for(const e of a.events||[])if(e.tick===state.tick&&!seen.has(e.kind)){seen.add(e.kind); marks.push({kind:e.kind,tick:state.tick})}
+ }
+ for (const [who,x,y,pressed,duration] of route.inputs) {
+  const ids=who===2?['p1','p2']:['p'+(who+1)];
+  const frames=new Map(ids.map(id=>[id,{axes:[x,y,0,0],pressed,held:0,released:0,seq:0,age:0}]));
+  for(let i=0;i<duration;i++)apply(frames);
+  while(state.arenas.some(a=>a.items.some(item=>item.lowering))&&!state.over)apply(new Map());
+ }
+ const a=state.arenas[0],b=state.arenas[1];if(a.total!==a.delivered||!a.total||b.delivered!==0)throw Error('Manifest mismatch on stage '+stage);
+ const action=({1:'grip',2:'lift',3:'transfer',4:'fold',5:'release',6:'unlock',7:'release',8:'transfer'})[stage];
+ const mark=marks.find(e=>e.kind===action)||marks.find(e=>e.kind==='delivery');if(!mark)throw Error('No events');
+ window.drawSequence=async(tick)=>{
+  for(let i=Math.max(0,tick-32);i<=tick;i++)screen.update({...opts,view:history[i]});
+  await new Promise(requestAnimationFrame);
+ };
+ window.finish=async()=>{if(stage!==8){await window.drawSequence(history.length-1);return;}
+  const offset=Math.max(0,history.length-102);await window.drawSequence(offset);
+  const began=performance.now();let last=offset;
+  while(last<history.length-1){await new Promise(requestAnimationFrame);
+   const goal=Math.min(history.length-1,offset+Math.floor((performance.now()-began)*.06));
+   while(last<goal)screen.update({...opts,view:history[++last]});
+  }
+ };
+ return {stage,action:mark.kind,tick:mark.tick,finalTick:state.tick,delivered:a.delivered,total:a.total,opponent:b.delivered,score:a.score,over:state.over,markTicks:marks};
+};</script></body></html>`);
+await build({root:scratch,logLevel:'error',build:{outDir:join(scratch,'dist')}});
+const browser=await chromium.launch({channel:'chrome'});const rows=[];
+try{for(let stage=1;stage<=8;stage++){
+ const half=stage===7,page=await browser.newPage({...(stage===8?{recordVideo:{dir:scratch,size:{width:1280,height:720}}}:{}),viewport:{width:1600,height:900},reducedMotion:half?'reduce':'no-preference'});let errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.route('http://capture.local/**',async r=>{const f=new URL(r.request().url()).pathname.slice(1)||'index.html';try{await r.fulfill({body:await readFile(join(scratch,'dist',f)),contentType:({'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp'})[extname(f)]||'application/octet-stream'});}catch{await r.fulfill({status:404,body:''});}});
+ await page.goto('http://capture.local');await page.waitForFunction(()=>typeof window.start==='function');
+ const row=await page.evaluate(([stage,half])=>window.start(stage,half),[stage,half]);
+ await page.evaluate(t=>window.drawSequence(t),Math.min(row.finalTick,row.tick+5));await page.screenshot({path:join(out,stage+'-'+row.action+'.jpg'),type:'jpeg',quality:82});
+ await page.evaluate(()=>window.finish());await page.waitForTimeout(750);
+ await page.screenshot({path:join(out,stage+'-delivered.jpg'),type:'jpeg',quality:82});if(errors.length)throw Error(errors.join('\n'));
+ rows.push({...row,half,muted:true});await writeFile(join(out,'campaign.json'),JSON.stringify(rows,null,2));const film=page.video();await page.close();if(film)await film.saveAs(join(out,'last-lorry-full.webm'));
+}}finally{await browser.close();}

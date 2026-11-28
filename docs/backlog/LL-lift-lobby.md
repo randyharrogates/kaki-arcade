@@ -26,3 +26,15 @@ SMG’s playtests showed that players experiment with vertical routes and rely o
 The four reviewed slices are integrated on main. The [eight jobs](../../uat/evidence/LL-14-live-proof/eight-jobs.webp), [shared and split campaign](../../uat/evidence/LL-01-lift-lobby/first-webgl-1128/REPORT.md) and [four physical interactions](../../uat/evidence/LL-14-live-proof/README.md) are captured from the live renderer.
 
 The follow-up from the office and house sequence covers independent group framing and footwork. Verify a close carry, groups separating and reuniting, opposite team movement and a wide reduced-motion run. Compare a hard turn with standing still to check that puffs stay on the ground and dissipate. Use the same controller sequence for the visual comparison.
+
+## Round animation pass
+
+Randy approved ten cues across the round and one refinement per job. These extend LL-003, LL-004, LL-005, LL-006, LL-008 and LL-009.
+
+| Slice | Work | What the crew should be able to see |
+|---|---|---|
+| LL-17 | Claim, opening, manifest, reconnect and receipt | A confirmed claim identifies its owner. The opening pairs the lorry with an item. A score and its cargo stamp happen together for the delivering team. Returning seats can be located from either screen. Clear, timeout, medal and personal best are distinguishable. |
+| LL-18 | Partner readiness, solo dolly, handoff, snag, catch and backward glance | The free end is identifiable, a handoff transfers visible weight, one snag produces one sustained response, and an empty catch differs from a successful catch. |
+| LL-19 | Material settling and stage machinery | A soft placement differs from a drop. The eight jobs communicate their doorway, fragile table, linked sills, folding leaf, caster wheels, piano prerequisite, wet boundary and final loading sequence. |
+
+Compare normal play, muted versus and reduced motion. Record the event and resulting picture from the same round. A timing report, visible controls on the receipt and the final manifest count accompany the campaign captures.

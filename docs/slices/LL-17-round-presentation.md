@@ -13,3 +13,7 @@ The [round presentation board](../../design-gate/lift-lobby/presentation/round-f
 ## Requests
 
 Review with the LL-18 in-world seat marker and LL-19 lorry cue. The integrator owns the combined hardware, production-room and release checks.
+
+Independent review at 5d3e7b86.
+
+Review: clean

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const source=rel=>import(pathToFileURL(resolve(rel)).href);
+await source('tools/uat/register.mjs');
+const {run}=await source('tools/uat/runner.ts');
+const {pickGame,tvAction}=await source('tools/uat/tv-select.ts');
+const {selectLiftCrew}=await source('tools/uat/lift-crew.ts');
+await run(['LL-17-round-presentation','--phones','2','--timeout-min','3','--out',process.argv[2]],{production:false,script:process.argv[1],command:'Two paired phones. Close and return second seat during the job.',async execute(h){
+ await h.createRoom();
+ const p1=(await h.joinPhone('Mei')).page,p2=(await h.joinPhone('Ben')).page,profile=p2.context();
+ await pickGame(h,p1,'lift-lobby');await tvAction(h,p1,'Start');
+ await selectLiftCrew(h,[p1,p2]);const root=h.host.locator('.ll-game').last();
+ const read=()=>root.evaluate(n=>n.__liftView);
+ await h.until(async()=>!(await read()).crew,{timeoutMs:12000,label:'Start First Flat'});
+ const before=await read(), old=before.arenas[0].movers.find(m=>m.seat===2);
+ await p2.close();
+ await h.until(async()=>!(await read()).arenas[0].movers.find(m=>m.id===old.id).connected,{timeoutMs:20000,label:'Second controller disconnected'});
+ const back=await profile.newPage();await back.goto(h.origin+'/play?code='+h.code);
+ await h.until(async()=>{const a=(await read()).arenas[0].movers.find(m=>m.id===old.id);return a.connected&&a.rejoinedAt>before.tick;},{timeoutMs:45000,label:'Return seat 2 in the running job'});
+ await back.getByText(/P2\s*·\s*Back/).first().waitFor({timeout:3000});
+ await Promise.all([h.shot('returning-seat-on-tv'),back.screenshot({path:resolve('uat/evidence/LL-17-round-presentation',process.argv[2],'returned-phone.png')})]);
+ const returned=(await read()).arenas[0].movers.find(m=>m.id===old.id);assert.equal(returned.seat,old.seat);assert.equal(returned.characterIndex,old.characterIndex);
+ await back.getByRole('button',{name:'Grip / drop',exact:true}).waitFor({timeout:15000});await h.shot('phone-controllers-remain-usable',back);
+}});

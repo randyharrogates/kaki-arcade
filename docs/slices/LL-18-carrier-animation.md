@@ -13,3 +13,7 @@ LL-003, LL-004, LL-006, LL-008 and LL-009.
 ## Requests
 
 Use LL-17's recorded rejoin tick for both the TV and phone. Preserve LL-19's locked piano check when combining the handle cues. Integrator to record the independent review verdict, then run integrated muted versus, reduced motion and audio UAT on main.
+
+Independent review at cd228db98.
+
+Review: clean
