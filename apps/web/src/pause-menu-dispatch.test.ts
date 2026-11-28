@@ -17,12 +17,12 @@ function nodes(value: unknown): VNode<Props>[] {
   const node = value as VNode<Props>;
   return [node, ...nodes(node.props.children)];
 }
-it('PLAT-023 real PausePanel attributes protect Quit and permit non-leader volume, focus and Resume through route dispatch', () => {
+it('PLAT-023 real PausePanel attributes allow any seated player to change volume, resume or leave to either menu through route dispatch', () => {
   const levels = { effects: 75, music: 50 };
-  const resume = vi.fn(); const quit = vi.fn();
+  const resume = vi.fn(); const quit = vi.fn(); const setup = vi.fn();
   const sound = { getLevel: (channel: keyof typeof levels) => levels[channel], setLevel: (channel: keyof typeof levels, level: number) => { levels[channel] = level; }, play: vi.fn() } as unknown as Sound;
-  const tree = nodes(PausePanel({ paused: true, resume, quit, sound }));
-  const controls = tree.filter(node => Boolean(node.props['data-resume']) || node.props.role === 'slider' || Boolean(node.props['data-leader-only']));
+  const tree = nodes(PausePanel({ paused: true, resume, quit, setup, sound }));
+  const controls = tree.filter(node => Boolean(node.props['data-resume']) || node.props.role === 'slider' || node.props.onClick === quit || node.props.onClick === setup);
   let active = 0;
   const elements = controls.map((node, index) => ({
     textContent: String(index), focus: () => { active = index; },
@@ -40,9 +40,7 @@ it('PLAT-023 real PausePanel attributes protect Quit and permit non-leader volum
   press('ArrowRight'); expect(levels.effects).toBe(85);
   press('ArrowDown'); press('ArrowLeft'); expect(levels.music).toBe(40);
   press('ArrowDown'); expect(active).toBe(3);
-  expect(press('Enter')).toBe(false); expect(quit).not.toHaveBeenCalled();
-  press('Enter', true); expect(quit).toHaveBeenCalledOnce();
+  press('Enter'); expect(setup).toHaveBeenCalledOnce();
+  press('ArrowDown'); press('Enter'); expect(quit).toHaveBeenCalledOnce();
   elements[0]?.focus(); press('Enter'); expect(resume).toHaveBeenCalledOnce();
-  expect(press('Enter', false, true)).toBe(false);
-  expect(press('Escape', false, true)).toBe(false);
 });

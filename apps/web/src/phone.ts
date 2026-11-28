@@ -303,9 +303,9 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     removePlayer(seat: number): void {
       if (view.connected && view.leader && seat !== view.seat) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'remove-player', seat } });
     },
-    sessionCommand(action?: 'quit'): void {
-      if (!view.connected || !view.layout || (view.phase !== 'playing' && !(view.phase === 'paused' && view.leader))) return;
-      peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action === 'quit' ? 'console-quit' : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
+    sessionCommand(action?: 'quit' | 'setup'): void {
+      if (!view.connected || !view.layout || (view.phase !== 'paused' && (view.phase !== 'playing' || action !== undefined))) return;
+      peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action ? `console-${action}` : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
     },
     controllerInput(output: LayoutOutput): void {
       if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-output', output }); } catch { /* Diagnostics cannot affect delivery. */ }

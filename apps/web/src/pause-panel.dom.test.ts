@@ -23,7 +23,7 @@ it('RZ-033 changes, saves and previews Effects inside the TV pause panel at both
         audio.sound.play = (...args) => { window.cues++; play(...args); };
         const keyboard = hostKeyboard({ state: () => ({ phase: 'paused', teams: false }), controls: hostKeyboardControls, active: () => document.activeElement, join() {}, leave() {}, command() {} });
         window.addEventListener('keydown', keyboard.key);
-        window.openPause = () => render(<PausePanel paused sound={audio.sound} resume={() => {}} quit={() => {}}/>, document.getElementById('app'));
+        window.openPause = (previous = false) => render(<PausePanel paused setup={previous ? undefined : () => {}} sound={audio.sound} resume={() => {}} quit={() => {}}/>, document.getElementById('app'));
         window.addEventListener('keydown', event => { if (event.key === 'Escape') window.openPause(); });
       `;
     },
@@ -94,6 +94,15 @@ it('RZ-033 changes, saves and previews Effects inside the TV pause panel at both
           const r = node.getBoundingClientRect(); return r.left >= p.left && r.right <= p.right && r.top >= p.top && r.bottom <= p.bottom;
         });
       })).toBe(true);
+      const setup = page.getByRole('button', { name: 'Back to game setup', exact: true });
+      expect(await setup.isVisible()).toBe(true);
+      const evidence = process.env.KAKI_EVIDENCE_DIR;
+      if (evidence && viewport.width === 1280) {
+        await page.screenshot({ path: `${evidence}/setup.png` });
+        await page.evaluate(() => { (Reflect.get(window, 'openPause') as (previous: boolean) => void)(true); });
+        await setup.waitFor({ state: 'detached' });
+        await page.screenshot({ path: `${evidence}/picker.png` });
+      }
       await page.close();
     }
   } finally { await browser.close(); }

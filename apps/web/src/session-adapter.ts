@@ -70,11 +70,11 @@ export function createSessionAdapter(o: AdapterOptions) {
   }
   const adapter = {
     buffer, prefetch,
-    command(action: 'pause' | 'resume' | 'quit', id: string): void {
-      if (action === 'quit') {
+    command(action: 'pause' | 'resume' | 'quit' | 'setup', id: string): void {
+      if (action === 'quit' || action === 'setup') {
         const active = runner;
         const save = saveActive;
-        if (active?.quit(id, true) === 'quit' && !resultsEnded && active.state !== undefined) void save?.(active.state);
+        if (active?.quit(id, true, action === 'setup') === 'quit' && !resultsEnded && active.state !== undefined) void save?.(active.state);
       } else if (action === 'pause') runner?.pause(id);
       else runner?.resume(id);
     },

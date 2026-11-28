@@ -69,7 +69,7 @@ export interface SessionFrames { subscribe(frame: (elapsedMs: number, hostTime?:
 export type SessionEvent =
   | { type: 'results'; results: Results }
   | { type: 'error'; seed: number; step: number; operation: string }
-  | { type: 'picker' }
+  | { type: 'picker'; returnToSetup?: boolean }
   | { type: 'paused'; paused: boolean }
   | { type: 'clock-resync'; droppedMs: number; sequence: number }
   | { type: 'waiting'; message: string | null; countdown: number | null };
@@ -135,16 +135,6 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let seats: Seat[] = [];
   let room = o.room;
   let paused = false;
-  let userPaused = false;
-  let disconnectPaused = false;
-  let countdownAt: number | null = null;
-  let waitingMessage: string | null = null;
-  let waitingCount: number | null = null;
-  const sentWaiting = new Map<string, { message: string | null; countdown: number | null }>();
-  const resyncWaiting = new Set<string>();
-  let missingMask = 0;
-  const drops = new Map<string, number>();
-  const ignoredDrops = new Map<string, number>();
   let ended = false;
   let operation = 'init';
   let generation = 0;
@@ -290,7 +280,6 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     for (const s of old) if (!next.players.some(p => (p.seatKey ?? p.seatToken) === (s.room.seatKey ?? s.room.seatToken))) {
       if (loop) { operation = 'leave'; loop.state = o.game.leave(loop.state, s.player.id); o.recordInput?.({ kind: 'leave', player: s.player.id }, loop.tick); }
       o.buffer.remove(s.player.id);
-      drops.delete(s.player.id); ignoredDrops.delete(s.player.id);
     }
     for (const p of gamePlayers(o.game.meta, next).sort((a, b) => a.seat - b.seat)) {
       let s = old.find(s => (s.room.seatKey ?? s.room.seatToken) === (p.seatKey ?? p.seatToken));
@@ -311,14 +300,11 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         if (changedConnection) s.transportConnected = undefined;
         s.connected = s.transportConnected ?? p.disconnectedAt === null;
         if (reconnect) {
-          resyncWaiting.add(p.connectionId);
           s.blocked = false; o.buffer.reset(s.player.id); s.layout = undefined; s.view = undefined;
         }
       }
       updated.push(s);
     }
-    for (const id of sentWaiting.keys()) if (!updated.some(s => s.room.connectionId === id)) sentWaiting.delete(id);
-    for (const id of resyncWaiting) if (!updated.some(s => s.room.connectionId === id)) resyncWaiting.delete(id);
     seats = updated; room = next; elapsed = Math.max(elapsed, room.clock);
     leader = seats.find(s => s.player.seat === room.leader)?.player.id ?? null;
     frames.clear(); connected.clear();
@@ -374,7 +360,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           const start = s.frame.pressed & (1 << BUTTON.START);
           s.frame.held &= s.buttons; s.frame.pressed &= s.buttons; s.frame.released &= s.buttons;
           for (let i = 0; i < s.frame.axes.length; i++) if (!(s.axes & (1 << i))) s.frame.axes[i] = 0;
-          if (start !== 0) { userPaused = true; setPaused(true); throw INTERRUPTED; }
+          if (start !== 0) { setPaused(true); throw INTERRUPTED; }
         }
         // Stable object, frames and arrays are borrowed by the game/recording subscriber.
         return tick;
@@ -398,71 +384,11 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     output(); operation = 'isOver'; if (o.game.isOver(loop.state)) finish();
     if (!enough()) { shortSince = elapsed; setPaused(true); }
   });
-  function sendWaiting(): void {
-    for (const s of seats) if (s.connected) {
-      const id = s.room.connectionId;
-      const previous = sentWaiting.get(id);
-      // New phones start clear; reconnects may still display a wait they missed clearing.
-      const force = resyncWaiting.delete(id);
-      if (!force && (previous?.message ?? null) === waitingMessage && (previous?.countdown ?? null) === waitingCount) continue;
-      o.transport.waiting?.(id, waitingMessage, waitingCount);
-      sentWaiting.set(id, { message: waitingMessage, countdown: waitingCount });
-    }
-  }
-  function publishWaiting(message: string | null, countdown: number | null): void {
-    if (waitingMessage === message && waitingCount === countdown) return;
-    waitingMessage = message; waitingCount = countdown;
-    sendWaiting();
-    o.event({ type: 'waiting', message, countdown });
-  }
-  function checkDisconnects(): void {
-    if (!loop || ended) return;
-    let allConnected = true;
-    for (const s of seats) if (!s.connected) { allConnected = false; break; }
-    if (allConnected && !disconnectPaused && !paused) {
-      drops.clear(); ignoredDrops.clear(); missingMask = 0; return;
-    }
-    let mask = 0;
-    let count = 0;
-    let overdue = false;
-    for (const s of seats) {
-      if (s.connected) { drops.delete(s.player.id); ignoredDrops.delete(s.player.id); }
-      else {
-        if (!drops.has(s.player.id)) drops.set(s.player.id, s.room.disconnectedAt ?? elapsed);
-        if (ignoredDrops.get(s.player.id) !== drops.get(s.player.id)) {
-          mask |= 1 << s.player.seat; count++;
-          if (elapsed - (drops.get(s.player.id) ?? elapsed) > 3000) overdue = true;
-        }
-      }
-    }
-    const eligible = room.phase !== 'lobby' && room.phase !== 'results' && (o.game.pauseOnDisconnect?.(loop.state) ?? true);
-    if (!disconnectPaused && eligible && overdue) {
-      disconnectPaused = true; setPaused(true);
-    }
-    if (!disconnectPaused) return;
-    if (count) {
-      countdownAt = null;
-      if (mask !== missingMask || waitingCount !== null || waitingMessage === null) {
-        let names = '';
-        if (count <= 2) for (const s of seats) if (mask & (1 << s.player.seat)) names += (names ? ' and ' : '') + s.player.name;
-        publishWaiting(`Waiting for ${count > 2 ? `${String(count)} players` : names} to rejoin`, null);
-      }
-      missingMask = mask;
-    } else if (!userPaused) {
-      countdownAt ??= elapsed;
-      const remaining = 3 - Math.floor((elapsed - countdownAt) / 1000);
-      if (remaining > 0) publishWaiting(waitingMessage, remaining);
-      else { disconnectPaused = false; countdownAt = null; publishWaiting(null, null); if (enough()) setPaused(false); }
-    } else { countdownAt = null; publishWaiting(null, null); }
-  }
   function advance(elapsedMs: number, hostTime?: number): void {
     if (ended || !loop) return;
     elapsed = Math.max(elapsed + Math.max(0, elapsedMs), room.clock);
-    const wasPaused = paused;
-    guard(checkDisconnects);
-    if (isEnded()) return;
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
-    if (paused || wasPaused) { guard(output); return; }
+    if (paused) { guard(output); return; }
     try {
       loop.advance(elapsedMs, hostTime);
       pendingDroppedMs += loop.clock.droppedMs;
@@ -494,7 +420,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         o.buffer.reset(s.player.id);
         for (let i = taps.length - 1; i >= 0; i--) { const action = taps[i]; if (action?.player === s.player.id) { dropTap(action, 'session-connection-change', s.player.id); taps.splice(i, 1); } }
         s.layout = undefined; s.view = undefined;
-        if (e.connected) { resyncWaiting.add(e.connectionId); output(); sendWaiting(); }
+        if (e.connected) output();
       } else if (e.type === 'acknowledge-resume') {
         if (s.blocked && !paused && e.generation === s.generation && Number.isInteger(e.nextSequence) && e.nextSequence >= 0 && e.nextSequence < 65536) {
           o.transport.fence(e.connectionId, e.nextSequence); o.buffer.discardEdges(s.player.id); s.blocked = false;
@@ -538,15 +464,15 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     dispose(): void { clearTaps('session-disposed'); ended = true; stopFrames(); stopTransport(); },
     /** Host diagnostics only; drops remain silent to the game. */
     tapDrops,
-    updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); sendWaiting(); }); },
-    pause(id: string): void { if (seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = true; countdownAt = null; setPaused(true); }); },
-    resume(id: string): void { if (id === leader && enough() && seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = false; disconnectPaused = false; countdownAt = null; for (const [key, value] of drops) ignoredDrops.set(key, value); publishWaiting(null, null); setPaused(false); }); },
+    updateRoom(next: RoomState): void { guard(() => { sync(next); }); },
+    pause(id: string): void { if (seats.some(s => s.player.id === id && s.connected)) guard(() => { setPaused(true); }); },
+    resume(id: string): void { if (enough() && seats.some(s => s.player.id === id && s.connected)) guard(() => { setPaused(false); }); },
     /** First request prompts the shell; confirmation is an explicit second UI action. */
-    quit(id: string, confirmed = false): 'forbidden' | 'confirm' | 'quit' {
-      if (ended || id !== leader || !seats.some(s => s.player.id === id && s.connected)) return 'forbidden';
+    quit(id: string, confirmed = false, returnToSetup = false): 'forbidden' | 'confirm' | 'quit' {
+      if (ended || !seats.some(s => s.player.id === id && s.connected)) return 'forbidden';
       if (!confirmed) return 'confirm';
-      if (!enough()) { guard(finish); return 'quit'; }
-      ended = true; clearTaps('session-quit'); stopFrames(); stopTransport(); pickerSent = true; guard(() => { o.event({ type: 'picker' }); }); return 'quit';
+      if (!enough() && !returnToSetup) { guard(finish); return 'quit'; }
+      ended = true; clearTaps('session-quit'); stopFrames(); stopTransport(); pickerSent = true; guard(() => { o.event(returnToSetup ? { type: 'picker', returnToSetup: true } : { type: 'picker' }); }); return 'quit';
     },
     backToPicker(): void { if (ended && !pickerSent) { pickerSent = true; guard(() => { o.event({ type: 'picker' }); }); } },
     get ended(): boolean { return ended; },

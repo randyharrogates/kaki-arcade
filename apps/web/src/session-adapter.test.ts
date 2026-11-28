@@ -172,6 +172,15 @@ it('DATA-003 the real session boundary sends once after results, never in play',
   f.adapter.stop();
 });
 
+it('PLAT-023 exits a paused session directly to the current game setup', async () => {
+  const f = fixture();
+  try {
+    await f.adapter.start('test', f.room);
+    f.adapter.command('pause', 'seat-1'); f.adapter.command('setup', 'seat-1');
+    expect(f.events.at(-1)).toEqual({ type: 'picker', returnToSetup: true });
+  } finally { f.adapter.stop(); }
+});
+
 it('RZ-013 quit while short of players saves once through results', async () => {
   const storage = await import('./session-storage');
   const save = vi.spyOn(storage, 'saveSession').mockResolvedValue(0);

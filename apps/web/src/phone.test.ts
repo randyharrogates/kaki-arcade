@@ -300,7 +300,7 @@ it.each([true, false])('D-099 closed-room copy replaces the picker for leader=%s
   const before = f.sent.length; f.phone.pickerInput('open'); expect(f.sent).toHaveLength(before); f.phone.stop();
 });
 
-it('PLAT-023 paused controls cannot send game inputs and only the leader can resume or quit', () => {
+it('PLAT-023 paused controls cannot send game inputs and any seated player can resume or return to setup', () => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
   f.dial.onControl({ v: 1, t: 'layout', rev: 1, layout: { revision: 1, controls: [{ kind: 'options', id: 'advance', options: [{ id: 'go', label: 'Advance' }] }] } });
   f.dial.onControl({ v: 1, t: 'view', rev: 1, view: null });
@@ -310,7 +310,9 @@ it('PLAT-023 paused controls cannot send game inputs and only the leader can res
   f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 8, leader: false, team: null });
   const before = f.sent.length;
   f.phone.controllerInput({ control: 'advance', revision: 1, phase: 'choose', value: 1 });
-  f.phone.sessionCommand(); f.phone.sessionCommand('quit'); expect(f.sent).toHaveLength(before);
+  expect(f.sent).toHaveLength(before);
+  f.phone.sessionCommand('setup'); expect(f.sent.at(-1)).toMatchObject({ t: 'action', data: { control: 'console-setup' } });
+  f.phone.sessionCommand(); expect(f.sent.at(-1)).toMatchObject({ t: 'action', data: { control: 'console-resume' } });
   f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 8, leader: true, team: null });
   f.phone.sessionCommand('quit'); expect(f.sent.at(-1)).toMatchObject({ t: 'action', data: { control: 'console-quit' } });
   f.phone.sessionCommand(); expect(f.sent.at(-1)).toMatchObject({ t: 'action', data: { control: 'console-resume' } }); f.phone.stop();
