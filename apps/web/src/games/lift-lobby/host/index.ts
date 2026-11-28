@@ -190,25 +190,23 @@ export const LiftScreen: MountedHostScreen = {
       const v = opts.view as LiftView;
       const request = ++version;
       resetContact();
-      layout = [v.stage,v.mode,opts.detail,Boolean(v.crew)].join('/');
+      layout = [v.stage,v.mode,opts.detail].join('/');
       for (const p of panels) p.draw?.dispose();
       boards.replaceChildren();
-      if (v.crew) {
-        panels = []; paint(opts); registerChrome();
-        // Decode this job while picking. The ready gate and the live floor share the cached images.
-        await prepareArt(v.stage);
-        return;
-      }
       panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));
       paint(opts);
       const images = await prepareArt(v.stage);
       if (version !== request) return;
-      for (const p of panels) {
+      for (const [i,p] of panels.entries()) {
         p.hero.src = images.receipt.src;
         p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
         p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections));
         p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * .5)));
         p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
+        // Prepare the actual playing context, including its first shadow and lit pass,
+        // behind the portrait picker. The last claim reveals these same canvases.
+        const arena=v.arenas[i];
+        if(v.crew && arena) p.draw(arena,v.tick);
       }
       paint(current);
       registerChrome();
@@ -218,7 +216,7 @@ export const LiftScreen: MountedHostScreen = {
       update(opts) {
         current = opts;
         const v = opts.view as LiftView;
-        if ([v.stage,v.mode,opts.detail,Boolean(v.crew)].join('/') !== layout) void configure(opts);
+        if ([v.stage,v.mode,opts.detail].join('/') !== layout) void configure(opts);
         else paint(opts);
       },
       destroy() { for (const p of panels) p.draw?.dispose(); version++; resetContact(); current.contentBounds?.(null); screen.remove(); },
