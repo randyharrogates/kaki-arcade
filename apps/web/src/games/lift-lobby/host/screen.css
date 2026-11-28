@@ -85,4 +85,4 @@
 
 .ll-pick-help { grid-column:span 2; margin:0; text-align:center; font:600 1.25cqw/1.3 var(--ka-font-body); }
 
-.ll-pick-role { color:var(--ka-muted); font:500 1.06cqw/1.3 var(--ka-font-body); }
+.ll-pick-role { color:var(--ka-ink); font:500 1.06cqw/1.3 var(--ka-font-body); }
