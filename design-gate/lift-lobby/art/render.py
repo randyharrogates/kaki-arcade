@@ -73,8 +73,9 @@ for phase in range(5):
     furniture[key]=col
 for pose in ('idle','carry','walk','carryWalk'):
     for seat in range(8):
+        if mode=='crew-photos' and (pose=='carryWalk' or (pose=='idle' and seat!=0)):continue
         col=m.collection(pose+' mover '+str(seat+1));m.target(col)
-        make_mover(seat,'carry' if pose in ('carry','carryWalk') else 'idle')
+        make_mover(seat,pose)
         crew[pose,seat]=col
 
 
@@ -166,7 +167,7 @@ if mode in ('atlases','all'):
                     angle=-ix*m.TAU/directions+(math.pi/2 if name=='movers' else 0)
                     instance(col,pos,angle,group)
             render(name+'-'+str(start),True);remove_group(group)
-if mode in ('stages','reference','cover','venues','first','receipt','photos','two-photos','all'):
+if mode in ('stages','reference','cover','venues','first','receipt','photos','two-photos','crew-photos','all'):
     sc.cycles.samples=24
     for stage in stages:
         number=stage['id']
@@ -175,7 +176,7 @@ if mode in ('stages','reference','cover','venues','first','receipt','photos','tw
         if mode=='two-photos' and number not in (2,3):continue
         static=create_group('stage geometry');architecture(stage)
         setcam(W,H,PPU,loc)
-        if mode not in ('receipt','reference','cover','photos','two-photos'):render('stage-'+str(number))
+        if mode not in ('receipt','reference','cover','photos','two-photos','crew-photos'):render('stage-'+str(number))
         dynamic=create_group('moving crew and cargo')
         hero_kind=['sofa','table','bed','chiller','desk','table','washer','sofa'][number-1]
         hero=next(item for item in stage['items'] if item['kind']==hero_kind)
@@ -189,10 +190,10 @@ if mode in ('stages','reference','cover','venues','first','receipt','photos','tw
         for seat,side in enumerate([-1,1]):
             x=hx+side*reach*math.cos(ha);y=hy+side*reach*math.sin(ha)
             turn=-side*math.pi/2-ha
-            instance(crew['carry',seat],(x,-y,.02),turn,dynamic)
+            instance(crew['carry',(seat + number - 1) % 8],(x,-y,.02),turn,dynamic)
         spare=stage['spawns'][4]
-        instance(crew['walk',2],(spare['x'],-spare['y'],.02),1.05,dynamic)
-        instance(crew['walk',3],(14.1,-8.82,.02),-1.10,dynamic)
+        instance(crew['walk',(number+1) % 8],(spare['x'],-spare['y'],.02),1.05,dynamic)
+        instance(crew['walk',(number+2) % 8],(14.1,-8.82,.02),-1.10,dynamic)
         if number==1:
             if mode not in ('reference','cover','photos'):
                 static.hide_render=True;dynamic.hide_render=True
@@ -214,6 +215,8 @@ if mode in ('stages','reference','cover','venues','first','receipt','photos','tw
                 remove_group(dynamic);remove_group(static);continue
             setcam(W,H,PPU,loc)
             render('reference-A')
+            if mode=='crew-photos':
+                remove_group(dynamic);remove_group(static);continue
             bearing=math.radians(31)
             right,up=setcam(W,H,PPU*.97,loc,bearing)
             sofa=next(item for item in stage['items'] if item['kind']=='sofa')

@@ -10,7 +10,7 @@ LL-006 and LL-008. Eight original Blender models share the movement rig and furn
 - Opening poses last 52 ticks. A nearby accepted delivery gives idle, empty-handed movers a 33-tick signature cheer. Movement, holding, reach, throw and release take priority. Reduced-motion mode suppresses the cosmetic gestures. A regression test compares all eight opening poses, celebrations and hand contacts at the same simulation ticks.
 - The production sculpt is scripted in Blender with matte materials and the existing studio and orthographic lighting. Export the atlas and portraits with `crew_atlas.py` and `crew_portraits.py`. Run `crew_pack.py ATLAS_DIR APP_ART_DIR` then `crew_board.py PORTRAIT_DIR APP_ART_DIR BOARD.webp` with Pillow.
 
-Eight targeted motion tests, the web application TypeScript project, changed-file ESLint and design lint passed. In this worktree the full TypeScript build also reports an unrelated generic-settings incompatibility in the Rabakz performance fixture at `tools/perf/assessment.test.ts:44`.
+The eight targeted motion tests and the workspace TypeScript build passed in the persistent issue checkout. The eight job photographs rotate through the crew and show the actual paired carry for their route. The game cover and lorry receipt also use the animal models. Rebuild those ten images using the `crew-photos` mode of `render.py` and `pack.py`.
 
 ## Requests
 
