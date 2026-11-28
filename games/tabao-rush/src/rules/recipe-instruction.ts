@@ -39,6 +39,9 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   const held = state.inventory.held[id];
   if (target?.fire || (cell?.kind === 'station' && cell.kitchen && cell.kitchen !== own)) return;
   const namedIngredient = cell?.kind === 'station' ? cell.ingredient : undefined;
+  if (!held && target?.type === 'dish-rack' && !target.supply?.length) {
+    return (target.container === 'cup' ? 'Cups' : target.container === 'bowl' ? 'Bowls' : 'Plates') + ' empty · Check Wash';
+  }
   const specific = menuInstruction(state, own, tile, cell, target, held);
   if (specific) return specific;
 
