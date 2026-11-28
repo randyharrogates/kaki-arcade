@@ -354,3 +354,8 @@ body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .setti
 /* PLAT-020/034: keep the icon inside the error text lines, clear of display ink. */
 .picker-screen > header .incoming:has(> h1[data-start="true"]) > p[data-error="true"] > .icon,
 .picker-screen > header .outgoing:has(> h1[data-start="true"]) > p[data-error="true"] > .icon { align-self: center; }
+
+.room-recovery { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--ka-panel-treatment); color: var(--ka-panel-ink); }
+.room-recovery-card { display: flex; align-items: center; gap: var(--ka-space-55); padding: var(--ka-space-55); }
+.room-recovery-card .qr { width: min(34vw, 55vh); height: auto; aspect-ratio: 1; }
+.room-recovery-card strong { font-size: var(--ka-type-55); }

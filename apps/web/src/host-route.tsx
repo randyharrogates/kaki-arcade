@@ -38,6 +38,7 @@ import { createHost } from './host';
 import { lobbyView, seatIdentity } from './view-model';
 import type { LobbyView, LobbyInput } from './view-model';
 import { Overlap } from './Overlap';
+import { roomRecovery } from './room-recovery';
 import { qrPath } from './qr';
 import { Icon } from './icons';
 import { RemovePlayer } from './remove-player';
@@ -214,6 +215,8 @@ export function HostLobby() {
   const settingsAvailable = canOpenSettings(view.pairing, room);
   const showPadHint = padConnected && !room.players.some(isLocalSeat);
   useLayoutEffect(() => { if (room.phase !== 'lobby' || picker.screen !== 'lobby' || !settingsAvailable) remote.setOpen(false); }, [room.phase, picker.screen, settingsAvailable, remote]);
+  const lobbyVisible = room.phase === 'lobby' && picker.screen === 'lobby' && !settingsOpen;
+  const recovery = roomRecovery(room, lobbyVisible, view);
   const lobby = <main tabIndex={-1} inert={settingsOpen} class="screen lobby" aria-label="Host lobby">
     <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}{!showPadHint && <span ref={settingsHint} class="settings-hint" role="button" tabIndex={-1} aria-keyshortcuts="S" aria-disabled={!settingsAvailable} onClick={() => { if (settingsAvailable) remote.command('open'); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat && settingsAvailable) remote.command('open'); } }}>S: settings</span>}{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="player-count">{view.count}</span></header>
     <section class="ka-panel join-panel" aria-label="Join the room">
@@ -233,7 +236,11 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <><MenuFocus/>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode showJoin={room.phase === 'lobby' && picker.screen !== 'lobby'} displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface subscribePhonePress={subscribePhonePress} sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <><MenuFocus/>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}{recovery && <aside class="room-recovery" aria-label="Reconnect players">
+      <div class="ka-panel room-recovery-card">{recovery === 'scan' && view.qrPayload
+        ? <><QR payload={view.qrPayload}/><div><h2>Scan to reconnect</h2><p>{new URL(view.qrPayload).host}/play</p><strong>{view.codeGroups.join(' ')}</strong></div></>
+        : <div><h2>This room has expired</h2><button class="ka-panel ka-pressable" onClick={() => { void host.current?.start(true); }}>Create a new room</button></div>}
+      </div></aside>}<div class="room-code-lock" inert={settingsOpen}><RoomCode showJoin={room.phase === 'lobby' && picker.screen !== 'lobby'} displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface subscribePhonePress={subscribePhonePress} sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;
