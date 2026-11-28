@@ -1,10 +1,11 @@
 import { displayedCamera, followCrew } from './follow-camera';
 import { PLAYER_COLOURS } from '@kaki/ui';
 import { getStage, FURNITURE } from '../src/stages';
-import { transformPoint } from '../src/volume';
+import { groundAt, transformPoint } from '../src/volume';
 import { eventsOf } from '../src/feedback';
 import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
+import { dollyOffset,openEnd,returningSeatScale } from './carry-cues';
 import { makeFootwork } from './footwork';
 import { crewIndex } from './crew-motion';
 import { makeMotion, loadPose } from './motion';
@@ -103,6 +104,10 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     if(gl.isContextLost() || (previous===arena && tick===lastTick)) return;
     clearQueue(solid);clearQueue(labels);clearQueue(effects);
     const line=(a:Joint,b:Joint,r:number,c:Vector)=>{add(solid,'round',rod(a,b,r),c);};
+    const highlight=(a:Joint,b:Joint,r:number)=>{
+      add(labels,'round',rod(a,b,r*1.7),dark,true);
+      add(labels,'round',rod(a,b,r),gold,true);
+    };
     const events=eventsOf(arena);
     if(job.fold) {
       const frame=events.findLast(e=>e.kind==='fold');
@@ -116,14 +121,29 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
       if(mode==='dolly') {
-        add(solid,'block',pose(at(0,0,-.07),item.angle,item.pitch,item.roll,item.w*.49,item.h*.54,.045),gold);
+        const offset=dollyOffset(arena,item,tick,reduced);
+        const floor=groundAt(item,job.truck);
+        const dolly=(x:number,y:number,z:number)=>transformPoint({...item,z:floor,pitch:0,roll:0},x,y+offset,z);
+        add(solid,'block',pose(dolly(0,0,.17),item.angle,0,0,item.w*.37,item.h*.53,.055),dark);
+        add(solid,'block',pose(dolly(0,0,.224),item.angle,0,0,item.w*.36,item.h*.52,.014),gold);
+        for(const x of [-1,1]) add(solid,'block',pose(dolly(x*item.w*.21,0,.241),item.angle,0,0,.08,item.h*.46,.01),blue);
         for(const x of [-1,1]) for(const y of [-1,1])
-          add(solid,'round',pose(at(x*item.w*.40,y*item.h*.42,-.17),item.angle,0,0,.085,.055,.085),dark);
+          add(solid,'round',pose(dolly(x*item.w*.29,y*item.h*.54,.085),item.angle,0,0,.085,.055,.085),dark);
       }
       if(!item.delivered && FURNITURE[item.kind].heavy) for(const end of [-1,1]) {
         const x=end*item.w/2;
         line(at(x,-.16,.52),at(x,.16,.52),.040,dark);
         line(at(x+end*.025,-.115,.532),at(x+end*.025,.115,.532),.022,paper);
+        if(mode==='waiting' && openEnd(arena,item)===end) {
+            const breath=reduced ? .5 : (1+Math.cos(tick*Math.PI/24))*.5;
+            const plane=x+end*.095;
+            for(const side of [-1,1]) highlight(at(plane,side*.16,.94+breath*.10),at(plane,0,.77+breath*.10),.032);
+            for(const side of [-1,1]) {
+              const y=side*(.24+.055*breath);
+              line(at(plane,y,.42),at(plane,y,.65),.033,gold);
+              line(at(plane,y,.65),at(plane,y-side*.09,.65),.033,gold);
+            }
+        }
       }
       if(job.wet && !reduced && FURNITURE[item.kind].rolls && item.z<.06 && mode!=='carried') {
         const speed=Math.hypot(item.vx,item.vy),wet=job.wet;
@@ -137,9 +157,9 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       }
     }
     for(const mover of arena.movers) {
-      const rig=motion(arena,mover,tick),index=crewIndex(mover),yaw=rig.angle-Math.PI/2;
+      const rig=motion(arena,mover,tick,job.id),index=crewIndex(mover),yaw=rig.angle-Math.PI/2;
       const lean=footwork.update(arena,mover,rig,tick,yaw);
-      add(solid,'trunk-'+String(index),pose(rig.center,yaw,lean.pitch,lean.roll));
+      add(solid,'trunk-'+String(index),pose(rig.center,yaw+(rig.torsoTurn??0),lean.pitch,lean.roll));
       for (const side of [0,1] as const) {
         const leg=rig.legs[side],arm=rig.arms[side];
         line(leg.root,leg.bend,.093,blue);line(leg.bend,{...leg.tip,z:leg.tip.z+.14},.069,dark);
@@ -147,7 +167,10 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         line(arm.root,arm.bend,.105,jacket[index]??paper);line(arm.bend,arm.tip,.070,fur[index]??paper);
         add(solid,'glove-'+(side===0?'left':'right')+'-'+(arm.open?'open':'closed'),pose(arm.tip,yaw));
       }
-      marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,split ? .25 : .19,mover.connected,camera);
+      const rejoined='rejoinedAt' in mover && typeof mover.rejoinedAt==='number' ? mover.rejoinedAt : undefined;
+      const markerRadius=split ? .25 : .19;
+      const scale=returningSeatScale(rejoined,mover.connected,tick,reduced);
+      marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,markerRadius*scale,mover.connected,camera);
     }
     footwork.draw(tick,p=>{add(effects,'round',pose(p,0,0,0,p.radius,p.radius*.78,p.radius*.63),paper,false,p.opacity);});
     const transfer=events.findLast(e=>e.kind==='transfer'||e.kind==='blocked');
@@ -166,7 +189,14 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       }
     }
     const hit=events.findLast(e=>e.kind==='impact');
-    if(hit && tick-hit.tick<20) for(const s of [-1,0,1])
+    for(const item of arena.items) if(item.snag) {
+      const contact=item.snag;
+      const age=tick-contact.tick;
+      const flash=reduced ? 0 : Math.max(0,1-age/14);
+      for(const s of [-1,1]) highlight({x:contact.x,y:contact.y,z:contact.z+.045},
+        {x:contact.x+s*(.145+flash*.12),y:contact.y,z:contact.z+.22+flash*.14},.035);
+    }
+    if(hit && hit.snag===undefined && tick-hit.tick<20) for(const s of [-1,0,1])
       line({x:hit.x+s*.07,y:hit.y,z:.52},{x:hit.x+s*.23,y:hit.y,z:.75},.029,gold);
     if(job.id===6) {
       const cue=events.findLast(e=>e.kind==='unlock'||e.kind==='miss');

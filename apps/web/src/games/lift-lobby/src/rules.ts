@@ -28,6 +28,7 @@ export interface Mover extends PlayerInfo, Point {
 }
 export interface Load extends Body {
   id: number;
+  snag?: {x:number; y:number; z:number; end:GripEnd; tick:number; dx:number; dy:number; spin:number};
   lowering?: {remaining:number; releasing:string[]};
   pitch?: number;
   roll?: number;
@@ -263,6 +264,7 @@ function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
 }
 function releaseGrip(mover: Mover, item: Load, arena: Arena, tick: number, supported=carryMode(arena,item)) {
   const handle=gripPoint3D(item,mover);
+  delete item.snag;
   detach(mover,arena);
   if ((supported==='carried' || supported==='dolly') && (carryMode(arena,item)==='floor' || carryMode(arena,item)==='waiting')) {
     signal(arena,tick,'land',item,mover.id,item.id,0,undefined,verticalSpan(item).lo);
@@ -329,7 +331,8 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
       if (!target) signal(arena,tick,'miss',handle,mover.id,touched?.id??null,handle.end);
       if (target) {
         const airborne=target.vz!==0 || verticalSpan(target).lo>support(target,stage,arena).top+.001;
-        signal(arena,tick,airborne ? 'catch' : 'grip',handle,mover.id,target.id,handle.end,undefined,airborne ? target.z : undefined);
+        signal(arena,tick,airborne ? 'catch' : 'grip',handle,mover.id,target.id,handle.end,undefined,airborne ? target.z : undefined,
+          undefined,airborne ? {x:target.vx,y:target.vy} : undefined);
         mover.holding = target.id;
         target.holders.push(mover.id);
         if (carryMode(arena,target)!=='waiting') signal(arena,tick,'lift',target,mover.id,target.id,handle.end);
@@ -395,9 +398,13 @@ function freeWalk(m: Mover, direction: Point, arena: Arena, stage: Stage) {
   if (walkClear(m,{ x: m.x, y },stage,arena))
     m.y = y;
 }
-function impact(arena: Arena, tick: number, item: Load, contact: Point & {end: GripEnd}) {
+function impact(arena: Arena, tick: number, item: Load, contact: Point & {end: GripEnd}, probe?:{dx:number;dy:number;spin:number}) {
   const last=eventsOf(arena).findLast(e=>e.kind==='impact' && e.item===item.id);
-  if (!last || tick-last.tick>=12) signal(arena,tick,'impact',contact,null,item.id,contact.end);
+  const carried=!!probe && FURNITURE[item.kind].heavy;
+  const first=carried && !item.snag;
+  if(carried) item.snag={...contact,z:item.z+.48,tick:item.snag?.tick??tick,...probe};
+  if (first || !last || tick-last.tick>=12) signal(arena,tick,'impact',contact,null,item.id,contact.end,
+    undefined,item.z+.48,carried ? first : undefined);
   if (tick - arena.lastImpactTick >= 12) {
     arena.impacts++;
     arena.lastImpactTick = tick;
@@ -443,22 +450,38 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
   const pose={...item,pitch:nextPitch,roll:roll+Math.max(-.04,Math.min(.04,-roll)),z:item.z+Math.max(-.07,Math.min(.07,targetZ-item.z))};
   if(clear(pose,stage,arena,item.id)) {item.pitch=pose.pitch;item.roll=pose.roll;item.z=pose.z;}
   let contact: (Point & {end: GripEnd}) | undefined;
+  const carriersAt=(next:Point,rotation:number)=>{
+    const c=Math.cos(rotation),s=Math.sin(rotation);
+    return holders.map(m=>({x:next.x+(m.x-item.x)*c-(m.y-item.y)*s,y:next.y+(m.x-item.x)*s+(m.y-item.y)*c}));
+  };
+  const contactAt=(next:Load,positions:Point[])=>{
+    if(!clear(next,stage,arena,item.id)) return impactPoint(next,blocker(next,stage,arena,item.id));
+    for(const point of positions) {
+      const body=person({...point,z:groundAt(point,stage.truck)});
+      if(!clear(body,stage,arena,item.id)) {
+        const wall=blocker(body,stage,arena,item.id);
+        const edge=wall ? nearestSurface(wall,{...point,z:body.z??0}) : point;
+        return impactPoint(next,undefined,edge);
+      }
+    }
+    return undefined;
+  };
+  // Probe the very same failed move. A stationary sofa stays braced at its jamb;
+  // removing a stall, retreating or pivoting free ends the episode.
+  const priorSnag=item.snag;
+  if(priorSnag) {
+    const next={...item,x:item.x+priorSnag.dx,y:item.y+priorSnag.dy,angle:item.angle+priorSnag.spin};
+    next.z+=groundAt(next,stage.truck)-groundAt(item,stage.truck);
+    if(!contactAt(next,carriersAt(next,priorSnag.spin)))delete item.snag;
+  }
   const attempt = (tx: number, ty: number, rotation: number): boolean => {
     if (!tx && !ty && !rotation)
       return true;
     const next = { ...item, x: item.x + tx, y: item.y + ty, angle: item.angle + rotation };
     next.z+=groundAt(next,stage.truck)-groundAt(item,stage.truck);
-    if (!clear(next, stage, arena, item.id)) {
-      contact ??= impactPoint(next,blocker(next,stage,arena,item.id));
-      return false;
-    }
-    const c = Math.cos(rotation), s = Math.sin(rotation);
-    const positions = holders.map(m => ({ x: next.x + (m.x - item.x) * c - (m.y - item.y) * s, y: next.y + (m.x - item.x) * s + (m.y - item.y) * c }));
-    const blocked = positions.find(p=>!clear(person({...p,z:groundAt(p,stage.truck)}),stage,arena,item.id));
-    if (blocked) {
-      contact ??= impactPoint(next,undefined,blocked);
-      return false;
-    }
+    const positions=carriersAt(next,rotation);
+    const obstruction=contactAt(next,positions);
+    if(obstruction) {contact??=obstruction;return false;}
     holders.forEach((m, i) => { const p = positions[i]; if (p) {
       m.x = p.x;
       m.y = p.y;
@@ -473,7 +496,7 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
   item.vx = 0;
   item.vy = 0;
   if (!attempt(dx, dy, spin)) {
-    impact(arena,tick,item,contact ?? {...item,end:0});
+    impact(arena,tick,item,contact ?? {...item,end:0},{dx,dy,spin});
     if (attempt(dx, 0, 0))
       item.vx = dx;
     if (attempt(0, dy, 0))
@@ -486,6 +509,7 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
     item.vx = dx;
     item.vy = dy;
   }
+
 }
 function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
   if (item.vx || item.vy || item.vz || item.z) {
@@ -582,7 +606,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   for (const item of arena.items) {
     if (item.delivered)
       continue;
-    if(item.lowering) {lowerHeld(item,arena,stage,tick);continue;}
+    if(item.lowering) {delete item.snag;lowerHeld(item,arena,stage,tick);continue;}
     if (item.holders.length) {
       const prior=old.items[item.id];
       if (prior?.holders.length) {

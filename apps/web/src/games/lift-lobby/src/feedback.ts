@@ -17,6 +17,8 @@ export interface LiftEvent extends Point {
   toX: number | null;
   toY: number | null;
   z?: number;
+  snag?: boolean;
+  incoming?:Point;
 }
 export const OPENING_CUE_TICKS=120;
 export const REJOIN_CUE_TICKS=90;
@@ -29,12 +31,12 @@ export function eventsOf(arena: {events?: LiftEvent[]}) {
   return arena.events ?? [];
 }
 export function signal(arena: Arena, tick: number, kind: LiftEventKind, point: Point,
-  mover: string | null = null, item: number | null = null, end: GripEnd = 0, destination?: Point, z?: number) {
+  mover: string | null = null, item: number | null = null, end: GripEnd = 0, destination?: Point, z?: number, snag?:boolean, incoming?:Point) {
   const prior = eventsOf(arena);
   const seq = (prior.at(-1)?.seq ?? 0) + 1;
   arena.events = [...prior.slice(1 - HISTORY), {
     seq, tick, kind, mover, item, x:point.x, y:point.y, end,
-    toX:destination?.x ?? null, toY:destination?.y ?? null, ...(z===undefined ? {} : {z}),
+    toX:destination?.x ?? null, toY:destination?.y ?? null, ...(z===undefined ? {} : {z}), ...(snag===undefined ? {} : {snag}), ...(incoming ? {incoming} : {}),
   }];
 }
 
