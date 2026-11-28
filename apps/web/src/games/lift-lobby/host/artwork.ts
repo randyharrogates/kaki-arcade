@@ -6,7 +6,7 @@ import type { Mesh } from './live-mesh';
 
 export const art = manifest;
 const meshUrls = import.meta.glob<string>('./meshes/*.bin',{eager:true,import:'default',query:'?url&no-inline'});
-const uiUrls = import.meta.glob<string>(['./art/furniture-half.webp','./art/lorry-receipt.webp'],{eager:true,import:'default',query:'?url&no-inline'});
+const uiUrls = import.meta.glob<string>(['./art/furniture-half.webp','./art/lorry-receipt.webp','./art/claim-poses.webp'],{eager:true,import:'default',query:'?url&no-inline'});
 const meshCache = new Map<string,Promise<Mesh>>();
 const imageCache = new Map<string,Promise<HTMLImageElement>>();
 
@@ -42,7 +42,7 @@ export async function prepareArt(stage:number) {
   for(const key of meshCache.keys()) if(!names.has(key)) meshCache.delete(key);
   const [entries,receipt,furniture]=await Promise.all([
     Promise.all(Array.from(names,async key=>[key,await mesh(key)] as const)),
-    image('lorry-receipt'),image('furniture-half'),
+    image('lorry-receipt'),image('furniture-half'),image('claim-poses'),
   ]);
   const meshes=new Map(entries);
   meshes.set('round',roundedMesh()); meshes.set('block',blockMesh());

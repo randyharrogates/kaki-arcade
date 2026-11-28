@@ -69,7 +69,11 @@ export function crewBoard() {
     status.textContent = String(online.filter(p=>p.choice!==null).length) + ' / ' + String(online.length) + ' ready';
     cards.forEach(({card,focus,owner},index)=>{
       const claim = picks.find(p=>p.choice===index);
-      card.dataset.claimedSeat = claim ? String(claim.seat) : '';
+      const seat = claim ? String(claim.seat) : '';
+      if (seat && card.dataset.claimedSeat && card.dataset.claimedSeat !== seat) {
+        card.querySelector('.ll-claim-figure')?.replaceWith(claimFigure(index));
+      }
+      card.dataset.claimedSeat = seat;
       owner.textContent = claim ? 'P' + String(claim.seat) + ' · ' + (movers.find(m=>m.id===claim.id)?.name ?? '') : 'Available';
       focus.replaceChildren();
       if (claim) card.style.setProperty('--ll-seat','var(--ka-seat-'+String(claim.seat)+')');
