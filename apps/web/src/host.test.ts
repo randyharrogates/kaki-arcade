@@ -340,7 +340,7 @@ it('D-099 preserves linked players and session, refuses new peers and offers a n
   f.callbacks.control('new', { v, t: 'hello', name: 'Stranger' }); expect(host.room.players).toHaveLength(1);
   host.stop();
 });
-it('PLAT-023 phone pause is authenticated, and only the connected leader resumes', async () => {
+it('PLAT-023 phone pause is authenticated, and any connected player can use the pause controls', async () => {
   const f = fixture(); const command = vi.fn(); const control = vi.fn(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), command, control };
   const host = f.make(); await host.start();
   for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
@@ -350,9 +350,10 @@ it('PLAT-023 phone pause is authenticated, and only the connected leader resumes
   action('stranger', 'console-pause'); expect(command).not.toHaveBeenCalled();
   action('b', 'console-pause'); expect(command).toHaveBeenLastCalledWith('pause', 'seat-2');
   host.sessionEvent({ type: 'paused', paused: true }); command.mockClear();
-  action('b', 'console-resume'); expect(command).not.toHaveBeenCalled();
+  action('b', 'console-resume'); expect(command).toHaveBeenCalledWith('resume', 'seat-2');
+  action('b', 'console-setup'); expect(command).toHaveBeenCalledWith('setup', 'seat-2');
   action('a', 'console-resume'); expect(command).toHaveBeenCalledWith('resume', 'seat-1');
-  command.mockClear(); action('b', 'console-quit'); expect(command).not.toHaveBeenCalled();
+  command.mockClear(); action('b', 'console-quit'); expect(command).toHaveBeenCalledWith('quit', 'seat-2');
   action('a', 'console-quit'); expect(command).toHaveBeenCalledWith('quit', 'seat-1');
   expect(control).not.toHaveBeenCalled(); host.stop();
 });

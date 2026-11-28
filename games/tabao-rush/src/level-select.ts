@@ -67,7 +67,6 @@ export function createLevelSelect(highlightedLevel?: string): GameModule<TabaoSt
         ...(state.selection ? { levelSelect: { teams: state.versus === true, index: state.selection.index, leader: state.players.find(p => p.id === state.selection?.leader)?.name ?? 'The leader', best: state.progress ?? {} } } : {}),
       };
     },
-    pauseOnDisconnect(state) { return state.phase === 'level-select' || state.phase === 'level-back' ? false : tabaoRush.pauseOnDisconnect?.(state) ?? true; },
   };
 }
 function field(view: unknown, key: string): unknown {

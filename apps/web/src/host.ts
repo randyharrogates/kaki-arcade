@@ -50,7 +50,7 @@ export interface HostDependencies {
   mintToken(): string;
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
-  session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit' | 'setup', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
   phonePress?: () => void;
   menuInput?: (key: string, leader: boolean) => void;
   consoleSettings?: (action: SettingsAction) => void;
@@ -351,8 +351,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       return;
     }
     if (data.control === 'console-pause' && roomAdapter.room.phase === 'playing') deps.session?.command?.('pause', `seat-${String(actor.seat)}`);
-    if (data.control === 'console-resume' && roomAdapter.room.phase === 'paused' && actor.seat === roomAdapter.room.leader) deps.session?.command?.('resume', `seat-${String(actor.seat)}`);
-    if (data.control === 'console-quit' && roomAdapter.room.phase === 'paused' && actor.seat === roomAdapter.room.leader) deps.session?.command?.('quit', `seat-${String(actor.seat)}`);
+    if (data.control === 'console-resume' && roomAdapter.room.phase === 'paused') deps.session?.command?.('resume', `seat-${String(actor.seat)}`);
+    if (data.control === 'console-setup' && roomAdapter.room.phase === 'paused') deps.session?.command?.('setup', `seat-${String(actor.seat)}`);
+    if (data.control === 'console-quit' && roomAdapter.room.phase === 'paused') deps.session?.command?.('quit', `seat-${String(actor.seat)}`);
   }
   function sendPicker(): void {
     if (!roomAdapter) return;
@@ -660,12 +661,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       deps.session?.dropped?.(LOCAL_CONNECTION);
     },
     // Setup only: these are exactly the actions the authenticated leader can perform.
-    keyboard(action: PickerInput | 'teams-toggle' | 'teams-back' | 'teams-start' | 'teams-move' | 'teams-focus' | 'pause' | 'resume' | 'quit', value?: string): void {
+    keyboard(action: PickerInput | 'teams-toggle' | 'teams-back' | 'teams-start' | 'teams-move' | 'teams-focus' | 'pause' | 'resume' | 'quit' | 'setup', value?: string): void {
       if (!roomAdapter || (pairing !== 'ready' && pairing !== 'closed-room')) return;
       const leader = roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
       if (!leader) return;
       if (action.startsWith('teams-')) teamInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup?.revision ?? 0, data: { control: action, ...(value ? { value } : {}) } });
-      else if (action === 'pause' || action === 'resume' || action === 'quit') deps.session?.command?.(action, `seat-${String(leader.seat)}`);
+      else if (action === 'pause' || action === 'resume' || action === 'quit' || action === 'setup') deps.session?.command?.(action, `seat-${String(leader.seat)}`);
       else if (action === 'open' || action === 'previous' || action === 'next' || action === 'select' || action === 'start' || action === 'back') input(leader.connectionId, { v: 1, t: 'picker-input', revision: picker.revision, input: action });
     },
     selectionKey(key: string): boolean {

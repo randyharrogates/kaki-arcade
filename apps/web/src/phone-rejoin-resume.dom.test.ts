@@ -67,12 +67,10 @@ it('PLAT-035 PLAT-023 CTRL-001 restores phone controls after rejoin countdown', 
         await page.evaluate(countdown => { (Reflect.get(window, 'wait') as (countdown: number) => void)(countdown); }, countdown);
         await expect.poll(() => page.getByRole('heading', { name: `Back in ${String(countdown)}` }).count()).toBe(1);
         expect(await page.locator('.phone-game-controls').evaluate(node => node.hasAttribute('inert'))).toBe(true);
-        expect(await page.getByRole('button', { name: 'Resume', exact: true }).count()).toBe(leader ? 1 : 0);
+        expect(await page.getByRole('button', { name: 'Resume', exact: true }).count()).toBe(1);
       }
-      if (leader) {
-        await page.getByRole('button', { name: 'Resume', exact: true }).click();
-        expect(await page.locator('body').getAttribute('data-resumes')).toBe('1');
-      }
+      await page.getByRole('button', { name: 'Resume', exact: true }).click();
+      expect(await page.locator('body').getAttribute('data-resumes')).toBe(leader ? '1' : '2');
       await page.evaluate(() => { (Reflect.get(window, 'resume') as () => void)(); });
       await expect.poll(() => page.locator('.phone-waiting-veil').count()).toBe(0);
       expect(await page.locator('.phone-game-controls').evaluate(node => node.hasAttribute('inert'))).toBe(false);

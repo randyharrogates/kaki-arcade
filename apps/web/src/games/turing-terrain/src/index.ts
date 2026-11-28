@@ -74,7 +74,6 @@ export function createTuringTerrain(score: ScoreClue = localScore): GameModule<T
     step: (state, inputs) => advanceTerrain(state, inputs, readReceipt(inputs.gameData)),
     join: joinTerrain, leave: leaveTerrain, controllerLayout, privateView, publicView, results,
     secrets, scrambleSecrets, assets: () => [], isOver: state => state.phase === 'over',
-    pauseOnDisconnect: state => state.phase === 'clue' || state.phase === 'guess',
   };
 }
 

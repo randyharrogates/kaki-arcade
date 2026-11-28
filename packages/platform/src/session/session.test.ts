@@ -95,16 +95,15 @@ describe('authoritative session', () => {
     run(s, 9); s.transport.tap('c1', 'pick', 0); s.frame();
     expect(s.session.state?.actions).toEqual(['seat-2:pick:yes', 'seat-1:move:left']);
   });
-  it('PLAT-023 any player pauses; only leader resumes or confirms quit; START never reaches rules', () => {
+  it('PLAT-023 any player pauses; any connected seat resumes or confirms quit; START never reaches rules', () => {
     const s = setup(2);
     s.buffer.receive('seat-2', 0, 1 << BUTTON.START); s.frame();
     expect(s.session.paused).toBe(true); expect(s.session.step).toBe(0);
-    run(s, 10); s.session.resume('seat-2'); expect(s.session.paused).toBe(true);
-    s.session.resume('seat-1'); s.frame();
+    run(s, 10); s.session.resume('seat-2'); expect(s.session.paused).toBe(false); s.frame();
     expect(s.session.state?.presses).toBe(0);
-    expect(s.session.quit('seat-2', true)).toBe('forbidden');
+    expect(s.session.quit('stranger', true)).toBe('forbidden');
     expect(s.session.quit('seat-1')).toBe('confirm'); expect(s.session.ended).toBe(false);
-    expect(s.session.quit('seat-1', true)).toBe('quit'); expect(s.events.at(-1)?.type).toBe('picker');
+    expect(s.session.quit('seat-2', true)).toBe('quit'); expect(s.events.at(-1)?.type).toBe('picker');
   });
   it('PLAT-023 NET-001 resume discards paused edges and accepts fresh input without ack', () => {
     const s = setup(); s.buffer.receive('seat-1', 0, 1); s.frame();
@@ -238,45 +237,37 @@ it('PLAT-008 held membership never reaches join; allowed seat joins once; resume
   s.session.updateRoom(room); expect(s.session.state?.players).toHaveLength(2);
 });
 
-it('PLAT-035 pauses after more than three seconds, freezes simulation, counts down and cancels on another drop', () => {
+it('PLAT-035 several phones can disconnect and return while the remaining players continue playing', () => {
   const s = setup(3, fixture, 100000);
-  let room = applyHostEvent(s.room, { type: 'disconnect', seat: 2 }, 0).state;
-  s.session.updateRoom(room); s.frame(2999); expect(s.session.paused).toBe(false);
-  s.frame(1); expect(s.session.paused).toBe(false);
-  s.frame(1); expect(s.session.paused).toBe(true);
-  const tick = s.session.step; s.frame(1000); expect(s.session.step).toBe(tick);
-  room = applyHostEvent(room, { type: 'disconnect', seat: 3 }, 0).state; s.session.updateRoom(room);
-  expect(s.events.at(-1)).toMatchObject({ message: 'Waiting for Guest 2 and Guest 3 to rejoin' });
-  for (const seat of [2, 3]) room = applyPhoneEvent(room, { deviceId: `d${String(seat)}`, connectionId: `new${String(seat)}` }, { type: 'resume', seatToken: String(seat).repeat(32) }, 0).state;
-  s.session.updateRoom(room); expect(s.events.at(-1)).toMatchObject({ countdown: 3 });
-  s.frame(1000); expect(s.events.at(-1)).toMatchObject({ countdown: 2 });
-  room = applyHostEvent(room, { type: 'disconnect', seat: 2 }, 0).state; s.session.updateRoom(room);
-  s.frame(3001); expect(s.session.paused).toBe(true); expect(s.events.at(-1)).toMatchObject({ countdown: null });
-  room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'again' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
+  let room = s.room;
+  for (const seat of [1, 2]) room = applyHostEvent(room, { type: 'disconnect', seat }, 0).state;
   s.session.updateRoom(room);
-  for (const countdown of [2, 1]) { s.frame(1000); expect(s.events.at(-1)).toMatchObject({ countdown }); }
-  s.frame(1000); expect(s.session.paused).toBe(false);
+  s.frame(4000);
+  const before = s.session.step;
+  s.transport.tap('c3'); s.frame();
+  expect(s.session.step).toBeGreaterThan(before);
+  expect(s.session.state?.actions).toContain('seat-3:pick:yes');
+  expect([...s.log.at(-1)?.frames.keys() ?? []]).toEqual(['seat-3']);
+  for (const seat of [2, 1]) room = applyPhoneEvent(room, { deviceId: `d${String(seat)}`, connectionId: `new${String(seat)}` }, { type: 'resume', seatToken: String(seat).repeat(32) }, 4001).state;
+  s.session.updateRoom(room); s.frame();
+  expect([...s.log.at(-1)?.frames.keys() ?? []]).toEqual(['seat-1', 'seat-2', 'seat-3']);
+  expect(s.events.filter(e => e.type === 'waiting' || e.type === 'paused')).toEqual([]);
 });
-it('PLAT-035 carry on requires the connected leader and does not repeatedly pause for held seats', () => {
-  const s = setup(3, fixture, 100000);
-  s.session.updateRoom(applyHostEvent(s.room, { type: 'disconnect', seat: 3 }, 0).state);
-  s.frame(3001); s.session.resume('seat-2'); expect(s.session.paused).toBe(true);
-  s.session.resume('seat-1'); expect(s.session.paused).toBe(false);
-  s.frame(4000); expect(s.session.paused).toBe(false); expect(s.session.state?.players).toHaveLength(3);
+it('PLAT-035 all phones may drop together without pausing the match or supplying stale input', () => {
+  const s = setup(2, fixture, 100000);
+  for (const id of ['c1', 'c2']) s.transport.receive({ type: 'connection', connectionId: id, connected: false });
+  s.frame(4000); const tick = s.session.step; s.frame();
+  expect(s.session.step).toBeGreaterThan(tick); expect(s.session.paused).toBe(false);
+  expect(s.log.at(-1)?.frames.size).toBe(0);
+  expect(s.session.state?.players).toHaveLength(2);
 });
-it('PLAT-035 never auto-resumes a pause players chose, including one chosen during countdown', () => {
+it('PLAT-035 keeps a manual pause through disconnect and reconnect', () => {
   const s = setup(2, fixture, 100000);
   s.session.pause('seat-1');
   let room = applyHostEvent(s.room, { type: 'disconnect', seat: 2 }, 0).state;
   s.session.updateRoom(room); s.frame(3001);
   room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'new' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
   s.session.updateRoom(room); s.frame(4000); expect(s.session.paused).toBe(true);
-});
-it.each(['lobby', 'results', 'scoreboard', 'final'] as const)('PLAT-035 no automatic pause on %s', phase => {
-  const s = setup(2, { ...fixture, pauseOnDisconnect: () => phase !== 'scoreboard' && phase !== 'final' }, 100000);
-  const room = applyHostEvent(s.room, { type: 'disconnect', seat: 2 }, 0).state;
-  s.session.updateRoom({ ...room, phase: phase === 'lobby' || phase === 'results' ? phase : 'playing' });
-  s.frame(4000); expect(s.session.paused).toBe(false);
 });
 it('PLAT-034 same-browser takeover preserves simulation state and score without calling join', () => {
   const game = { ...fixture, results(state: FixtureState) { const result = fixture.results(state); return { ...result, players: result.players.map(p => ({ ...p, score: state.presses })) }; } };
@@ -304,16 +295,6 @@ it('PLAT-011 walks all session outputs for three phones and public views without
   expect(new Set(s.transport.messages.map(m => m.connection))).toEqual(new Set(['c1', 'c2', 'c3']));
   expect(new Set(s.transport.messages.map(m => m.type))).toEqual(new Set(['layout', 'view']));
 });
-it('PLAT-035 more than two missing names use the count; a chosen pause during countdown stays paused', () => {
-  const s = setup(4, fixture, 100000); let room = s.room;
-  for (const seat of [2, 3, 4]) room = applyHostEvent(room, { type: 'disconnect', seat }, 0).state;
-  s.session.updateRoom(room); s.frame(3001);
-  expect(s.events.at(-1)).toMatchObject({ message: 'Waiting for 3 players to rejoin' });
-  for (const seat of [2, 3, 4]) room = applyPhoneEvent(room, { deviceId: `d${String(seat)}`, connectionId: `new${String(seat)}` }, { type: 'resume', seatToken: String(seat).repeat(32) }, 0).state;
-  s.session.updateRoom(room); expect(s.events.at(-1)).toMatchObject({ countdown: 3 });
-  s.session.pause('seat-1'); s.frame(4000); expect(s.session.paused).toBe(true);
-});
-
 it('PLAT-034 name claim preserves non-zero score, eligibility and private state without join or leave', () => {
   const calls: string[] = [];
   const game = { ...fixture,
@@ -362,39 +343,6 @@ it('PLAT-008 PLAT-034 sends no waiting views during ordinary match room updates'
   for (let i = 0; i < 40; i++) { s.session.updateRoom(s.room); s.frame(); }
   expect(s.transport.messages.filter(m => m.type === 'waiting')).toEqual([]);
 });
-it('PLAT-008 PLAT-034 de-duplicates waits and countdowns and resynchronises reconnected phones', () => {
-  const s = setup(3, fixture, 100000);
-  const waiting = (id: string) => s.transport.messages.filter(m => m.type === 'waiting' && m.connection === id).map(m => m.value);
-  let room = applyHostEvent(s.room, { type: 'disconnect', seat: 3 }, 0).state;
-  s.session.updateRoom(room); s.frame(3001);
-  const message = 'Waiting for Guest 3 to rejoin';
-  for (let i = 0; i < 3; i++) s.session.updateRoom(room);
-  expect(waiting('c1')).toEqual([{ message, countdown: null }]);
-  expect(waiting('c2')).toEqual(waiting('c1'));
-  s.transport.receive({ type: 'connection', connectionId: 'c2', connected: false });
-  s.transport.receive({ type: 'connection', connectionId: 'c2', connected: true });
-  expect(waiting('c2')).toHaveLength(2);
-  expect(waiting('c2').at(-1)).toEqual({ message, countdown: null });
-  room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'new2' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
-  s.session.updateRoom(room);
-  expect(waiting('new2')).toEqual([{ message, countdown: null }]);
-  room = applyPhoneEvent(room, { deviceId: 'd3', connectionId: 'new3' }, { type: 'resume', seatToken: '3'.repeat(32) }, 0).state;
-  s.session.updateRoom(room);
-  for (let i = 0; i < 3; i++) { s.session.updateRoom(room); s.frame(1000); }
-  expect(waiting('c1')).toEqual([... [null, 3, 2, 1].map(countdown => ({ message, countdown })), { message: null, countdown: null }]);
-  expect(waiting('new3')[0]).toEqual({ message, countdown: 3 });
-  s.session.updateRoom(room);
-  expect(waiting('new2').at(-1)).toEqual({ message: null, countdown: null });
-  const count = waiting('new2').length;
-  s.transport.receive({ type: 'connection', connectionId: 'new2', connected: false });
-  s.transport.receive({ type: 'connection', connectionId: 'new2', connected: true });
-  expect(waiting('new2')).toHaveLength(count + 1);
-  expect(waiting('new2').at(-1)).toEqual({ message: null, countdown: null });
-  room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'again2' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
-  s.session.updateRoom(room);
-  expect(waiting('again2')).toEqual([{ message: null, countdown: null }]);
-});
-
 
 it('C-80 receipts cover session gates and queued tap disposal exactly once (CTRL-001, PLAT-030)', () => {
   const receipts: Record<string, unknown>[] = [];

@@ -223,7 +223,6 @@ export const tabaoRush: GameModule<TabaoState, WokSettings> = {
     return playPad(recipeInstruction(state, id), state.picks ? state.pickRevision ?? 0 : 0);
   },
   // The tutorial has no clock, so it never pauses for a missing player.
-  pauseOnDisconnect: (state) => state.phase !== 'tutorial' && state.tick < endTick(state),
   isOver: (state) => state.phase !== 'tutorial' && state.tick >= endTick(state),
   results: (state) => {
     const kitchens = state.phase === 'tutorial' ? [] : ensureOrders(state).kitchens ?? [];
