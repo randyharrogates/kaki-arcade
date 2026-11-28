@@ -1,0 +1,59 @@
+[
+  {
+    "phone": "http://127.0.0.1:6830/play?code=HSTJHRNZ",
+    "attempt": 1,
+    "startedAt": "2026-11-28T18:31:04.760Z",
+    "endedAt": "2026-11-28T18:31:04.792Z",
+    "context": {
+      "layoutRevision": "1",
+      "phase": "playing",
+      "age": 819
+    },
+    "acknowledged": true,
+    "phoneStart": 9,
+    "phoneEnd": 10,
+    "hostStart": 0,
+    "hostEnd": 0,
+    "phoneSent": [
+      {
+        "sequence": 10,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":1,\"viewRev\":13,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  }
+]

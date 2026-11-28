@@ -1,0 +1,326 @@
+{
+  "slice": "LL-20-job-board",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "Pair two controllers, select all eight stages and open the last job from setup.",
+  "commit": "bd2b04f0b966d9c4df8173914947cb4e029e7f20",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1398.310958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 312.62016700000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 222.82904099999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 154.85445900000013,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 173.70229199999994,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.28245800000013,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 181.2442920000003,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 179.03795899999977,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 181.71837499999947,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 2. Shophouse Shuffle",
+      "ms": 159.79495899999984,
+      "status": "completed",
+      "notes": {
+        "Change Job to 2. Shophouse Shuffle presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 180.39441699999952,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 4. Pasar Packdown",
+      "ms": 166.04624999999942,
+      "status": "completed",
+      "notes": {
+        "Change Job to 4. Pasar Packdown presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 152.8570410000002,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 6. Wedding Clear-Out",
+      "ms": 174.58966699999928,
+      "status": "completed",
+      "notes": {
+        "Change Job to 6. Wedding Clear-Out presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 172.4945830000006,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 171.0664999999999,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 163.49787500000002,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.80645800000002,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 187.9300830000002,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 40.86212499999965,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 194.84508300000016,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 176.32383300000038,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 182.2530000000006,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 176.1123750000006,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 183.45379200000025,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 166.70533299999988,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 181.58129199999894,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 171.0216249999994,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 168.9441670000001
+    },
+    {
+      "name": "Ben",
+      "ms": 110.4635830000002
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-eight-jobs-on-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-pasar-packdown-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-last-lorry-selected-720p.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-last-lorry-live.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-lift-lobby-jam-live.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-eight-jobs-on-tv.jpg",
+    "02-host-pasar-packdown-selected.jpg",
+    "03-host-last-lorry-selected-720p.jpg",
+    "04-host-last-lorry-live.jpg",
+    "05-host-lift-lobby-jam-live.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-eight-jobs-on-tv.jpg",
+      "bytes": 326247
+    },
+    {
+      "file": "02-host-pasar-packdown-selected.jpg",
+      "bytes": 328512
+    },
+    {
+      "file": "03-host-last-lorry-selected-720p.jpg",
+      "bytes": 175972
+    },
+    {
+      "file": "04-host-last-lorry-live.jpg",
+      "bytes": 234137
+    },
+    {
+      "file": "05-host-lift-lobby-jam-live.jpg",
+      "bytes": 206982
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 4278
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 5546
+    },
+    {
+      "file": "menu-press-receipts.json",
+      "bytes": 1373
+    },
+    {
+      "file": "run.json",
+      "bytes": 7351
+    }
+  ],
+  "totalBytes": 1290435,
+  "maxBytes": 12582912
+}

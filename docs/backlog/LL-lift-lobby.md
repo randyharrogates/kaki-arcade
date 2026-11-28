@@ -38,3 +38,7 @@ Randy approved ten cues across the round and one refinement per job. These exten
 | LL-19 | Material settling and stage machinery | A soft placement differs from a drop. The eight jobs communicate their doorway, fragile table, linked sills, folding leaf, caster wheels, piano prerequisite, wet boundary and final loading sequence. |
 
 Compare normal play, muted versus and reduced motion. Record the event and resulting picture from the same round. A timing report, visible controls on the receipt and the final manifest count accompany the campaign captures.
+
+## Stage selection
+
+LL-20 extends LL-004. A crew entering Lift Lobby should see all eight named jobs and which one is selected. Check selection from a paired phone, launch a later job, and return to setup to choose another. Verify that every title fits at both 720p and 1080p.

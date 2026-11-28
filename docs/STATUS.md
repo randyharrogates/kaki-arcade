@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Lift Lobby’s setup shows all eight stages in a named photo grid. Paired phones selected every job and started The Last Lorry and Lift Lobby Jam from the same room. [Stage chooser playtest](../uat/evidence/LL-20-job-board/paired-eight/REPORT.md)
+
 Lift Lobby animates crew claims, carrying and handoffs, cargo contacts, stage mechanisms and the final delivery. Eight paired browsers opened every job in co-op and four versus four. A returning phone recovered its original mover and controls. All eight recorded routes reached the correct team receipts. [Paired campaign](../uat/evidence/LL-01-lift-lobby/round-animations-1129/REPORT.md) · [Seat return](../uat/evidence/LL-17-round-presentation/confirmed-return-1129/REPORT.md) · [Eight stage clears](../uat/evidence/LL-19-prop-motion/integrated-campaign/README.md)
 
 Lift Lobby now pans and adjusts its framing independently for each crew. Movers lean and kick up small heel scuffs on starts, turns and braking. [Camera comparison](../design-gate/lift-lobby/motion/crew-camera.webp) · [Footwork comparison](../design-gate/lift-lobby/presentation/footwork-board.jpg)

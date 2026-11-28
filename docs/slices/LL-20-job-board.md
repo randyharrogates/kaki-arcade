@@ -11,3 +11,9 @@ The browser regression mounts the actual picker at 720p and 1080p, verifies eigh
 ## Requests
 
 Run the paired-controller check on main, including entering The Last Lorry and returning to job setup.
+
+Independent review of `5d6c28784` covered the shared setting, label size and both TV resolutions.
+
+Review: clean
+
+Paired phones selected all eight stages, started job eight at 720p, returned to setup and launched job three. [Integrated playtest](../../uat/evidence/LL-20-job-board/paired-eight/REPORT.md). Workspace verification passed typecheck and stopped on the existing ESLint project-service error in the semantic-word-game audio preview.

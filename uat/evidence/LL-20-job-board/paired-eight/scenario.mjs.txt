@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const source=rel=>import(pathToFileURL(resolve(rel)).href);
+await source('tools/uat/register.mjs');
+const {run}=await source('tools/uat/runner.ts');
+const {pickGame,tvAction,changeSetting,settingRow}=await source('tools/uat/tv-select.ts');
+const {selectLiftCrew}=await source('tools/uat/lift-crew.ts');
+const jobs=['First Flat','Shophouse Shuffle','Lift Lobby Jam','Pasar Packdown','Office Hours','Wedding Clear-Out','Rain at the Depot','The Last Lorry'].map((n,i)=>(i+1)+'. '+n);
+await run(['LL-20-job-board','--phones','2','--timeout-min','5','--out',process.argv[2]],{production:false,script:process.argv[1],command:'Pair two controllers, select all eight stages and open the last job from setup.',async execute(h){
+ await h.createRoom();const a=(await h.joinPhone('Mei')).page,b=(await h.joinPhone('Ben')).page;
+ await pickGame(h,a,'lift-lobby');
+ const board=h.host.locator('.ll-job-board:visible').last();await board.waitFor();
+ await h.until(()=>board.locator('.ll-job-card').count().then(n=>n===8),{timeoutMs:10000,label:'All eight stage cards visible'});
+ async function checkBoard(){
+   const cards=board.locator('.ll-job-card');
+   for(const [i,card] of (await cards.all()).entries()){
+     assert.ok((await card.innerText()).includes(jobs[i].replace(/^\d+\. /,'')));
+     assert.ok(await card.evaluate(n=>{const r=n.getBoundingClientRect();return r.width>0 && r.height>0 && r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1;}));
+   }
+ }
+ await checkBoard();await h.shot('eight-jobs-on-tv');
+ for(const [i,job] of jobs.entries()){await changeSetting(h,b,'Job',job,jobs);assert.ok((await settingRow(h,'Job').innerText()).includes(job));assert.ok((await board.locator('.ll-job-card[aria-current=true]').innerText()).includes(job.slice(3)));if(i===3)await h.shot('pasar-packdown-selected');}
+ await h.host.setViewportSize({width:1280,height:720});await h.host.waitForFunction(()=>Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--screen-scale'))-2/3)<.001);await checkBoard();await h.shot('last-lorry-selected-720p');
+ await tvAction(h,a,'Start');await selectLiftCrew(h,[a,b]);
+ const game=h.host.locator('.ll-game').last();
+ await h.until(()=>game.evaluate(n=>n.dataset.liftStage==='8' && n.__liftView?.stage===8 && !n.__liftView?.crew),{timeoutMs:20000,label:'Two movers playing The Last Lorry'});await h.shot('last-lorry-live');
+ await tvAction(h,b,'Menu');await h.host.getByRole('dialog',{name:'Paused'}).getByRole('button',{name:'Back to game setup'}).click();
+ await board.waitFor();await changeSetting(h,a,'Job',jobs[2],jobs);await tvAction(h,a,'Start');await selectLiftCrew(h,[a,b]);
+ await h.until(()=>game.evaluate(n=>n.dataset.liftStage==='3' && n.__liftView?.stage===3 && !n.__liftView?.crew),{timeoutMs:20000,label:'Two movers playing Lift Lobby Jam'});await h.shot('lift-lobby-jam-live');
+}});
