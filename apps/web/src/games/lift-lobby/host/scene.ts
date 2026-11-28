@@ -4,6 +4,7 @@ import { transformPoint } from '../src/volume';
 import { eventsOf } from '../src/feedback';
 import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
+import { makeFootwork } from './footwork';
 import { crewIndex } from './crew-motion';
 import { makeMotion, loadPose } from './motion';
 import type { Joint } from './motion';
@@ -45,8 +46,10 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
   const job=getStage(stage),stageMesh='stage-'+String(job.id);
   const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced=motionPreference.matches;
   const motion=makeMotion(reduced);
+  const footwork=makeFootwork(()=>motionPreference.matches,lower);
   let gpu=device(gl,assets.meshes,lower);
   let previous:Arena|undefined,lastTick=-1,dead=false;
   let latest:Arena|undefined,latestTick=0;
@@ -59,12 +62,12 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   }
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',restored);
-  const solid:Queue=new Map(),labels:Queue=new Map();
+  const solid:Queue=new Map(),labels:Queue=new Map(),effects:Queue=new Map();
   function draw(arena:Arena,tick:number) {
     if(dead || !gl) return;
     latest=arena;latestTick=tick;
     if(gl.isContextLost() || (previous===arena && tick===lastTick)) return;
-    clearQueue(solid);clearQueue(labels);
+    clearQueue(solid);clearQueue(labels);clearQueue(effects);
     const line=(a:Joint,b:Joint,r:number,c:Vector)=>{add(solid,'round',rod(a,b,r),c);};
     const events=eventsOf(arena);
     if(job.fold) {
@@ -101,7 +104,8 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     }
     for(const mover of arena.movers) {
       const rig=motion(arena,mover,tick),index=crewIndex(mover),yaw=rig.angle-Math.PI/2;
-      add(solid,'trunk-'+String(index),pose(rig.center,yaw));
+      const lean=footwork.update(arena,mover,rig,tick,yaw);
+      add(solid,'trunk-'+String(index),pose(rig.center,yaw,lean.pitch,lean.roll));
       for (const side of [0,1] as const) {
         const leg=rig.legs[side],arm=rig.arms[side];
         line(leg.root,leg.bend,.093,blue);line(leg.bend,{...leg.tip,z:leg.tip.z+.14},.069,dark);
@@ -111,6 +115,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       }
       marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,split ? .25 : .19,mover.connected,camera);
     }
+    footwork.draw(tick,p=>{add(effects,'round',pose(p,0,0,0,p.radius,p.radius*.78,p.radius*.63),paper,false,p.opacity);});
     const transfer=events.findLast(e=>e.kind==='transfer'||e.kind==='blocked');
     if(job.lift && transfer && tick-transfer.tick<54) {
       const a=job.lift.entry,b=job.lift.exit;
@@ -140,7 +145,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         }
       }
     }
-    const count=gpu.render(scenery,solid,labels,camera.matrix);
+    const count=gpu.render(scenery,solid,labels,camera.matrix,effects);
     canvas.dataset.liftRenderer='webgl2';canvas.dataset.liftStage=String(stage);
     canvas.dataset.liftTick=String(tick);canvas.dataset.liftTriangles=String(count);
     previous=arena;lastTick=tick;
