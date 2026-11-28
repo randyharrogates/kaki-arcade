@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { selectLiftCrew } from '../../tools/uat/lift-crew.js';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { changeSetting, focusedMarkerSeat, pickGame, remotePress, settingRow, tvAction } from '../../tools/uat/tv-select.js';
@@ -10,6 +11,7 @@ import { walkPoints } from '../../tools/uat/walk.js';
 export default async function liftLobby(h) {
   assert.equal(h.maxPhones, 8, 'Run Lift Lobby with --phones 8');
   const names = ['Mei','Ben','Jia','Sal','Ali','Rui','Kai','Tim'].slice(0, h.maxPhones);
+  /** @type {import('playwright').Page[]} */
   const phones = [];
   await h.createRoom();
   for (const name of names) phones.push((await h.joinPhone(name)).page);
@@ -19,6 +21,7 @@ export default async function liftLobby(h) {
   const read = () => game.evaluate(root => (/** @type {HTMLElement & {__liftView: LiftView}} */ (root)).__liftView);
   /** @param {'coop'|'versus'} expected @param {number} stage */
   const mode = async (expected, stage = 1) => {
+    await selectLiftCrew(h, phones);
     await h.until(() => game.evaluate((root,id) => {
       const node = /** @type {HTMLElement & {__liftView?: LiftView}} */ (root);
       return !node.closest('[inert],.outgoing,[data-prepared]') && node.dataset.liftStage === String(id.stage)
@@ -143,7 +146,7 @@ export default async function liftLobby(h) {
       const seat = await focusedMarkerSeat(h);
       await remotePress(h,second,'Down',async () => await teamStart.isVisible() || await focusedMarkerSeat(h) !== seat,'Focus team Start',{expect:'move',delta:1});
     }
-    await remotePress(h,second,'Circle',async () => !(await teamScreen.isVisible()) && await game.locator('.ll-arena').count() === 2,'Start two crews',{expect:'group'});
+    await remotePress(h,second,'Circle',async () => !(await teamScreen.isVisible()) && await h.host.locator('[data-lift-crew-picker]:visible').count() === 1,'Start two crews',{expect:'group'});
     const versus = await mode('versus',stage);
     for (const a of versus.arenas) assert.equal(a.movers.length,4);
   };

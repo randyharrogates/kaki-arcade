@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { selectLiftCrew } from '../../tools/uat/lift-crew.js';
 import { changeSetting, focusedMarkerSeat, pickGame, remotePress, settingRow, tvAction } from '../../tools/uat/tv-select.js';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -25,6 +26,7 @@ export default async function manifestClearance(h) {
       'Focus crew start',{expect:'move',delta:1});
   }
   await remotePress(h,phone,'Circle',async () => !(await teams.isVisible()),'Start job',{expect:'group'});
+  await selectLiftCrew(h, phones, true);
   const game = h.host.locator('.ll-game').last();
   await h.until(() => game.evaluate(el => {
     const chip = document.querySelector('.room-code-chip-layer .room-code-chip');
