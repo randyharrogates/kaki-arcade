@@ -316,14 +316,17 @@ function apply(state: RoomState, input: unknown, time: number,
   if (event.type === 'expire' || event.type === 'restore')
     return finish();
   if (event.type === 'phase') {
-    next = { ...next, phase: event.phase, allowRunningJoin: event.allowRunningJoin };
+    const endingMatch = (next.phase === 'playing' || next.phase === 'paused') && event.phase !== 'playing' && event.phase !== 'paused';
+    next = { ...next, phase: event.phase, allowRunningJoin: event.allowRunningJoin,
+      players: endingMatch ? next.players.map(p => p.disconnectedAt === null ? p : { ...p, disconnectedAt: now }) : next.players };
     return finish();
   }
   if (event.type === 'resume' || event.type === 'join' || event.type === 'claim') {
     if (event.type === 'claim' && !identity?.browserId) return finish('seat-expired');
     if (next.blocked?.some(p => ('seatToken' in event && p.seatToken === event.seatToken) || p.browserId !== '' && p.browserId === identity?.browserId || p.claimedBy !== undefined && p.claimedBy === identity?.browserId || p.formerClaimers?.some(id => id === identity?.browserId))) return finish('removed');
     const own = identity?.browserId ? next.players.find(p => !isLocalSeat(p) && p.browserId === identity.browserId) : undefined;
-    const existing = own ?? (event.type === 'claim'
+    const currentClaimer = identity?.browserId ? next.players.find(p => p.claimedBy === identity.browserId) : undefined;
+    const existing = own ?? currentClaimer ?? (event.type === 'claim'
       ? next.players.find(p => p.seat === event.seat && p.disconnectedAt !== null && !isLocalSeat(p))
       : event.type === 'resume'
       ? next.players.find((p) => p.seatToken === event.seatToken)
@@ -334,8 +337,7 @@ function apply(state: RoomState, input: unknown, time: number,
         notice(existing, false, true);
         return finish();
       }
-      if (existing.disconnectedAt === null && (event.type === 'resume' ||
-        existing.connectionId !== identity?.connectionId))
+      if (existing.disconnectedAt === null && existing.connectionId !== identity?.connectionId)
         effects.push({ type: 'close', connectionId: existing.connectionId, reason: 'replaced' });
       if (existing.seat !== next.leader) {
         next = {

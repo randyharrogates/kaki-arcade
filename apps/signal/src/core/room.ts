@@ -25,6 +25,8 @@ export interface RoomState {
     sockets: SocketState[];
     expired: boolean;
     hostOpened: boolean;
+    /** Recently disconnected admissions whose replacement might lose its acknowledgement. */
+    releasedAdmissions?: string[];
 }
 export type Event = {
     t: 'connect';
@@ -87,6 +89,7 @@ export function handle(input: RoomState, event: Event, now: number): Effects {
             out.closes.push(s.id);
         }
         state.sockets = [];
+        delete state.releasedAdmissions;
         state.hostToken = '';
         state.code = '';
         state.expired = true;
@@ -187,7 +190,11 @@ function handleConnect(context: Transition, event: Extract<Event, { t: 'connect'
 }
 
 function handleDisconnect(context: Transition, event: Extract<Event, { t: 'disconnect' }>): void {
-    const { remove } = context;
+    const { state, remove } = context;
+    const socket = state.sockets.find(s => s.id === event.id);
+    if (socket?.role === 'phone') {
+        state.releasedAdmissions = [...(state.releasedAdmissions ?? []).filter(token => token !== socket.roomToken), socket.roomToken].slice(-MAX_PLAYERS);
+    }
     remove(event.id);
 }
 
@@ -218,9 +225,19 @@ function handleOpening(
             const previous = phones().find((p) => m.roomToken !== null && equalSecret(
               p.roomToken, m.roomToken));
             if (previous) {
+                // A lost replacement acknowledgement must not strand a returning phone in a full room.
+                s.roomToken = previous.roomToken;
                 error(previous.id, 'not-allowed');
                 out.closes.push(previous.id);
                 remove(previous.id);
+            }
+            else if (m.roomToken !== null) {
+                const supplied = m.roomToken;
+                const released = state.releasedAdmissions?.find(token => equalSecret(token, supplied));
+                if (released) {
+                    s.roomToken = released;
+                    state.releasedAdmissions = state.releasedAdmissions?.filter(token => token !== released) ?? [];
+                }
             }
             s.role = 'phone';
             send(s.id, { v, t: 'joined', peer: s.id, roomToken: s.roomToken, hostPresent:
@@ -281,6 +298,7 @@ function handleEstablished(
                     send(p.id, { v, t: 'dropped', reason: 'room-closed' });
                 out.closes.push(...state.sockets.map((x) => x.id));
                 state.sockets = [];
+                delete state.releasedAdmissions;
                 state.expired = true;
                 state.hostToken = '';
                 state.code = '';

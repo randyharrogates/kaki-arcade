@@ -169,7 +169,7 @@ describe('review: PLAT-007 boundaries', () => {
     expect(p.driver.state).toBe('back-in-seat');
     r.stop();
   });
-  it('after the hold the phone retries slowly and recovers', async () => {
+  it('after lobby expiry the phone retries slowly and offers a fresh seat', async () => {
     const r = await rig(); const p = r.phones[0]; if (!p) throw new Error('x');
     r.server.offlinePhones = true; p.wire?.peer?.close(); await settle(r.clock);
     r.clock.advance(125000); await settle(r.clock);
@@ -177,6 +177,8 @@ describe('review: PLAT-007 boundaries', () => {
     // Give transport promises their microtasks between retry deadlines.
     for (let i = 0; i < 75; i++) { r.clock.advance(8000); await settle(r.clock); }
     expect(p.states).toContain('hold-over');
+    expect(p.driver.state).toBe('seat-expired');
+    p.driver.rejoin(); await settle(r.clock);
     expect(p.driver.state).toBe('back-in-seat');
     expect(r.room.room.players).toHaveLength(1);
     r.stop();

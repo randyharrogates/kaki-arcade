@@ -82,6 +82,7 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
     if (saved) { saved = { ...saved, droppedAt }; o.store.write(saved); }
   }
   function expire(): void {
+    cancel(); retry = undefined; disconnect();
     saved = null; o.clock.cancel(holdTimer); holdTimer = undefined;
     o.store.clear(); state('seat-expired');
   }
@@ -92,7 +93,7 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
   }
   function terminal(next: PhoneReconnectState, clear: boolean): void {
     stopped = true; cancel(); o.clock.cancel(holdTimer); holdTimer = undefined; disconnect();
-    if (clear) { saved = null; o.store.clear(); }
+    if (clear) { saved = null; o.store.clear(next === 'replaced'); }
     state(next);
   }
   function hello(): void {
@@ -130,11 +131,11 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
     if (message.t === 'seat' && code) {
       nickname = message.name; droppedAt = null; failures = 0; awaiting = null; inSeat = true;
       saved = { code, seatToken: message.seatToken, nickname, roomToken, droppedAt: null };
-      o.store.write(saved); cancel(); o.clock.cancel(holdTimer); holdTimer = undefined;
+      o.store.write(saved, true); cancel(); o.clock.cancel(holdTimer); holdTimer = undefined;
       retry = undefined; state('back-in-seat');
     } else if (message.t === 'refused') {
       if (message.reason === 'removed') terminal('removed', false);
-      else if (message.reason === 'seat-expired') { expire(); hello(); }
+      else if (message.reason === 'seat-expired') expire();
       else if (message.reason === 'room-full') terminal('room-full', false);
       else { awaiting = 'hello'; cancel(); state('waiting-for-lobby'); }
     } else if (message.t === 'room' && awaiting === 'resume') request();
@@ -178,11 +179,11 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
           if (channelOpen && ['room-not-found', 'room-expired', 'not-allowed'].includes(reason)) return;
           if (['room-not-found', 'room-expired', 'room-closed'].includes(reason))
             terminal('room-gone', true);
-          else if (reason === 'room-full') terminal('room-full', false);
+          else if (reason === 'room-full' && !saved) terminal('room-full', false);
           else if (reason === 'not-allowed') terminal('replaced', true);
           else if (reason === 'unsupported-version' || reason === 'bad-version')
             terminal('out-of-date', false);
-          else if (['bad-token', 'bad-message', 'opening-timeout'].includes(reason))
+          else if (['bad-token', 'bad-message'].includes(reason))
             terminal('cannot-connect', false);
           else retryLater();
         },
@@ -208,16 +209,18 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
       else created.stop();
     } catch { retryLater(); }
   }
+  let lastWake = -Infinity;
   const unsubscribe = o.lifecycle?.subscribe(event => {
-    if (event === 'sleep') { rememberDrop(); cancel(); o.clock.cancel(holdTimer); holdTimer = undefined; retry = undefined; disconnect(); }
-    else if (!stopped) connect();
+    if (stopped || current === 'seat-expired') return;
+    if (event === 'sleep') { lastWake = -Infinity; rememberDrop(); cancel(); o.clock.cancel(holdTimer); holdTimer = undefined; retry = undefined; disconnect(); }
+    else if (!inSeat && (!link || now() - lastWake >= 500)) { lastWake = now(); connect(); }
   });
   if (code && ROOM_CODE_PATTERN.test(code)) connect();
   else if (code) terminal('room-gone', true);
   return {
     get state(): PhoneReconnectState { return current; },
-    rejoin(): void { if (!stopped) { expire(); droppedAt = null; connect(); } },
-    wake(): void { if (!stopped) connect(); },
+    rejoin(): void { if (!stopped) { failures = 0; if (!saved) droppedAt = null; connect(); } },
+    wake(): void { if (!stopped && current !== 'seat-expired') connect(); },
     leave(): void {
       peer?.sendPhone({ v, t: 'leave' }); terminal('left', true); unsubscribe?.();
     },

@@ -273,3 +273,24 @@ describe('C-01', () => {
         }
     });
 });
+
+it('PLAT-007 recovers all eight distinct admissions after a replacement acknowledgement is lost', () => {
+    const h = harness();
+    const ids = Array.from({length: 8}, (_, i) => 'phone' + String(i));
+    for (const id of ids) {
+        h.run({t:'connect', id, roomToken:token + id, authenticatedHost:false});
+        h.run(message(id, {t:'join', code, roomToken:null}));
+    }
+    // Each original signalling socket disappears before its replacement joins. The
+    // phone loses the first joined response and retries with its original token at capacity.
+    for (const id of ids.toReversed()) {
+      h.run({t:'disconnect', id});
+      for (const round of [1, 2]) {
+        const next = id + String(round);
+        h.run({t:'connect', id:next, roomToken:token + next, authenticatedHost:false});
+        h.run(message(next, {t:'join', code, roomToken:token + id}));
+        expect(h.state().sockets.filter(s => s.role === 'phone')).toHaveLength(8);
+        expect(h.state().sockets.find(s => s.id === next)?.roomToken).toBe(token + id);
+      }
+    }
+});

@@ -13,7 +13,7 @@ export const legalCopy = {
       { title: 'Room codes', text: 'Random codes are hard to guess. To limit how often rooms can be created or joined, we scramble your network address, briefly keeping it only in memory. Rooms expire after 10 minutes with nobody connected or 12 hours in total.' },
       { title: 'No sign-up', text: 'You do not need an account or email address; we do not collect personal details.' },
       { title: 'Saved on your TV', text: 'Scores, stars, settings and recently seen questions stay on your TV or host computer only; in browser settings, clear this site’s saved data to reset them.' },
-      { title: 'Nicknames', text: 'Nicknames travel only between the devices in your room; our server never sees them. Your devices save a copy in the browser tab to reconnect. Closing the tab clears that saved copy.' },
+      { title: 'Nicknames', text: 'Nicknames travel only between the devices in your room; our server never sees them. Your devices save a copy in the browser tab to reconnect. Closing the tab clears that saved copy. Your phone can still recover its seat when you reopen the link. The browser keeps a room code and reconnect keys for up to 12 hours after use.' },
     ],
   },
   credits: {

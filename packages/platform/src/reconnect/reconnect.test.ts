@@ -173,7 +173,8 @@ describe('PLAT-007 automatic seat return over real signalling and simulated data
     const old = r.room.room.players[0]?.seatToken;
     p.lifecycle('sleep'); await settle(r.clock); r.clock.advance(121000);
     p.lifecycle('wake'); await settle(r.clock);
-    expect(p.states).toContain('seat-expired');
+    expect(p.driver.state).toBe('seat-expired');
+    p.driver.rejoin(); await settle(r.clock);
     expect(p.driver.state).toBe('back-in-seat');
     expect(r.room.room.players[0]?.seatToken).not.toBe(old);
     r.stop();
@@ -254,11 +255,7 @@ describe('PLAT-009 host reload with automatic phone recovery', () => {
       expect(r.room.room.phase).toBe('lobby');
       const after = [...r.room.room.players].sort((a, b) => a.seat - b.seat)
         .map(p => [p.seat, p.name, p.colour, p.team, p.seatToken]);
-      if (mode === 'disconnected') {
-        expect(after.map(p => p.slice(0, 4))).toEqual(before.map(p => p.slice(0, 4)));
-        expect(after[2]?.[4]).not.toBe(before[2]?.[4]);
-        expect(r.phones[2]?.states).toContain('seat-expired');
-      } else expect(after).toEqual(before);
+      expect(after).toEqual(before);
       expect(r.room.room.leader).toBe(1);
       expect(r.phones.map(p => p.driver.state)).toEqual(Array(8).fill('back-in-seat'));
       expect(r.phones.some(p => p.states.includes('host-disconnected'))).toBe(true);
