@@ -1,0 +1,857 @@
+[
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:31:55.296Z",
+    "endedAt": "2026-11-28T15:31:55.337Z",
+    "context": {
+      "layoutRevision": "4",
+      "phase": "playing",
+      "age": 498
+    },
+    "acknowledged": true,
+    "phoneStart": 5,
+    "phoneEnd": 6,
+    "hostStart": 0,
+    "hostEnd": 0,
+    "phoneSent": [
+      {
+        "sequence": 6,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":4,\"viewRev\":6,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:31:57.827Z",
+    "endedAt": "2026-11-28T15:31:57.870Z",
+    "context": {
+      "layoutRevision": "8",
+      "phase": "playing",
+      "age": 374
+    },
+    "acknowledged": true,
+    "phoneStart": 11,
+    "phoneEnd": 12,
+    "hostStart": 8,
+    "hostEnd": 8,
+    "phoneSent": [
+      {
+        "sequence": 12,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":8,\"viewRev\":14,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:00.363Z",
+    "endedAt": "2026-11-28T15:32:00.403Z",
+    "context": {
+      "layoutRevision": "14",
+      "phase": "playing",
+      "age": 364
+    },
+    "acknowledged": true,
+    "phoneStart": 17,
+    "phoneEnd": 18,
+    "hostStart": 16,
+    "hostEnd": 16,
+    "phoneSent": [
+      {
+        "sequence": 18,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":14,\"viewRev\":22,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:02.884Z",
+    "endedAt": "2026-11-28T15:32:02.932Z",
+    "context": {
+      "layoutRevision": "18",
+      "phase": "playing",
+      "age": 353
+    },
+    "acknowledged": true,
+    "phoneStart": 23,
+    "phoneEnd": 24,
+    "hostStart": 24,
+    "hostEnd": 24,
+    "phoneSent": [
+      {
+        "sequence": 24,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":18,\"viewRev\":30,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:05.420Z",
+    "endedAt": "2026-11-28T15:32:05.469Z",
+    "context": {
+      "layoutRevision": "22",
+      "phase": "playing",
+      "age": 351
+    },
+    "acknowledged": true,
+    "phoneStart": 29,
+    "phoneEnd": 30,
+    "hostStart": 32,
+    "hostEnd": 32,
+    "phoneSent": [
+      {
+        "sequence": 30,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":22,\"viewRev\":38,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:07.863Z",
+    "endedAt": "2026-11-28T15:32:07.923Z",
+    "context": {
+      "layoutRevision": "26",
+      "phase": "playing",
+      "age": 354
+    },
+    "acknowledged": true,
+    "phoneStart": 35,
+    "phoneEnd": 36,
+    "hostStart": 40,
+    "hostEnd": 40,
+    "phoneSent": [
+      {
+        "sequence": 36,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":26,\"viewRev\":46,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:10.368Z",
+    "endedAt": "2026-11-28T15:32:10.423Z",
+    "context": {
+      "layoutRevision": "31",
+      "phase": "playing",
+      "age": 325
+    },
+    "acknowledged": true,
+    "phoneStart": 41,
+    "phoneEnd": 42,
+    "hostStart": 48,
+    "hostEnd": 48,
+    "phoneSent": [
+      {
+        "sequence": 42,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":31,\"viewRev\":54,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:12.877Z",
+    "endedAt": "2026-11-28T15:32:12.920Z",
+    "context": {
+      "layoutRevision": "34",
+      "phase": "playing",
+      "age": 370
+    },
+    "acknowledged": true,
+    "phoneStart": 47,
+    "phoneEnd": 48,
+    "hostStart": 56,
+    "hostEnd": 56,
+    "phoneSent": [
+      {
+        "sequence": 48,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":34,\"viewRev\":62,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:15.950Z",
+    "endedAt": "2026-11-28T15:32:16.004Z",
+    "context": {
+      "layoutRevision": "39",
+      "phase": "playing",
+      "age": 429
+    },
+    "acknowledged": true,
+    "phoneStart": 56,
+    "phoneEnd": 57,
+    "hostStart": 64,
+    "hostEnd": 64,
+    "phoneSent": [
+      {
+        "sequence": 57,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":39,\"viewRev\":82,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:19.069Z",
+    "endedAt": "2026-11-28T15:32:19.130Z",
+    "context": {
+      "layoutRevision": "43",
+      "phase": "playing",
+      "age": 342
+    },
+    "acknowledged": true,
+    "phoneStart": 66,
+    "phoneEnd": 67,
+    "hostStart": 72,
+    "hostEnd": 72,
+    "phoneSent": [
+      {
+        "sequence": 67,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":43,\"viewRev\":103,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 4,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:22.202Z",
+    "endedAt": "2026-11-28T15:32:22.252Z",
+    "context": {
+      "layoutRevision": "47",
+      "phase": "playing",
+      "age": 398
+    },
+    "acknowledged": true,
+    "phoneStart": 76,
+    "phoneEnd": 77,
+    "hostStart": 80,
+    "hostEnd": 80,
+    "phoneSent": [
+      {
+        "sequence": 77,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":47,\"viewRev\":124,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 2,
+        "second": 24,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      },
+      {
+        "phone": 1,
+        "second": 4,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 1,
+        "ratePerSecond": 1
+      },
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "crew-pick",
+        "count": 1,
+        "ratePerSecond": 1
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:25.420Z",
+    "endedAt": "2026-11-28T15:32:25.490Z",
+    "context": {
+      "layoutRevision": "52",
+      "phase": "playing",
+      "age": 398
+    },
+    "acknowledged": true,
+    "phoneStart": 86,
+    "phoneEnd": 87,
+    "hostStart": 88,
+    "hostEnd": 88,
+    "phoneSent": [
+      {
+        "sequence": 87,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":52,\"viewRev\":145,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 2,
+        "second": 24,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      },
+      {
+        "phone": 1,
+        "second": 7,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 1,
+        "ratePerSecond": 1
+      },
+      {
+        "phone": 1,
+        "second": 8,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "crew-pick",
+        "count": 1,
+        "ratePerSecond": 1
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:28.537Z",
+    "endedAt": "2026-11-28T15:32:28.589Z",
+    "context": {
+      "layoutRevision": "56",
+      "phase": "playing",
+      "age": 371
+    },
+    "acknowledged": true,
+    "phoneStart": 96,
+    "phoneEnd": 97,
+    "hostStart": 96,
+    "hostEnd": 96,
+    "phoneSent": [
+      {
+        "sequence": 97,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":56,\"viewRev\":166,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 2,
+        "second": 37,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 6,
+        "ratePerSecond": 6
+      },
+      {
+        "phone": 1,
+        "second": 10,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 1,
+        "ratePerSecond": 1
+      },
+      {
+        "phone": 1,
+        "second": 10,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "crew-pick",
+        "count": 1,
+        "ratePerSecond": 1
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:31.671Z",
+    "endedAt": "2026-11-28T15:32:31.723Z",
+    "context": {
+      "layoutRevision": "59",
+      "phase": "playing",
+      "age": 372
+    },
+    "acknowledged": true,
+    "phoneStart": 106,
+    "phoneEnd": 107,
+    "hostStart": 104,
+    "hostEnd": 104,
+    "phoneSent": [
+      {
+        "sequence": 107,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":59,\"viewRev\":187,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 2,
+        "second": 37,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 6,
+        "ratePerSecond": 6
+      },
+      {
+        "phone": 1,
+        "second": 13,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 1,
+        "ratePerSecond": 1
+      },
+      {
+        "phone": 1,
+        "second": 13,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "crew-pick",
+        "count": 1,
+        "ratePerSecond": 1
+      }
+    ]
+  },
+  {
+    "phone": "http://127.0.0.1:6830/play?code=DC5KP3KC",
+    "attempt": 1,
+    "startedAt": "2026-11-28T15:32:34.920Z",
+    "endedAt": "2026-11-28T15:32:34.975Z",
+    "context": {
+      "layoutRevision": "63",
+      "phase": "playing",
+      "age": 404
+    },
+    "acknowledged": true,
+    "phoneStart": 116,
+    "phoneEnd": 117,
+    "hostStart": 112,
+    "hostEnd": 112,
+    "phoneSent": [
+      {
+        "sequence": 117,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":63,\"viewRev\":208,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 2,
+        "second": 37,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 6,
+        "ratePerSecond": 6
+      },
+      {
+        "phone": 1,
+        "second": 16,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 1,
+        "ratePerSecond": 1
+      },
+      {
+        "phone": 1,
+        "second": 18,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "crew-pick",
+        "count": 1,
+        "ratePerSecond": 1
+      }
+    ]
+  }
+]

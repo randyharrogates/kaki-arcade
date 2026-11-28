@@ -1,0 +1,243 @@
+{
+  "slice": "LL-10-crew-playtest",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- LL-10-crew-playtest --phones 8 --timeout-min 6 --max-mb 18 --out first-webgl-1128",
+  "commit": "56dac47e7af60306ea0c5495151d068a2574d10e",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1261.891084,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 347.795208,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 221.6316670000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 220.4915420000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 221.98508299999958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 221.62195900000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 218.21770800000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 223.78791600000022,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 223.9711669999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 136.58470800000032,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 176.3036659999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 163.57520899999963,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 161.167375,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 173.35508300000038,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 206.14341700000023,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 171.25212499999998,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 185.07937499999935,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 193.1783749999995,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 191.48816599999964
+    },
+    {
+      "name": "Ben",
+      "ms": 107.25383300000021
+    },
+    {
+      "name": "Jia",
+      "ms": 107.21987499999977
+    },
+    {
+      "name": "Sal",
+      "ms": 112.59729199999947
+    },
+    {
+      "name": "Ali",
+      "ms": 112.07658300000003
+    },
+    {
+      "name": "Rui",
+      "ms": 109.77637500000037
+    },
+    {
+      "name": "Kai",
+      "ms": 113.95345799999996
+    },
+    {
+      "name": "Tim",
+      "ms": 114.32524999999987
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-eight-original-movers.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-your-phone-character-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-seven-claimed-movers.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-custom-crew-playing-first-flat.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-eight-original-movers.jpg",
+    "02-phone1-your-phone-character-picker.jpg",
+    "03-host-seven-claimed-movers.jpg",
+    "04-host-custom-crew-playing-first-flat.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-eight-original-movers.jpg",
+      "bytes": 220423
+    },
+    {
+      "file": "02-phone1-your-phone-character-picker.jpg",
+      "bytes": 216758
+    },
+    {
+      "file": "03-host-seven-claimed-movers.jpg",
+      "bytes": 214088
+    },
+    {
+      "file": "04-host-custom-crew-playing-first-flat.jpg",
+      "bytes": 349466
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2682
+    },
+    {
+      "file": "run.json",
+      "bytes": 5109
+    }
+  ],
+  "totalBytes": 1008563,
+  "maxBytes": 18874368
+}
