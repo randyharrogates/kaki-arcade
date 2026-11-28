@@ -1,4 +1,5 @@
 import type { ControllerLayout, GameModule, PrivateView, Results } from '@kaki/platform';
+import { seatReturning } from './feedback';
 import { CREW, crewLayout, makePick, portraitId } from './crew';
 import { meta } from './meta';
 import { advanceLift, initLift, joinLift, leaveLift, liftProgress, validCrewSave } from './rules';
@@ -38,11 +39,15 @@ function results(state: LiftState): Results {
 function privateView(state: LiftState, id: string): PrivateView | null {
   for (const arena of state.arenas) {
     const mover = arena.movers.find(player => player.id === id);
-    if (mover)
+    if (mover) {
+      const returning=seatReturning(mover,state.tick);
+      const badge=returning ? {text:'P'+String(mover.seat)+' · Back',colour:mover.colour}
+        : state.mode==='versus' ? {text:arena.team===0?'Red crew':'Blue crew',colour:arena.team===0?'team-red' as const:'team-blue' as const} : undefined;
       return {
-        revision: mover.hintRevision, blocks: [{ kind: 'text', tone: 'title', text: mover.hint }],
-        ...(state.mode === 'versus' ? { headerBadge: { text: arena.team === 0 ? 'Red crew' : 'Blue crew', colour: arena.team === 0 ? 'team-red' : 'team-blue' } } : {}),
+        revision: mover.hintRevision*3+(mover.rejoinedAt===undefined?0:returning?1:2), blocks: [{ kind: 'text', tone: 'title', text: mover.hint }],
+        ...(badge ? {headerBadge:badge} : {}),
       };
+    }
   }
   return null;
 }

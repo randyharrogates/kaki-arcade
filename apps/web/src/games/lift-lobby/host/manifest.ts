@@ -1,0 +1,27 @@
+import { eventsOf, OPENING_CUE_TICKS } from '../src/feedback';
+import { FURNITURE } from '../src/stages';
+import type { Arena } from '../src/types';
+
+const stampTicks=48;
+export function cargoState(arena:Arena,tick:number) {
+  const opening=tick<OPENING_CUE_TICKS?arena.items.find(item=>!item.delivered)?.id:undefined;
+  const stamped=new Set<number>();
+  let nextChange=tick<OPENING_CUE_TICKS?OPENING_CUE_TICKS:Infinity;
+  for(const e of eventsOf(arena)) if(e.kind==='delivery' && e.item!==null && e.tick<=tick && tick-e.tick<stampTicks) {
+    stamped.add(e.item);nextChange=Math.min(nextChange,e.tick+stampTicks);
+  }
+  return {opening,stamped,nextChange};
+}
+export function receiptCargo(arena:Arena) {
+  const cleared=arena.finishTick!==null;
+  const counts=new Map<string,number>();
+  for(const item of arena.items) if(item.delivered===cleared) {
+    const name=FURNITURE[item.kind].name;
+    counts.set(name,(counts.get(name)??0)+1);
+  }
+  return {
+    record:cleared && (arena.bestTicks===null || (arena.finishTick??Infinity)<arena.bestTicks),
+    list:[...counts].map(([name,count])=>name+(count>1?' ×'+String(count):'')).join(' · '),
+    label:cleared?'Loaded':'Still to load',
+  };
+}

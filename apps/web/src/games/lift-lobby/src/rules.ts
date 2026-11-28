@@ -21,6 +21,7 @@ export interface Mover extends PlayerInfo, Point {
   angle: number;
   holding: number | null;
   connected: boolean;
+  rejoinedAt?: number;
   joinedMidGame: boolean;
   hint: string;
   hintRevision: number;
@@ -555,7 +556,9 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     return old;
   const arena = { ...old, movers: old.movers.map(m => ({ ...m })), items: old.items.map(i => ({ ...i, holders: [...i.holders] })) };
   for (const mover of arena.movers) {
-    mover.connected = !inputs.disconnected.includes(mover.id);
+    const connected=!inputs.disconnected.includes(mover.id);
+    if(connected && !mover.connected) {mover.rejoinedAt=tick;mover.hintRevision++;}
+    mover.connected=connected;
     if (!mover.connected) {
       if (mover.holding !== null) {
         const item = arena.items[mover.holding];

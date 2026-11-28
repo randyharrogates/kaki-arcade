@@ -18,6 +18,11 @@ export interface LiftEvent extends Point {
   toY: number | null;
   z?: number;
 }
+export const OPENING_CUE_TICKS=120;
+export const REJOIN_CUE_TICKS=90;
+export function seatReturning(mover:{connected:boolean;rejoinedAt?:number},tick:number) {
+  return mover.connected && mover.rejoinedAt!==undefined && tick>=mover.rejoinedAt && tick-mover.rejoinedAt<REJOIN_CUE_TICKS;
+}
 const HISTORY = 48;
 /** A replay snapshot recorded before LL-06 has no event history. */
 export function eventsOf(arena: {events?: LiftEvent[]}) {

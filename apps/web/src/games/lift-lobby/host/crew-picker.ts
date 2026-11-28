@@ -1,8 +1,16 @@
 import { crewPortraitUrls } from '../portraits';
 import { CREW, portraitId } from '../src/crew';
-import type { LiftView } from '../src/types';
+import type { LiftView, Mover } from '../src/types';
 
 const roles = ['Towline handler','Lift marshal','Packing specialist','Building caretaker','Dispatcher','Heavy rigger','Stock counter','Route surveyor'];
+
+export function claimFigure(index:number) {
+  const figure=document.createElement('i');
+  figure.className='ll-claim-figure';
+  figure.setAttribute('aria-hidden','true');
+  figure.style.setProperty('--ll-claim-row',String(index*100/(CREW.length-1))+'%');
+  return figure;
+}
 
 export function crewBoard() {
   const el = document.createElement('section');
@@ -30,7 +38,8 @@ export function crewBoard() {
     focus.className = 'll-pick-focus';
     const owner = document.createElement('span');
     owner.className = 'll-pick-owner';
-    card.append(portrait,focus,label,role,owner);
+    const image=document.createElement('div');image.className='ll-portrait-frame';
+    image.append(portrait,claimFigure(index));card.append(image,focus,label,role,owner);
     strip.append(card);
     return {card,focus,owner};
   });
@@ -40,14 +49,21 @@ export function crewBoard() {
   el.append(title,status,strip,guidance);
   el.hidden = true;
   let previous = '';
-  function paint(view: LiftView, localSeat: boolean) {
+  let lastPicks:LiftView['crew'];
+  function paint(view: LiftView, localSeat: boolean):Mover[] {
     if(guidance.hidden===localSeat) guidance.hidden=!localSeat;
     const picks = view.crew;
     if(el.hidden===Boolean(picks)) el.hidden=!picks;
-    if (!picks) { previous=''; return; }
+    if (!picks) {
+      previous='';
+      const accepted=lastPicks?view.arenas.flatMap(a=>a.movers).filter(m=>m.connected && m.characterIndex!==undefined &&
+        lastPicks?.some(p=>p.id===m.id && p.choice!==m.characterIndex)):[];
+      lastPicks=undefined;return accepted;
+    }
+    lastPicks=picks;
     const movers = view.arenas.flatMap(a=>a.movers);
     const key = picks.map(p=>[p.seat,p.cursor,p.choice,p.online,movers.find(m=>m.id===p.id)?.name].join(':')).join('/');
-    if (key === previous) return;
+    if (key === previous) return [];
     previous = key;
     const online = picks.filter(p=>p.online);
     status.textContent = String(online.filter(p=>p.choice!==null).length) + ' / ' + String(online.length) + ' ready';
@@ -63,6 +79,7 @@ export function crewBoard() {
         focus.append(pin);
       }
     });
+    return [];
   }
   return {el,paint};
 }
