@@ -71,7 +71,7 @@ export default async function picker(h) {
     await check('C-09-game-picker post-condition 66', async () => { assert.equal(await watcher.locator('[data-part="console-menu-choose"] button').count(), 0); });
   };
   await h.step('Real leader and watcher follow focus, expand, collapse and start', async () => {
-    await action(leader, 'Pick a game'); await follows('Wok Kaki'); await watchTileSettles(h.host); await capture('real-picker');
+    await action(leader, 'Pick a game'); await follows('Wok the Fudge'); await watchTileSettles(h.host); await capture('real-picker');
     for (const page of [leader, watcher]) await page.evaluate(() => {
       const live = document.querySelector('.phone-live'); if (!live) throw new Error('Missing live region');
       live.setAttribute('data-uat-announcements', '');
@@ -154,7 +154,7 @@ export default async function picker(h) {
     assert.ok(result.motionSamples >= 6, 'inconclusive: fewer than six samples during tile motion');
     await check('C-09-game-picker post-condition 150', () => { assert.deepEqual(result.errors, [], 'Two real Next presses 60ms apart have no frame discontinuity'); });
     });
-    await follows('Wok Kaki'); await action(leader, 'Next'); await follows('Ali Bomb');
+    await follows('Wok the Fudge'); await action(leader, 'Next'); await follows('Ali Bomb');
     await action(leader, 'Select'); await follows('Ali Bomb', 'start'); await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready); realHeadingSize = await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize); await capture('real-selected');
     await action(leader, 'Back'); await follows('Ali Bomb');
     await action(leader, 'Select'); await follows('Ali Bomb', 'start');
@@ -168,7 +168,7 @@ export default async function picker(h) {
   });
   await h.step('Host reload during picker restores lobby; leader departure transfers controls', async () => {
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle');
-    await action(leader, 'Pick a game'); await follows('Wok Kaki');
+    await action(leader, 'Pick a game'); await follows('Wok the Fudge');
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle'); await h.waitSeated(watcher, 'Pebble Puff');
     await check('C-09-game-picker post-condition 168', async () => { assert.equal(await h.host.locator('.picker-stage').count(), 0); });
     for (const [page, instruction] of /** @type {[import('playwright').Page,string][]} */ ([[leader, "Pick a game when everyone’s in."], [watcher, 'Waiting for the leader to pick a game.']])) {
@@ -189,7 +189,7 @@ export default async function picker(h) {
       await resizeViewport(page, { width: 844, height: 390 });
     }
     await capture('real-reload-lobby');
-    await action(leader, 'Pick a game'); await follows('Wok Kaki');
+    await action(leader, 'Pick a game'); await follows('Wok the Fudge');
     await action(leader, 'Leave');
     await h.until(async () => await watcher.locator('[data-part="console-menu-choose"] button').count() === 1, { label: 'New leader remote mounted', timeoutMs: 15000 });
     await action(watcher, 'Next');
@@ -277,7 +277,7 @@ export default async function picker(h) {
           });
           await stateCheck('exact header status', async () => {
             if (starting) {
-              await page.locator('.ka-controller-heading .phone-menu-status').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
+              await page.locator('.ka-controller-heading .phone-menu-status').filter({ hasText: /^Starting Wok the Fudge$/ }).waitFor();
               assert.equal(await page.locator('.ka-controller-header').count(), 1, 'Starting retains one seated header');
 
               assert.equal(await page.locator('.phone-menu-status').count(), 1, 'Starting has one standard header status');
@@ -307,7 +307,7 @@ export default async function picker(h) {
   await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready);
   await check('C-09-game-picker post-condition 252', async () => { assert.equal(await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize), realHeadingSize, 'Real and demo headers have identical typography at the same viewport and name'); });
   await h.host.goto(`${h.origin}/host?demo=picker&state=start&failure=1`);
-  await h.host.locator('.picker-screen header p').filter({ hasText: 'Could not load Wok Kaki. Try again.' }).waitFor();
+  await h.host.locator('.picker-screen header p').filter({ hasText: 'Could not load Wok the Fudge. Try again.' }).waitFor();
   await tileSettled(h.host);
   await h.shot('load-failure');
   await resizeViewport(h.host, hostPresets['720p']);

@@ -379,7 +379,7 @@ it('PLAT-020/034 D-499 budgets the wrapped load error beside keyboard controls',
   for (const viewport of [1920, 1280]) {
     const scale = viewport / 1920;
     const controlRows = rows(controls, controlsWidth, 21);
-    for (const error of ['Could not load Wok Kaki. Try again.', 'Could not load Ali Bomb. Try again.', 'Could not load Rabakz. Try again.', 'Could not start the game. Please try again.', 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.']) {
+    for (const error of ['Could not load Wok the Fudge. Try again.', 'Could not load Ali Bomb. Try again.', 'Could not load Rabakz. Try again.', 'Could not start the game. Please try again.', 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.']) {
       // Icon and gap reserve 34 + 8 in the error's flex row.
       const errorRows = rows(error.split(' '), errorWidth - 34 - 8, measure(' '));
       expect(errorRows).toBe(1);

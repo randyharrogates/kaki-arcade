@@ -1,3 +1,4 @@
+import { rackGuide } from './rack-guide';
 import { assemblyAction, CAPACITY, checkRecipe, containerOf, potAddition, RECIPES } from './recipes';
 import { kitchenId } from './orders';
 import { ingredientName } from './ingredient-names';
@@ -40,6 +41,11 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   if (target?.fire || (cell?.kind === 'station' && cell.kitchen && cell.kitchen !== own)) return;
   const namedIngredient = cell?.kind === 'station' ? cell.ingredient : undefined;
   if (!held && target?.type === 'dish-rack' && !target.supply?.length) {
+    const guide = rackGuide(state, target);
+    if (guide && guide.source !== 'wash') {
+      const spot = { rack: 'at other rack', counter: 'on counter', floor: 'on floor', pantry: 'at shared pantry' }[guide.source];
+      return 'Clean ' + (target.container ?? 'plate') + ' ' + spot;
+    }
     return (target.container === 'cup' ? 'Cups' : target.container === 'bowl' ? 'Bowls' : 'Plates') + ' empty · Check Wash';
   }
   const specific = menuInstruction(state, own, tile, cell, target, held);

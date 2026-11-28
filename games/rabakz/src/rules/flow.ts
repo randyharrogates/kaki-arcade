@@ -68,7 +68,7 @@ function reveal(state: State): State {
 function advance(state: State): State {
   if (state.round + 1 === state.settings.length) return { ...state, phase: 'over' };
   const round = state.round + 1;
-  return { ...state, round, answerCycle: 0,
+  return { ...state, round, answerCycle: 0, retryUntil: 0,
     phase: finalRound({ ...state, round }) && !finalRound(state) ? 'final' : 'question', elapsed: 0,
     teamChanges: state.teamScores.map(() => 0), firstWorth: null, firstCorrect: null, firstCorrectAt: null, wrong: [], wrongPresses: {}, winners: [], players: state.players.map((player) => ({
       ...player, eligible: true, pick: null, closedPick: false, gained: 0, answers: [], skipped: false,
@@ -119,6 +119,11 @@ export function step(state: State, inputs: StepInputs): State {
     return advance(state);
   }
   let current: State = { ...state, tick: state.tick + 1, elapsed: state.elapsed + 1 };
+  if (current.retryUntil === current.tick) {
+    current = { ...current, players: current.players.map(player =>
+      player.eligible && player.pick === null && player.answers.length
+        ? { ...player, privateRevision: player.privateRevision + 1 } : player) };
+  }
   // Process queued taps using host receive time before closing the simulation window.
   // Deadline closes input, but an existing correct answer retains its full tie window.
   if (state.elapsed >= questionSteps(state) && state.firstCorrect === null) return reveal(current);
@@ -176,7 +181,7 @@ export function step(state: State, inputs: StepInputs): State {
   if (current.elapsed >= questionSteps(current) ||
       (current.players.filter((player) => player.eligible).length === 1 && answered === 1)) return reveal(current);
   if (active > 0 && active === answered) {
-    return { ...current, answerCycle: (current.answerCycle ?? 0) + 1, players: current.players.map((player) =>
+    return { ...current, answerCycle: (current.answerCycle ?? 0) + 1, retryUntil: current.tick + 120, players: current.players.map((player) =>
       player.pick === null ? player : { ...player, pick: null,
         privateRevision: player.privateRevision + 1 }) };
   }

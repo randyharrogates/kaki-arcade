@@ -223,7 +223,7 @@ export async function recordRoundMusic(h,round,expected) {
       const music = observed.music;
       return observed.phase === 'play' && observed.level === 'kopitiam-first-shift' &&
         music?.unlocked === true && !music.paused && music.requested === expected && music.track === expected;
-    }, {label:'Wok Kaki '+round+' plays '+expected,timeoutMs:10000});
+    }, {label:'Wok the Fudge '+round+' plays '+expected,timeoutMs:10000});
   } finally {
     await writeFile(join(h.evidence,'music-'+round+'.json'),JSON.stringify({round,room:h.code,expected,observed},null,2)+'\n');
   }
@@ -276,7 +276,7 @@ export default async function oneLevel(h) {
     // A fresh host page needs its own trusted gesture to unlock Web Audio.
     await h.host.keyboard.press('KeyA');
     const phones=await joinPhones(h,3,solo);await start(h,phones);
-    await check('TR-063 Wok Kaki starts on track B',()=>recordRoundMusic(h,'first','music-b-arcade'));
+    await check('TR-063 Wok the Fudge starts on track B',()=>recordRoundMusic(h,'first','music-b-arcade'));
     await still(h,'three-cooks',phones);
     for(let i=3;i<8;i++) {
       const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();phones.push(p);
@@ -290,7 +290,7 @@ export default async function oneLevel(h) {
     await still(h,'eight-phones-five-watching',phones);
     await finish(h);const leader=phones[0];assert.ok(leader);await tvAction(h, leader, 'Play again');await chooseLevel(h,leader);await readyPhones(phones,h.host);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();await check('T-17-one-level post-condition 228', async () => { assert.equal((await view(h.host)).cooks.length,8); });
-    await check('TR-063 Play again rotates Wok Kaki to track C',()=>recordRoundMusic(h,'replay','music-c-gamelan'));
+    await check('TR-063 Play again rotates Wok the Fudge to track C',()=>recordRoundMusic(h,'replay','music-c-gamelan'));
     const before=(await view(h.host)).cooks;
     await movingStrip(h,'eight-cooks-moving',phones);
     const after=(await view(h.host)).cooks;await check('T-17-one-level post-condition 236', () => { assert.ok(after.every(c=>{const old=before.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;})); });

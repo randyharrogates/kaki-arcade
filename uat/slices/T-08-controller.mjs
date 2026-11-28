@@ -84,7 +84,7 @@ export default async function controller(h) {
     const layout = tabaoRush.controllerLayout(state,player.id);
     const statusHeight = motionStatusHeight(layout,true);
     const placed = placeController(layout,tabaoRush.privateView(state,player.id),play,true,{},size,statusHeight);
-    await check('T-08-controller rendering 81', () => { assert.ok(placed.fits,'Shipped Wok Kaki placement must fit without scaling below its floors'); });
+    await check('T-08-controller rendering 81', () => { assert.ok(placed.fits,'Shipped Wok the Fudge placement must fit without scaling below its floors'); });
     const inset = placed.margin;
     await check('D-306 edge inset ladder', () => {
       h.note(`Controller edge inset at ${String(size.width)}`,inset);

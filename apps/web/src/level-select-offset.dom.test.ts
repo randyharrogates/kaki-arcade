@@ -25,10 +25,10 @@ it('TR-064 PLAT-006 PLAT-025 keeps the mounted selector at the stage origin thro
       const state=game.init(808,[{id:'p1',seat:1,name:'Mei',colour:'seat-1'}],{}, {data:{},saved:null,teams:false});
       let selected=false, localLeader=false;
       const shell=document.createElement('div'); shell.className='host-shell'; document.body.append(shell);
-      const starting=<main class="screen picker-screen"><h1>Starting Wok Kaki</h1></main>;
+      const starting=<main class="screen picker-screen"><h1>Starting Wok the Fudge</h1></main>;
       function draw(){render(<Overlap fade surface identity={selected?'game':'picker'}>{selected?
         <HostGameScreen Screen={ConsoleScreen} starting={starting} view={game.publicView(state)} width={1920} height={1080} localLeader={localLeader}/>:
-        <main class="screen picker-screen"><h1>Wok Kaki · Co-op</h1></main>}</Overlap>,shell);}
+        <main class="screen picker-screen"><h1>Wok the Fudge · Co-op</h1></main>}</Overlap>,shell);}
       function choose(keyboard){localLeader=keyboard;selected=true;draw();}
       document.addEventListener('keydown',event=>{if(event.key==='Enter')choose(true);});
       const phone=document.createElement('button'); phone.textContent='Choose'; phone.addEventListener('click',()=>choose(false)); document.body.append(phone);
@@ -67,7 +67,7 @@ it('TR-064 PLAT-006 PLAT-025 keeps the mounted selector at the stage origin thro
       }
       await page.addStyleTag({ content: 'html,body { margin:0; height:100%; }' });
       await page.addScriptTag({ type: 'module', content: chunk.code });
-      await page.getByRole('heading', { name: 'Wok Kaki · Co-op', exact: true }).waitFor();
+      await page.getByRole('heading', { name: 'Wok the Fudge · Co-op', exact: true }).waitFor();
       // Freeze each crossfade halfway before it can remove the outgoing layer.
       await page.evaluate(() => {
         // Preserve the receiver below with apply when intercepting browser animations.

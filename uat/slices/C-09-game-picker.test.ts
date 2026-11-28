@@ -29,7 +29,7 @@ function fixture() {
   const title = new Ink('H1'); title.parentElement = incoming;
   const oldTitle = new Ink('H1'); oldTitle.parentElement = outgoing;
   const texts = [
-    { textContent: 'Wok Kaki starts with ○', parentElement: title },
+    { textContent: 'Wok the Fudge starts with ○', parentElement: title },
     { textContent: 'Pick a game', parentElement: oldTitle },
   ];
   const page = { evaluate: (fn: (...args: never[]) => unknown) => {

@@ -65,7 +65,7 @@ export default async function productionChip(h) {
       // Cross-check copies the geometry model's constants, without reading the app's bounds or kitchenFit().
       // Both affine destinations must be reserved during the switch. At rest the
       // tutorial is 1:1, shifted left; the round fits above its three order cards.
-      const canvas = document.querySelector('canvas[aria-label="Wok Kaki kitchen"]')?.getBoundingClientRect();
+      const canvas = document.querySelector('canvas[aria-label="Wok the Fudge kitchen"]')?.getBoundingClientRect();
       const source = (/** @type {{width:number,height:number}} */ level) => {
         const tile = 120, depth = 0.866, wall = 1.2;
         const centreY = Math.min(540, 1080 - 55 - 144 - 55 - level.height * depth * tile / 2);
@@ -280,7 +280,7 @@ export default async function productionChip(h) {
               const prepared = h.host.locator('[data-prepared] main[aria-label="Results"]');
               const foregroundKitchen = () => h.host.evaluate(selector =>
                 !document.querySelector(selector)
-                && document.querySelector('canvas[aria-label="Wok Kaki kitchen"]:not([inert], [inert] *)')?.checkVisibility() === true,
+                && document.querySelector('canvas[aria-label="Wok the Fudge kitchen"]:not([inert], [inert] *)')?.checkVisibility() === true,
               activeResults);
               let attemptedEndShot = false;
               await h.until(async () => {

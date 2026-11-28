@@ -533,7 +533,7 @@ export default async function tvSelection(h) {
     await h.host.keyboard.press('Enter'); await until(() => visible(picker()), 'keyboard picker');
     await check('X-11-tv-selection post-condition 328', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter/); });
     await h.shot('04-keyboard-leader-picker-enter-esc-hints-tv-1920');
-    assert.ok(await visible(h.host.locator('[data-game="tabao-rush"][data-focused="true"]')), 'keyboard starts on Wok Kaki');
+    assert.ok(await visible(h.host.locator('[data-game="tabao-rush"][data-focused="true"]')), 'keyboard starts on Wok the Fudge');
     await h.host.keyboard.press('Enter');
     await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
     await check('X-11-tv-selection post-condition 333', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s); });
@@ -738,10 +738,10 @@ export default async function tvSelection(h) {
     await h.host.clock.resume();
   }, 360000);
 
-  for (const count of [1, 4, 8]) await step(`08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with ${String(count)} phones`, async () => {
+  for (const count of [1, 4, 8]) await step(`08 TR-064/061/053 PLAT-034 Wok the Fudge cook picker with ${String(count)} phones`, async () => {
     await room(count); await openGame('tabao-rush');
     await tvAction(h, leader(), 'Start');
-    await until(() => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Start opens Wok Kaki level picker');
+    await until(() => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Start opens Wok the Fudge level picker');
     await chooseLevel(h, leader());
     for (const size of [tv, { width: 1280, height: 720 }]) {
       const changed = await h.host.evaluate(size => innerWidth !== size.width || innerHeight !== size.height, size);

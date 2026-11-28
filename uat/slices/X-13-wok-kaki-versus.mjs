@@ -511,7 +511,7 @@ async function finish(h,bots=false,noSabo=false) {
 /** Read the mounted Pixi sprite and the enclosing canvas in the same browser frame.
  * @param {Page} host */
 async function levelFitSample(host) {
-  return host.locator('canvas[aria-label="Wok Kaki kitchen"]:visible').evaluate(canvas => {
+  return host.locator('canvas[aria-label="Wok the Fudge kitchen"]:visible').evaluate(canvas => {
     const root = canvas.closest('[data-tr-texture-bytes]');
     if (!root) throw Error('Visible kitchen has no renderer');
     const { __trView: state, __trObserve } = /** @type {{__trView:View,__trObserve:()=>{kitchen:ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>}}} */ (/** @type {unknown} */ (root));

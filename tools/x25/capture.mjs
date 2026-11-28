@@ -71,7 +71,7 @@ async function reach(h, screen) {
   if (screen === 'cook') { await h.host.locator('.tr-cook-picker:not([hidden])').waitFor(); return; }
   await readyPhones(phones,h.host);
   await enterLevelPlay(phones,h.host);
-  await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').waitFor();
+  await h.host.locator('canvas[aria-label="Wok the Fudge kitchen"]').waitFor();
   if (screen === 'address') await h.host.locator('.room-code-chip').waitFor();
 }
 try {

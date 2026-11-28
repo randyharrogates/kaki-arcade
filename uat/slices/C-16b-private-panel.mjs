@@ -105,7 +105,7 @@ export default async function privatePanel(h) {
     await hand.goto(realPhoneUrl);
     await hand.locator('.ka-controller-shell').waitFor();
 
-    // Quit the paused session and select Wok Kaki.
+    // Quit the paused session and select Wok the Fudge.
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'quit' })); });
     await h.host.locator('.game-tile[data-focused="true"]').waitFor();
     await tvAction(h, leader, 'Next');

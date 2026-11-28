@@ -6,11 +6,11 @@ import type { ScreenProps } from './session-adapter';
 export async function mountTabaoRenderer(root:HTMLElement,initial:ScreenProps){
   const {Screen,viewKey}=await loadSessionGame('tabao-rush');
   let last:unknown,lastWidth=-1,lastHeight=-1;
-  if(!Screen)throw new Error('Missing Wok Kaki screen registration');
+  if(!Screen)throw new Error('Missing Wok the Fudge screen registration');
   let resolveReady: (()=>void)|undefined;
   const ready=new Promise<void>(resolve=>{resolveReady=resolve;});
   const draw=(options:ScreenProps)=>{const key=viewKey?.(options.view);if(key!==undefined&&key===last&&options.width===lastWidth&&options.height===lastHeight)return;last=key;lastWidth=options.width;lastHeight=options.height;render(createElement(HostGameScreen,{...options,Screen,ready:(error?:unknown)=>{
-    if(error)throw new Error('Wok Kaki preparation failed',{cause:error});
+    if(error)throw new Error('Wok the Fudge preparation failed',{cause:error});
     document.documentElement.dataset.trProductionReady='1';resolveReady?.();
   }}),root);};
   draw(initial);return {ready,update:draw,destroy(){render(null,root);}};

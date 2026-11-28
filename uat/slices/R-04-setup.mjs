@@ -96,7 +96,7 @@ export default async function setup(h) {
     await settingRow(h, 'Rounds').locator('dd').filter({ hasText: /^5$/ }).waitFor();
     await size(leader, 667); await shot(`${ids[1] ?? ''}-rounds-leader-667`, leader); await shot(`${ids[1] ?? ''}-rounds-tv`, h.host);
     await click('Back'); await click('Previous'); await click('Select');
-    // D-355: Wok Kaki's ready screen is on the TV.
+    // D-355: Wok the Fudge's ready screen is on the TV.
     await h.host.locator('.game-tile[data-game="tabao-rush"][data-expanded="true"]').waitFor();
     await settingRow(h, 'Hints in later shifts').locator('dd').filter({ hasText: /^Off$/ }).waitFor();
     await changeSetting(h, leader, 'Hints in later shifts', 'On', ['Off', 'On']);

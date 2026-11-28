@@ -22,6 +22,12 @@
   font-weight: var(--ka-weight-bold);
 }
 
+/* Only live answer buttons are outlined during the two-second retry cue. */
+.ka-controller-shell[data-theme='rabakz'] .ka-layout-engine:has([data-status-title='Try again']:not([inert])) [data-part='answer'] button[aria-disabled='false'] {
+  outline: var(--ka-space-5) solid var(--ka-panel-ink);
+  outline-offset: calc(-1 * var(--ka-space-8));
+}
+
 /* RZ-031 D-235: only success gets the kit's existing one-shot pulse. */
 .ka-controller-shell[data-theme='rabakz'] [data-status-title='Right'] .ka-layout-title > span {
   --ka-status-pulse: success;

@@ -21,7 +21,7 @@ export interface Assets {
 export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id): Promise<Assets> {
   const url = new URL('../../../assets/dist/manifest.json', import.meta.url);
   const response = await fetch(url);
-  if (!response.ok) throw new Error('Wok Kaki manifest unavailable');
+  if (!response.ok) throw new Error('Wok the Fudge manifest unavailable');
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   let extraDecodedBytes=0;
@@ -74,7 +74,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
     image.src = source; await image.decode(); portraits.set(match[1],source);
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
-  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
+  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok the Fudge atlas');
   validateStationArt({frames,animations,divisor,portraits,destroy(){/* Validation owns no textures. */}});
   return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId] ? manifest.rounds[levelId].totals[detail].gpuBytes+extraDecodedBytes : undefined, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

@@ -8,9 +8,9 @@ const panel = THEMES['tabao-rush'].panel;
 const size = space[34];
 
 /** A cabinet marker, centred at x. Recipe actions use the ticket atlas verbatim. */
-export function paintStationSymbol(ctx: CanvasRenderingContext2D, assets: Assets, action: string, centre: number, top: number, stock = -1, washDirection?: number) {
+export function paintStationSymbol(ctx: CanvasRenderingContext2D, assets: Assets, action: string, centre: number, top: number, stock = -1, direction?: number, destination = 'sink') {
   const rack = action === 'cup' || action === 'bowl' || action === 'plate';
-  const wash = rack && stock === 0 && washDirection !== undefined;
+  const wash = rack && stock === 0 && direction !== undefined;
   const width = stock < 0 ? size : wash ? 3*size+space[13] : 2*size;
   const left = centre-width/2;
   const fill = ctx.createLinearGradient(left,top,left,top+size);
@@ -35,12 +35,12 @@ export function paintStationSymbol(ctx: CanvasRenderingContext2D, assets: Assets
   if (wash) {
     ctx.save();
     ctx.translate(left+2*size+space[5],top+size/2);
-    ctx.rotate(washDirection);
+    ctx.rotate(direction);
     ctx.strokeStyle=panel.ink; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(-space[5],0); ctx.lineTo(space[5],0);
     ctx.moveTo(0,-space[5]); ctx.lineTo(space[5],0); ctx.lineTo(0,space[5]); ctx.stroke();
     ctx.restore();
-    paintTicketSymbol(ctx,assets,'sink',left+2*size+space[13]+inset,top+inset,size-2*inset);
+    paintTicketSymbol(ctx,assets,destination,left+2*size+space[13]+inset,top+inset,size-2*inset);
   }
   ctx.restore();
 }

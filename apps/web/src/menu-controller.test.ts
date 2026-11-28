@@ -218,6 +218,6 @@ it('PLAT-009 seated lobby notices retain their title and detail', () => {
 
 
 it('CTRL-001 D-465 keeps the starting instruction on the visible standard heading', () => {
-  const view = { ...phoneView('lobby'), phase:'lobby', picker:{screen:'starting',game:{name:'Wok Kaki'}} } as Parameters<typeof selectionStatus>[0];
-  expect(selectionStatus(view)).toBe('Starting Wok Kaki');
+  const view = { ...phoneView('lobby'), phase:'lobby', picker:{screen:'starting',game:{name:'Wok the Fudge'}} } as Parameters<typeof selectionStatus>[0];
+  expect(selectionStatus(view)).toBe('Starting Wok the Fudge');
 });

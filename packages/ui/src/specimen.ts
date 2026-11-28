@@ -299,7 +299,7 @@ function sheetType(): string {
     233: '<p class="mono t233">BCDF 2345</p>',
     144: '<p class="display t144">Kaki Arcade</p>',
     89: '<p class="mono t89">K7QP <span class="secondary">89</span></p>',
-    55: '<p class="display t55">Wok Kaki · Ali Bomb · Rabakz</p>',
+    55: '<p class="display t55">Wok the Fudge · Ali Bomb · Rabakz</p>',
     34: '<p class="t34">Anything players read in play is at least 34 px.</p>',
     21: '<p class="t21 secondary">Labels and captions are 21 px. This line is secondary text on the background.</p>',
   };
@@ -446,7 +446,7 @@ function sheetMotion(): string {
     demo(
       'expand',
       'Tile opens',
-      `<div class="stage tiles ka-surface"><div class="ka-panel tile">Wok Kaki</div><div class="ka-panel tile">Rabakz</div><div class="ka-panel tile" id="third-tile">Ali Bomb</div><div class="layer ka-surface display" data-game-theme data-t="expand" style="clip-path:${String(closed)}"><span>Rabakz</span></div></div>`,
+      `<div class="stage tiles ka-surface"><div class="ka-panel tile">Wok the Fudge</div><div class="ka-panel tile">Rabakz</div><div class="ka-panel tile" id="third-tile">Ali Bomb</div><div class="layer ka-surface display" data-game-theme data-t="expand" style="clip-path:${String(closed)}"><span>Rabakz</span></div></div>`,
     ),
     demo('arc', 'Throw on an arc', '<div class="stage ka-surface"><i class="thrown goal"></i><i class="thrown" data-t="arc"></i></div>'),
     demo(

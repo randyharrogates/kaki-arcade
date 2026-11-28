@@ -94,6 +94,6 @@ export default async function music(h) {
     return view?.phase === 'play';
   });
   await h.host.locator('canvas').first().waitFor();
-  await h.step('Wok Kaki first round plays B', () => record('06-tabao-rush-B', 'music-b-arcade'));
+  await h.step('Wok the Fudge first round plays B', () => record('06-tabao-rush-B', 'music-b-arcade'));
   await writeFile(join(h.evidence, 'music-tracks.json'), JSON.stringify(records, null, 2) + '\n');
 }
