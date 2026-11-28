@@ -46,6 +46,8 @@ it('LL-004 shows eight named jobs and follows the selected setting at both TV si
       }
       const visible=await cards.evaluateAll(nodes=>nodes.every(node=>{
         const box=node.getBoundingClientRect(),photo=node.querySelector('img')?.getBoundingClientRect();
+        const caption=node.querySelector('span');
+        if(!caption || caption.scrollWidth>caption.clientWidth+1 || caption.getBoundingClientRect().bottom>box.bottom+1) return false;
         return box.left>=0 && box.right<=innerWidth+1 && box.bottom<=innerHeight+1 && box.top>=0 && photo && photo.height>20;
       }));
       expect(visible).toBe(true);

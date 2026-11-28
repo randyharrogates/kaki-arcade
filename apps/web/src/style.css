@@ -377,5 +377,5 @@ body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .setti
 .ll-job-card { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--ka-panel-treatment),var(--ka-panel-from); border:var(--ka-space-5) solid var(--ka-panel-secondary); border-radius:var(--ka-radius-corner); overflow:hidden; }
 .ll-job-card[aria-current=true] { border-color:var(--ka-focus, var(--ka-ink)); }
 .ll-job-card[aria-current=true] span { background:var(--ka-ink); color:var(--ka-panel-from); }
-.ll-job-card span { padding:var(--ka-space-5) var(--ka-space-8); font-size:var(--ka-type-21); font-weight:700; line-height:var(--ka-line-body); }
+.ll-job-card span { padding:var(--ka-space-5) var(--ka-space-8); font-size:var(--ka-type-34); font-weight:700; line-height:1.1; }
 .game-picture-slot .ll-job-card img { min-height:0; }
