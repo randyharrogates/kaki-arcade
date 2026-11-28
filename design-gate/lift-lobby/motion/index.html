@@ -5,12 +5,23 @@
 import '../../../packages/ui/tokens.css';
 import { createSoundEngine } from '../../../packages/platform/src/sound';
 import { LiftScreen } from '../../../apps/web/src/games/lift-lobby/host/index';
+import { liftLobby } from '../../../apps/web/src/games/lift-lobby/src/index';
 import * as simulation from '../../../apps/web/src/games/lift-lobby/src/rules';
 import { project,art } from '../../../apps/web/src/games/lift-lobby/host/artwork';
 import { rehearsal } from '../../../tools/lift-lobby/first-flat.ts';
 
-window.begin=async (split,half)=>{
-  const {snapshots,events}=rehearsal(simulation,split);
+window.begin=async (split,half,cast=null)=>{
+  const roster=[3,6,0,5,2,7,4,1].map(index=>(index+(cast===1?4:0))%8);
+  const select=players=>{
+    const setup=liftLobby.init(1,players,{stage:1},{teams:true,saved:null,data:{}});
+    const actions=players.map(p=>({control:'crew-pick',value:roster[p.seat-1],revision:0,player:p.id}));
+    const state=simulation.advanceLift(setup,{frames:new Map(),connected:new Map(),disconnected:[],actions,leader:null});
+    for (const arena of state.arenas) for (const mover of arena.movers) {
+      if (mover.characterIndex!==roster[mover.seat-1]) throw Error('Selected mover did not reach the live simulation');
+    }
+    return state;
+  };
+  const {snapshots,events}=rehearsal(simulation,split,cast===null?undefined:select);
   const duration=snapshots.length/60,rate=44100;
   const offline=new OfflineAudioContext(2,Math.ceil(duration*rate),rate);
   let tick=0;
@@ -41,7 +52,7 @@ window.begin=async (split,half)=>{
   };
   const rect=document.querySelector('.ll-room').getBoundingClientRect();
   const scale=Math.min(rect.width/art.width,rect.height/art.height);
-  return {events,inputs:snapshots.map(({state,label,input})=>{
+  return {events,...(cast===null?{}:{selectedBySeat:roster}),inputs:snapshots.map(({state,label,input})=>{
     const focus=state.arenas[0].items.find(i=>i.kind===(state.tick<220?'box':'sofa'));
     const view=project(focus.x,focus.y,.65);
     const x=rect.x+(rect.width-scale*art.width)/2+scale*view.x;

@@ -12,10 +12,11 @@ function required<T>(value:T|undefined):T {
   return value;
 }
 // Drives the production simulation from its normal First Flat spawns using only controller frames.
-export function rehearsal({initLift,advanceLift}:Simulation,split=false) {
+export function rehearsal({initLift,advanceLift}:Simulation,split=false,
+  selectedCrew?: (players:PlayerInfo[])=>LiftState) {
   const count=split ? 8 : 2;
   const players=Array.from({length:count},(_,i):PlayerInfo=>({id:'p'+String(i+1),seat:i+1,name:'Mover '+String(i+1),colour:required(colours[i]),team:i%2===0 ? 0 : 1}));
-  let state=initLift(players,{stage:1},split,null);
+  let state=selectedCrew ? selectedCrew(players) : initLift(players,{stage:1},split,null);
   const snapshots:Snapshot[]=[],events:(LiftEvent & {team:number})[]=[],seen=new Map<number,number>();
   const press={grip:16,turn:32,toss:128};
   function record(label:string,controls:Control[]) {
@@ -79,6 +80,30 @@ export function rehearsal({initLift,advanceLift}:Simulation,split=false) {
   hold(111,[[1,0],[1,0]],'Carry through the doorway');
   const load=required(required(state.arenas[0]).items.find(i=>i.id===sofa));
   if(load.x<10.5)throw Error('Sofa did not clear doorway: '+JSON.stringify([load.x,load.y,load.angle]));
+  if (selectedCrew) {
+    // Clear the jamb before rotating a long object. The world camera stays fixed.
+    const firstSofa=()=>required(required(state.arenas[0]).items.find(item=>item.id===sofa));
+    while (firstSofa().x < 13.15) {
+      const before=firstSofa().x;
+      record('Carry into the open loading bay',[[1,0],[1,0]]);
+      if (firstSofa().x<=before) throw Error('Could not reach the loading bay');
+    }
+    const start=firstSofa().angle;
+    const turns=new Map<number,number>();
+    const previous=new Map<number,number>();
+    for (let i=0;i<120;i++) {
+      record('Turn together with the sofa screening the far mover',[[0,0,0,press.turn],[0,0,0,press.turn]]);
+      for (const arena of state.arenas) {
+        const sofaLoad=required(arena.items.find(item=>item.id===sofa));
+        if (sofaLoad.holders.length!==2) throw Error('A carrier lost the sofa during the full turn');
+        const delta=sofaLoad.angle-(previous.get(arena.team)??start);
+        turns.set(arena.team,(turns.get(arena.team)??0)+Math.atan2(Math.sin(delta),Math.cos(delta)));
+        previous.set(arena.team,sofaLoad.angle);
+      }
+    }
+    if (turns.size!==2 || [...turns.values()].some(turn=>turn<Math.PI*2))
+      throw Error('Both teams must turn every sofa fully past the fixed gameplay camera');
+  }
   button(0,'grip','Lower the sofa');wait(9,'Weight reaches floor');
   button(1,'grip','Release the second handle');wait(24,'Open hands and stand');
   check('land',sofa);
