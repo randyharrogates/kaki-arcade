@@ -58,6 +58,15 @@ export const LiftScreen: MountedHostScreen = {
       played = false;
     }
     let panels: ReturnType<typeof buildPanel>[] = [];
+    function registerChrome() {
+      current.contentBounds?.(() => {
+        const elements = [job,timeBadge,brief,...panels.flatMap(p =>
+          [p.tally,p.manifest,p.challenge,p.report,...(panels.length > 1 ? [p.canvas] : [])])];
+        return elements.map(el => el.getBoundingClientRect())
+          .filter(rect => rect.width > 0 && rect.height > 0)
+          .map(rect => clientRectToBoard(rect,current.width,current.height));
+      });
+    }
     function buildPanel(team: number, split: boolean) {
       const panel = node('article','ll-arena');
       panel.dataset.team = String(team);
@@ -109,6 +118,7 @@ export const LiftScreen: MountedHostScreen = {
         paint(current);
       });
       screen.dataset.liftMode = v.mode;
+      const presentationChanged = screen.dataset.finished !== String(showReport);
       screen.dataset.finished = String(showReport);
       screen.dataset.liftStage = String(v.stage);
       if (import.meta.env.DEV) Reflect.set(screen,'__liftView',v);
@@ -166,6 +176,7 @@ export const LiftScreen: MountedHostScreen = {
           p.rows.forEach((row,index) => { row.textContent = values[index] ?? ''; });
         }
       }
+      if (presentationChanged && panels[0]?.draw) registerChrome();
       if (opts.sound) playLiftAudio(previous,v,opts.sound);
       previous = v;
       if (opts.soundHistory) opts.soundHistory.previous = v;
@@ -188,7 +199,7 @@ export const LiftScreen: MountedHostScreen = {
         p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
       }
       paint(current);
-      opts.contentBounds?.(() => [title,timer,...panels.map(p => p.tally)].map(el => clientRectToBoard(el.getBoundingClientRect(),current.width,current.height)));
+      registerChrome();
     }
     return {
       ready: configure(initial),
