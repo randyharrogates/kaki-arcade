@@ -9,3 +9,5 @@
 .ticket-ingredients{display:flex;gap:.12cqw;align-items:center}
 .ticket-ingredients img{width:1.15cqw;height:1.15cqw;object-fit:contain;border-radius:25%;background:#e6cfaa}
 .shift-tickets progress{grid-column:1/-1;margin-top:.03cqw}
+
+.ticket-method{grid-column:1/-1;font-size:.72cqw;line-height:1.08}.shift-tickets{align-items:center}

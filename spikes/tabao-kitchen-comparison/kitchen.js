@@ -7,6 +7,7 @@ import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
 const steel = 'bfccc3', wood = '996449', dark = '49352e', cream = 'fff1d6';
 export function kitchen(canvas) {
     const scene = geometry(canvas), part = scene.part;
+    const dashLaunch=new Map(), previousPosition=new Map();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const food=(...args)=>drawFood(part,...args);
     function counter(x, z, tile) {
@@ -70,10 +71,20 @@ export function kitchen(canvas) {
         const tick=reduced.matches?0:view.tick, phase=tick*.33+index;
         const stride=tick && Math.hypot(c.vx,c.vy)>.001 ? Math.sin(phase) : 0;
         const dashAge=view.tick-((c.dashReadyAt??-100)-DASH_COOLDOWN);
-        const dash=!reduced.matches && dashAge>=0 && dashAge<11 ? 1-dashAge/11 : 0;
+        const dash=!reduced.matches && dashAge>=0 && dashAge<18;
+        const t=dash?dashAge/18:1;
+        const drive=dash?Math.pow(1-t,1.7):0;
+        const brake=dash?Math.sin(Math.PI*Math.max(0,(t-.36)/.64)):0;
+        let launch=dashLaunch.get(c.id);
+        if(dash && launch?.ready!==c.dashReadyAt){
+            const previous=previousPosition.get(c.id);
+            const from=previous && previous.tick<view.tick?previous:c;
+            launch={ready:c.dashReadyAt,x:from.x,z:from.y??c.y,angle};dashLaunch.set(c.id,launch);
+        }
+        previousPosition.set(c.id,{x:c.x,y:c.y,tick:view.tick});
         const bob=Math.abs(stride)*.045;
         const point=(f,s,h)=>[c.x+f*dx-s*dz,h,c.y+f*dz+s*dx];
-        const at=(kind,f,s,h,w,height,d,mat,pitch=0)=>part(kind,...point(f+dash*.18*h,s,h+bob*Math.min(1,h*2)),w,height,d,mat,angle,pitch);
+        const at=(kind,f,s,h,w,height,d,mat,pitch=0)=>part(kind,...point(f+(drive*.36-brake*.08)*h,s,h*(1-drive*.19-brake*.09)+bob*Math.min(1,h*2)),w,height,d,mat,angle,pitch-drive*.32);
         const link=(a,b,thickness,mat,kind='oval')=>{
             const [x,y,z]=a,[X,Y,Z]=b,run=Math.hypot(X-x,Z-z);
             part(kind,(x+X)/2,(y+Y)/2,(z+Z)/2,Math.hypot(run,Y-y)+.025,thickness,thickness,mat,Math.atan2(Z-z,X-x),Math.atan2(Y-y,run));
@@ -82,16 +93,21 @@ export function kitchen(canvas) {
         const release=pose==='throw'&&flight?Math.min(1,(view.tick-flight.place.startStep)/14):0;
         const beat=reduced.matches?.5:(1+Math.sin(phase))/2;
         at('oval', 0, 0, .018, .40, .018, .33, 'bb9c79');
-        if(dash)for(let n=0;n<3;n++)at('oval',-.28-n*.15,(n%2-.5)*.17,.05+n*.03,.20*dash,.09*dash,.13*dash,'e6c89a');
+        if(dash)for(let n=0;n<4;n++){
+            const back=.04+n*.075+t*.18,side=(n%2-.5)*.24, alpha=1-t;
+            const ca=Math.cos(launch.angle),sa=Math.sin(launch.angle);
+            part('oval',launch.x-ca*back-sa*side,.04+.11*t,launch.z-sa*back+ca*side,
+                (.18+.13*t)*alpha,.085*alpha,.11*alpha,n%2?'e6c89a':'f4dfb8',launch.angle);
+        }
         for(const side of [-1,1]){
-            const swing=stride*side, foot=point(.15*swing-.12*dash,side*.13,.082+.085*Math.max(0,swing));
+            const swing=stride*side, foot=point(.15*swing+side*(drive*.30+brake*.12),side*.13,.082+.085*Math.max(0,swing));
             link(point(0,side*.12,.31),foot,.115,'55534b');
             part('oval',...foot,.24,.13,.145,dark,angle);
             let hand=point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
             if(pose==='carry-walk')hand=point(.32,side*.16,.51+bob);
             if(pose==='serve')hand=point(.43,side*.15,.62);
             if(pose==='throw')hand=point(.45-.20*release,side*.15,.72-.26*release);
-            if(dash)hand=point(side*.29,side*.22,.45+side*.12);
+            if(dash && pose!=='carry-walk')hand=point(side*(drive*.37-brake*.16),side*.22,.46+side*.14*drive);
             if(pose==='extinguish'){
                 hand=point(.35,side*.12,.54);
                 if(side===1)for(let n=0;n<3;n++)at('oval',.44+n*.13,0,.62+n*.075,.12+n*.045,.08+n*.035,.11+n*.04,'e5e4d2');
@@ -106,7 +122,7 @@ export function kitchen(canvas) {
                     part(chop?'box':'oval',...end,chop?.24:.16,chop?.14:.035,chop?.033:.12,steel,angle+(chop?.57:0),chop?beat*.5:0);
                 }
             }
-            const shoulder=point(.02+dash*.10,side*.20,.57+bob);
+            const shoulder=point(.02+drive*.10,side*.20,.57+bob);
             const elbow=station
                 ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
                 : point(.06-swing*.09,side*.28,.445+bob);

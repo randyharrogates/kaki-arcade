@@ -1,8 +1,9 @@
+import { createAcceptanceGrid } from '../../games/tabao-rush/host/station-glow.ts';
 import { kitchen } from './kitchen.js';
 import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
 import { stationName } from '../../games/tabao-rush/host/station-hints.ts';
 import { routeChips } from '../../games/tabao-rush/host/text.ts';
-import { RECIPES } from '../../games/tabao-rush/src/rules/recipes.ts';
+import { RECIPES, assemblyAction, checkRecipe } from '../../games/tabao-rush/src/rules/recipes.ts';
 import { createKitchenSound } from '../../games/tabao-rush/host/sound.ts';
 
 export const fullHouse = 'zi-char-full-house';
@@ -46,7 +47,7 @@ function gauge(ctx,x,y,fraction) {
     if(fill>0){ctx.fillStyle='#33775d';ctx.beginPath();ctx.roundRect(left+3,top+3,fill,h-6,Math.min(3,fill/2));ctx.fill();}
     ctx.fillStyle='#f7e9c9';for(const n of [1,2,3])ctx.fillRect(left+3+(w-6)*n/4,top+3,1,3);
 }
-function marks(ctx,canvas,v) {
+function marks(ctx,canvas,v,accepted,keyboard) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const point=projection(canvas,v.level);
     const stations=new Map(v.stations.map(s=>[s.tile,s]));
@@ -60,16 +61,49 @@ function marks(ctx,canvas,v) {
         if(text)chip(ctx,px,py,text,ink,paper,14);
         if(!s)continue;
         const [ax,ay]=point(x,1.03,z);
+        if(s.type==='plating' && s.contents?.container==='plate' && s.contents.contents?.some(f=>f.ingredient==='bread') && !s.fire && !s.rejection){
+            const plate=s.contents, recipe=checkRecipe(plate);
+            const hint=assemblyAction(plate)?.action==='spread'?'Spread kaya':!plate.cup?'Add filled cup':('dish' in recipe?'Lift whole plate':'Check ingredients');
+            chip(ctx,ax,ay-19,hint,'#355c49','white',15);
+        }
         if(s.fire||s.warning||s.status==='burnt'||s.rejection){
             const label=s.fire?'FIRE':s.warning?'Collect now':s.rejection?title(s.rejection.code):'Burnt';
             chip(ctx,ax,ay,label,danger,'white',16);
         } else if(s.contents&&s.total>0) {
-            if(s.status==='done')chip(ctx,ax,ay,'Ready','#355c49','white',15);
+            if(s.status==='done'){
+                const broth=s.type==='pot'&&s.contents.ingredient==='laksa-broth';
+                const next=broth?(s.contents.contents?.length?'Take laksa':'Add raw noodles'):'Ready';
+                chip(ctx,ax,ay,next,'#355c49','white',15);
+            }
             else {
                 gauge(ctx,ax,ay-5,s.progress/s.total);
             }
         }
     }
+    // Display all accepting destinations, including shared ones. Each number identifies its cook.
+    v.stations.forEach((station,si)=>{
+        const seats=[];
+        v.cooks.forEach((cook,ci)=>{
+            if(!accepted[si*8+ci])return;
+            const player=v.players.find(p=>p.id===cook.id);
+            if(player)seats.push({number:player.botSeat??player.seat,colour:colourFor(v,ci)});
+        });
+        if(!seats.length)return;
+        const tx=station.tile%v.level.width,tz=Math.floor(station.tile/v.level.width);
+        ctx.strokeStyle=seats.length===1?seats[0].colour:paper;ctx.lineWidth=4;
+        ctx.beginPath();
+        for(const [u,w] of [[0,0],[0,1],[1,0],[1,1]]){
+            const a=.07+.86*u,b=.07+.86*w;
+            for(const [j,k,move] of [[a+.17*(1-2*u),b,true],[a,b,false],[a,b+.17*(1-2*w),false]]){
+                const [px,py]=point(tx+j,.62,tz+k);if(move)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+            }
+        }
+        ctx.stroke();
+        seats.forEach((seat,i)=>{
+            const n=Math.min(4,seats.length), [px,py]=point(tx+.5,.74,tz+.42);
+            chip(ctx,px+(i%4-(n-1)/2)*19,py+Math.floor(i/4)*19,String(seat.number),seat.colour,ink,14);
+        });
+    });
     v.cooks.forEach((cook,index)=>{
         const player=v.players.find(p=>p.id===cook.id);
         if(!player)return;
@@ -77,6 +111,12 @@ function marks(ctx,canvas,v) {
         const carry=v.items.find(item=>item.place.kind==='held'&&item.place.cook===cook.id);
         const cargo=carry?.ingredient??carry?.container??carry?.kind;
         chip(ctx,x,y,String(player.botSeat??player.seat)+(cargo?' · '+title(cargo):''),colourFor(v,index),'#211810',17);
+        if(!player.bot && cook.actions){
+            const keys=keyboard?['Space','E']:['✕','○'];
+            const prompts=[cook.actions.cross,cook.actions.circle].flatMap((verb,i)=>
+                verb && verb!=='nothing'?[keys[i]+' '+verb.replaceAll('-',' ')]:[]);
+            if(prompts.length)chip(ctx,x,y-24,prompts.join(' · '),ink,paper,15);
+        }
         if(cook.targetTile!==null&&!player.bot){
             const t=cook.targetTile, tx=t%v.level.width, tz=Math.floor(t/v.level.width);
             ctx.strokeStyle=colourFor(v,index);ctx.lineWidth=4;ctx.beginPath();
@@ -96,12 +136,14 @@ export function stage(root,detail='full') {
     labels.width=1920;labels.height=900;
     const ctx=labels.getContext('2d'), draw=kitchen(world),sound=createKitchenSound();
     const tickets=panel.querySelector('.shift-tickets'), totals=panel.querySelector('.shift-totals'), foot=panel.querySelector('footer'), time=panel.querySelector('.shift-title span');
+    let acceptance;
     let signature='', lastTick=-1;
     function update(v,options={}) {
         if(lastTick===v.tick)return;
         lastTick=v.tick;panel.dataset.tick=String(v.tick);
         panel.currentView=v;
-        draw(v);marks(ctx,labels,v);sound(v,options.sound,options.soundHistory);
+        if(!acceptance)acceptance=createAcceptanceGrid(v.stations.length);
+        acceptance.update(v);draw(v);marks(ctx,labels,v,acceptance.accepted,options.keyboard);sound(v,options.sound,options.soundHistory);
         const k=v.kitchens[0];if(!k)return;
         const key=k.orders.map(o=>o.id+'-'+o.dish).join('/');
         if(signature!==key){
@@ -116,7 +158,13 @@ export function stage(root,detail='full') {
                     ingredients.append(picture('item-'+id+'-raw',ingredient));
                 }
                 bar.setAttribute('aria-label',name.textContent+' time remaining');
-                card.append(dish,name,ingredients,bar);tickets.append(card);
+                card.append(dish,name,ingredients);
+                if(o.dish==='laksa'){
+                    const help=document.createElement('small');help.className='ticket-method';
+                    help.textContent='Soup: broth first. When ready, add raw noodles. Serve in a bowl.';
+                    card.append(help);
+                }
+                card.append(bar);tickets.append(card);
             }
         }
         [...tickets.children].forEach((el,i)=>{
@@ -127,7 +175,7 @@ export function stage(root,detail='full') {
         totals.textContent='Score '+k.score+'   ·   '+k.stars+' ★';
         const order=k.orders.reduce((best,o)=>!best||o.remaining<best.remaining?o:best,null);
         const r=order&&recipes.get(order.dish);
-        const route=r?r.name+'   /   '+routes.get(r.id):'Waiting for the next ticket';
+        const route=r?r.name+'   /   '+(r.id==='laksa'?'Cook broth at Soup → Add raw noodles when ready → Put laksa in a bowl at Plate → Serve':routes.get(r.id)):'Waiting for the next ticket';
         foot.textContent=options.keyboard ? (route+(options.clue?'   ·   '+options.clue:'')).replaceAll('✕','Space').replaceAll('○','E') : route;
     }
     return {update,destroy(){draw.destroy();panel.remove();}};

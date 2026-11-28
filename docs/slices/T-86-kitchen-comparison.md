@@ -69,3 +69,13 @@ Review: clean
 The live keyboard check captured kway teow at the working wok during an ordinary eight-cook shift. In the local eight-controller Chrome run on Apple M3, 12,571 frame intervals measured 16.7 ms p95 with zero over 50 ms. Across 104 emulated touches, simulation-step entry measured 11.4 ms p95 and controller pressed feedback measured 15.9 ms p95. These samples include the revised rendering workload.
 
 [Live wok and tickets](../../uat/evidence/T-86-kitchen-comparison/cooking-art/live-wok.png) · [Frame timings](../../uat/evidence/T-86-kitchen-comparison/cooking-art/room-frames.json) · [Controller timings](../../uat/evidence/T-86-kitchen-comparison/cooking-art/room-latency.json)
+
+## Recipe guidance, pickup and dash
+
+TR-033 destination brackets and seat numbers now use the same cached acceptance grid as the original TV renderer. Nearby human cooks also see the available interaction controls. The laksa ticket gives the Soup, noodles and bowl sequence, and the pot indicates when to add raw noodles or take the finished soup. The plating counter displays the next toast-set assembly step. A filled cup can be added to a toast plate, or the cook can bring the prepared toast plate to a filled cup. Loose brew requires a cup. After lifting the finished set, the cook gets a service prompt for an open order.
+
+The dash uses a launch lean, split stride, braking pose and a dust trail anchored at the previous published position. Reduced-motion mode omits these cosmetic movements. A real keyboard pickup and dash exercised the TV indications. The ready-broth screenshot uses a staged view. Tests covered both recipes through service, both toast assembly directions, and accepting-station visibility.
+
+[Station destinations](../../uat/evidence/T-86-kitchen-comparison/recipe-cues/destinations.jpg) · [Laksa ticket and pot](../../uat/evidence/T-86-kitchen-comparison/recipe-cues/laksa.jpg) · [Keyboard dash](../../uat/evidence/T-86-kitchen-comparison/recipe-cues/dash.png)
+
+Review: clean
