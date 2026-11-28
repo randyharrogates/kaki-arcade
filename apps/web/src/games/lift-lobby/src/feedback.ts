@@ -1,4 +1,5 @@
 import type { Body } from './geometry';
+import { transformPoint } from './volume';
 import type { Arena, Load } from './rules';
 import { FURNITURE } from './stages';
 import type { Point } from './stages';
@@ -48,6 +49,10 @@ export function gripPoint(item: Load, mover: Point): Point & {end: GripEnd} {
   const x = Math.max(-item.w/2,Math.min(item.w/2,local.x));
   const y = Math.max(-item.h/2,Math.min(item.h/2,local.y));
   return {...worldPoint(item,x,y),end: Math.abs(x)>=item.w/2 ? end : 0};
+}
+export function gripPoint3D(item:Load,mover:Point) {
+  const handle=gripPoint(item,mover),offset=localPoint(item,handle);
+  return {...transformPoint(item,offset.x,offset.y,FURNITURE[item.kind].heavy ? .52 : .31),end:handle.end};
 }
 export function carryMode(arena: Arena, item: Load): 'floor'|'waiting'|'dolly'|'carried' {
   if (!item.holders.length) return 'floor';

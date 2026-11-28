@@ -25,8 +25,15 @@ it.each(routes.map((route,index)=>({route,stage:index+1})))('finishes job $stage
     const frames=new Map([['solo',{axes:[x,y,0,0],pressed,held:0,released:0,seq:0,age:0}]]);
     const ticks=Number(command.slice(1))||1;
     for(let tick=0;tick<ticks;tick++) state=advanceLift(state,createTick({frames}));
+    // Preserve the archived controller inputs. Wait for hands to finish each physical set-down.
+    while(state.arenas.some(a=>a.items.some(item=>item.lowering)) && !state.over) {
+      state=advanceLift(state,createTick({}));
+    }
   }
+  // Rolling cargo can coast the final fraction of a metre after its carriers release it.
+  for(let i=0;i<12 && !state.over;i++) state=advanceLift(state,createTick({}));
   const arena=state.arenas[0];
+
   expect(state.over).toBe(true);
   expect(state.remaining).toBeGreaterThan(0);
   expect(arena?.delivered).toBe(arena?.total);

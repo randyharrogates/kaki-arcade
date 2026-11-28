@@ -10,6 +10,7 @@ function replay(route: typeof recordings[number], versus: boolean) {
     id:'p' + String(index+1), seat:index+1, colour:'seat-1', name:'Mover ' + String(index+1), team:0,
   }));
   if (versus) workers.push({id:'opponent',seat:5,colour:'seat-5',name:'Opponent',team:1});
+  let settlingTicks=0;
   let state = initLift(workers,{stage:route.stage},versus,{});
   // The first two controllers work the manifest; other connected seats retain their spawn.
   // A hold records controller 0/1 (or both as 2), stick X/Y, pressed button mask and duration.
@@ -20,22 +21,28 @@ function replay(route: typeof recordings[number], versus: boolean) {
     const frames = new Map(ids.map(id => [id,{axes:[x,y,0,0],pressed,held:0,released:0,seq:0,age:0}]));
     const inputs = createTick({frames});
     for (let tick=0; tick<duration; tick++) state = advanceLift(state,inputs);
+    // Preserve the archived controller inputs. Wait for hands to finish each physical set-down.
+    while(state.arenas.some(a=>a.items.some(item=>item.lowering)) && !state.over) {
+      state=advanceLift(state,createTick({}));
+      settlingTicks++;
+    }
   }
-  return state;
+  return {state,settlingTicks};
 }
 
 it.each(recordings)('delivers job $stage from the entrance with $crew connected movers', route => {
   const result = replay(route,false);
-  const crew = result.arenas[0];
+  const crew = result.state.arenas[0];
   expect(crew?.delivered).toBe(crew?.total);
   expect(crew?.medal).toBe('gold');
-  expect(crew?.finishTick).toBe(route.ticks);
+  expect(crew?.finishTick).toBe(route.ticks+result.settlingTicks);
   expect(route.ticks).toBeLessThanOrEqual(medalTimes(getStage(route.stage),route.crew).gold);
 });
 
 it.each(recordings.filter(route => route.crew === 4))('runs the same job $stage for unequal versus teams', route => {
-  const [working,other] = replay(route,true).arenas;
-  expect(working?.finishTick).toBe(route.ticks);
+  const result=replay(route,true);
+  const [working,other] = result.state.arenas;
+  expect(working?.finishTick).toBe(route.ticks+result.settlingTicks);
   expect(other?.total).toBe(working?.total);
   expect(other?.delivered).toBe(0);
   expect(other?.score).toBe(0);

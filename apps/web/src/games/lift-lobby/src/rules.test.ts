@@ -80,7 +80,8 @@ describe('Lift Lobby moving jobs',()=>{
     state=step(state,[[m.id,frame(0,0,toss)]]);
     expect(first(state.arenas).items[0]?.z).toBeGreaterThan(0);
     state=step(state,[[m.id,frame(0,0,grip)]]);
-    expect(first(state.arenas).items[0]?.z).toBe(0);
+    expect(first(state.arenas).items[0]?.z).toBeGreaterThan(.4);
+    expect(first(state.arenas).items[0]?.vz).toBe(0);
     expect(first(state.arenas).items[0]?.holders).toEqual([m.id]);
   });
   it('sends loads through the two lift jobs, folds the stall and protects the piano call',()=>{
