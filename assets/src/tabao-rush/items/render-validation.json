@@ -12,8 +12,8 @@
     "luminanceVariance": 0.01255802070391735
   },
   "item-chicken-raw": {
-    "opaquePixels": 2941,
-    "luminanceVariance": 0.02720389766393341
+    "opaquePixels": 1890,
+    "luminanceVariance": 0.027166650972183293
   },
   "item-chicken-chopped": {
     "opaquePixels": 1551,
@@ -76,8 +76,8 @@
     "luminanceVariance": 0.05754211754332107
   },
   "item-noodles-cooked": {
-    "opaquePixels": 1972,
-    "luminanceVariance": 0.04517816803411537
+    "opaquePixels": 1607,
+    "luminanceVariance": 0.050057842910283236
   },
   "item-pineapple-raw": {
     "opaquePixels": 1515,
@@ -108,8 +108,8 @@
     "luminanceVariance": 0.012609958901420127
   },
   "item-bread-spread": {
-    "opaquePixels": 2561,
-    "luminanceVariance": 0.014617716632700941
+    "opaquePixels": 2511,
+    "luminanceVariance": 0.026457909367813646
   },
   "item-kopi-raw": {
     "opaquePixels": 1688,
@@ -169,15 +169,15 @@
   },
   "dish-laksa-plated": {
     "opaquePixels": 3711,
-    "luminanceVariance": 0.018445287821129044
+    "luminanceVariance": 0.021696746349771458
   },
   "dish-rojak-plated": {
     "opaquePixels": 4725,
-    "luminanceVariance": 0.030532230265363638
+    "luminanceVariance": 0.03134977112472445
   },
   "dish-kaya-toast-plated": {
     "opaquePixels": 4725,
-    "luminanceVariance": 0.03362883932120001
+    "luminanceVariance": 0.03344096389566832
   },
   "dish-kopi-teh-plated": {
     "opaquePixels": 1613,
@@ -197,15 +197,15 @@
   },
   "icon-laksa": {
     "opaquePixels": 1118,
-    "luminanceVariance": 0.029693096512999204
+    "luminanceVariance": 0.03344695560766499
   },
   "icon-rojak": {
-    "opaquePixels": 987,
-    "luminanceVariance": 0.045736351172032404
+    "opaquePixels": 1035,
+    "luminanceVariance": 0.04641085025252953
   },
   "icon-kaya-toast": {
-    "opaquePixels": 945,
-    "luminanceVariance": 0.03954218214571487
+    "opaquePixels": 933,
+    "luminanceVariance": 0.0439964182303759
   },
   "icon-kopi-teh": {
     "opaquePixels": 1347,
@@ -236,8 +236,8 @@
     "luminanceVariance": 0.008295724284044204
   },
   "portion-noodles-cooked": {
-    "opaquePixels": 713,
-    "luminanceVariance": 0.003954685577557636
+    "opaquePixels": 763,
+    "luminanceVariance": 0.0027806081097209176
   },
   "portion-pineapple-chopped": {
     "opaquePixels": 536,
@@ -252,8 +252,8 @@
     "luminanceVariance": 0.0034696768852660806
   },
   "portion-bread-spread": {
-    "opaquePixels": 999,
-    "luminanceVariance": 0.0015331791757949244
+    "opaquePixels": 969,
+    "luminanceVariance": 0.012764642556297827
   },
   "portion-kopi-cooked": {
     "opaquePixels": 660,
@@ -264,8 +264,8 @@
     "luminanceVariance": 0.0031870287434645557
   },
   "portion-rojak-dressing-clean": {
-    "opaquePixels": 593,
-    "luminanceVariance": 0.019018945071729607
+    "opaquePixels": 678,
+    "luminanceVariance": 0.018885740606146423
   },
   "portion-side-cup-clean": {
     "opaquePixels": 787,
@@ -357,8 +357,8 @@
       "dropPortionRejected": true,
       "shiftPortionRejected": true,
       "visiblePortionShares": [
-        0.4495181475192832,
-        0.1654456015766587
+        0.43944816945910675,
+        0.17551000998620953
       ]
     },
     "rojak": {
@@ -373,10 +373,10 @@
       "dropPortionRejected": true,
       "shiftPortionRejected": true,
       "visiblePortionShares": [
-        0.05743370498526208,
-        0.09385002512261259,
-        0.05551301758176038,
-        0.10755721547878411
+        0.05818821495192122,
+        0.09927837766915044,
+        0.04485298409850505,
+        0.12316547359684615
       ]
     },
     "kaya-toast": {
@@ -391,7 +391,7 @@
       "dropPortionRejected": true,
       "shiftPortionRejected": true,
       "visiblePortionShares": [
-        0.14541797151685656,
+        0.14837731519623099,
         0.16292976449839194
       ]
     },
