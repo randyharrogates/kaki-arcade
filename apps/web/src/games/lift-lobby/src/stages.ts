@@ -1,5 +1,5 @@
-import jobs from './stages.json';
-import furniture from './furniture.json';
+import jobs from './stages.json' with { type: 'json' };
+import furniture from './furniture.json' with { type: 'json' };
 
 export interface Point { x: number; y: number }
 export interface Rect extends Point { w: number; h: number; tag: string }

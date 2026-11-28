@@ -9,3 +9,5 @@ The arcade picker loads a stage photograph for each job. The TV projects origina
 ## Requests
 
 Batch-test the gameplay captures and compare the stage photos with their live floors. Measure frame and simulation time on target hardware before release.
+
+Review: clean

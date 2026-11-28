@@ -193,3 +193,7 @@ questions (RZ-024).
 
 - **Phase 2:** remote single-device players; Blender polish pass; more Wok Kaki content.
 - **Phase 3:** optional accounts for cross-device progress; a third game to re-prove PLAT-030.
+
+### Lift Lobby · post-v1
+
+Lift Lobby is an original one-to-eight-player furniture moving game for the shared TV and phone controllers. Ship eight authored stages, one shared co-op camera, and simultaneous two-team versus with a dedicated viewport per team. The five visual references supplied by Randy on 28 November 2026 set the required production graphics standard. Every stage requires original background music and action sound effects. Graphics and audio are release criteria. The full rules and LL-001 through LL-008 acceptance criteria are in [Lift Lobby](games/lift-lobby.md).

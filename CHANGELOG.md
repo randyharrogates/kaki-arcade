@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-28 — Lift Lobby
+
+- Added eight moving jobs for one to eight players with cooperative carrying, throws, loading lifts, timed medals, optional challenges and saved crew records. Team versus gives each crew its own floor.
+- Added original furnished Blender cutaways, animated movers, job photos, eight background arrangements and action effects. [Art gallery](design-gate/lift-lobby/art/index.html) · [Audio previews](design-gate/lift-lobby/audio/index.html)
+
 ## 2026-11-28 — Shared controls and returning seats
 
 - PLAT-007/034. Reopening the controller in the same browser can recover its seat. A retry keeps the original credential, including simultaneous reconnects in a full room. Confirmed seat expiry requires an explicit new join.

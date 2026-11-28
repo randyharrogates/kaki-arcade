@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Lift Lobby is in acceptance testing. Recorded controller inputs finish all eight solo jobs within their clocks. The campaign includes eight-player co-op, separate team-versus floors, stage-specific Blender scenes and original music. The TV playtest and performance evidence are tracked separately. [Game rules](games/lift-lobby.md) · [Stage gallery](../design-gate/lift-lobby/art/index.html)
+
 Three browser profiles rejoined the same Rabakz room concurrently in Chromium and WebKit. Names, seat numbers and earned score were preserved. A guest picked the game, another started it, the TV showed its QR after the last phone left, and a manual pause returned to the same game’s setup. The tests used isolated loopback services. [Chromium](../uat/evidence/C-29-rejoin-seat/shared-recovery-1128/REPORT.md) · [WebKit](../uat/evidence/C-29-rejoin-seat/shared-recovery-webkit-1128/REPORT.md)
 
 A three-phone Turing Terrain match confirmed 150 points per correct guess after a low clue, then 200 on the next correct guessing turn. The level-eight cook received the location of a usable clean cup. Rabakz reopened only untried answers after both phones missed. The running kitchen now uses the updated Blender atlas, worktops and level previews. [Kitchen and trivia](../uat/evidence/X-55-arcade-feedback/settled-retry-1128/REPORT.md) · [Turing match](../uat/evidence/X-54-terrain/single-award-1128/REPORT.md) · [Food comparison](../uat/evidence/A-21-food-and-appliances/dishes.png)
