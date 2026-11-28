@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ali Bomb · Card handoff</title>
+<style>
+  * { box-sizing: border-box }
+  body { min-height: 100vh; margin: 0; padding: 5vw; background: #1d5741; color: #f6efe2; font: 21px/1.4 system-ui,sans-serif }
+  h1,h2 { font-family: Georgia,serif; margin: 0 0 13px; line-height: 1.1 }
+  h1 { font-size: clamp(34px,5vw,89px) }
+  main { display: grid; grid-template-columns: 1.618fr 1fr; gap: 21px; margin-top: 34px }
+  section { padding: 21px; border: 2px solid #bfe3d2; border-radius: 13px }
+  .well { height:255px; display:grid; place-items:center }
+  .lift,.flat { width:176px; height:231px; background-size:auto 231px }
+  .lift { background-image:url('../../assets/src/peek-poker/handoff/card-handoff.webp'); background-position:100% center }
+  .flat { background-image:url('../../assets/src/peek-poker/cards/card-back.png') }
+  @media(max-width:720px){ main{grid-template-columns:1fr} }
+</style>
+<h1>Ali Bomb card exchange</h1>
+<p>Both cards keep their striped backs while players follow the crossing paths.</p>
+<main>
+<section><h2>Lift and settle</h2><div class="well"><div class="lift" role="img" aria-label="Tilted Blender card back"></div></div><p>Eight baked poses turn the paper above its shadow. The two-second exchange keeps its opposite arcs.</p><p>One sprite draw per moving card. The shared strip transfers 54 KiB at full resolution or 27 KiB at half resolution.</p></section>
+<section><h2>Flat slide</h2><div class="well"><div class="flat" role="img" aria-label="Flat Blender card back"></div></div><p>The flat back follows the same arcs. The cards keep their rectangular silhouette at the crossing.</p><p>Uses the existing deck atlas and one sprite draw per moving card.</p></section>
+</main></html>

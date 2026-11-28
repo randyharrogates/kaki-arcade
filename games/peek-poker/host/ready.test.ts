@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
-import { preloadCards } from './assets';
+import { handoffFrames, preloadCards } from './assets';
 import { prepareTable, signalTableReady, TABLE_FONTS } from './ready';
 import { pulse, fontStack } from '../../../packages/ui/src/index';
 
@@ -12,7 +12,7 @@ it.each([false, true])('PP-003 readiness awaits atlas decode, font settlement, s
   const atlases=[ids.slice(0,30),ids.slice(30)].map((keys,i)=>({set:'peek-poker-cards',full:{file:`atlas-${String(i)}.webp`},frames:Object.fromEntries(keys.map(id=>[id,frame]))}));
   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:()=>({atlases})}));
   vi.stubGlobal('location',{href:'https://example.test/'});
-  const decodes=[deferred(),deferred()];let count=0;
+  const decodes=[deferred(),deferred(),deferred()];let count=0;
   vi.stubGlobal('Image',class {src='';decode(){return decodes[count++]?.promise;}});
   const draws=vi.fn(),loadGates=TABLE_FONTS.map(()=>deferred());
   const load=vi.fn((...args:[string,string])=>loadGates[TABLE_FONTS.indexOf(args[0] as typeof TABLE_FONTS[number])]?.promise);
@@ -23,12 +23,13 @@ it.each([false, true])('PP-003 readiness awaits atlas decode, font settlement, s
   const pending=signalTableReady(async()=>prepareTable(await preloadCards('/manifest.json'),warm),dataset);
   await vi.waitFor(()=>{expect(count).toBe(1);});expect(dataset.ppReady).toBeUndefined();expect(load).not.toHaveBeenCalled();
   decodes[0]?.resolve();await vi.waitFor(()=>{expect(count).toBe(2);});expect(load).not.toHaveBeenCalled();
-  decodes[1]?.resolve();await vi.waitFor(()=>{expect(load).toHaveBeenCalledTimes(TABLE_FONTS.length);});
+  decodes[1]?.resolve();await vi.waitFor(()=>{expect(count).toBe(3);});expect(load).not.toHaveBeenCalled();
+  decodes[2]?.resolve();await vi.waitFor(()=>{expect(load).toHaveBeenCalledTimes(TABLE_FONTS.length);});
   expect(load.mock.calls.map(c=>c[0])).toEqual([...TABLE_FONTS]);
   for(const gate of loadGates) gate.resolve();await Promise.resolve();expect(warm).not.toHaveBeenCalled();
   fontsReady.resolve();await vi.waitFor(()=>{expect(warm).toHaveBeenCalledOnce();});
-  // 58 restored frames, mask, 52 masked faces (two draws each), then all 110 uploads.
-  expect(draws).toHaveBeenCalledTimes(58+1+52*2+110);
+  // 58 restored frames, mask, 52 masked faces (two draws each), then all 110 uploads, plus the cut and upload of each handoff pose.
+  expect(draws).toHaveBeenCalledTimes(58+1+52*2+110+handoffFrames.length*2);
   expect(dataset.ppReady).toBeUndefined();warmGate.resolve();await pending;expect(dataset.ppReady).toBe('1');
 });
 it('PP-003 covers styles and canvas font weights and keeps demo readiness behind preparation',()=>{

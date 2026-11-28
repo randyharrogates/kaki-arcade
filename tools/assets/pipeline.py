@@ -106,6 +106,32 @@ def total(atlases, detail):
     return {key: sum(a[detail][key] for a in atlases) for key in ('bytes', 'gpuBytes')}
 
 
+def card_preload_cost(atlases, detail):
+    """Peak decoded bytes beyond the packed deck atlas, matching preloadCards/prepareTable."""
+    divisor = 2 if detail == 'half' else 1
+    restored = {}
+    for atlas in atlases:
+        if atlas['set'] == 'peek-poker-cards':
+            for name, frame in atlas['frames'].items():
+                width, height = frame['sourceSize']
+                restored[name] = math.ceil(width / divisor) * math.ceil(height / divisor) * 4
+    if not restored:
+        return 0, 0
+    # Every deck frame is restored. Each numbered/face card also has a masked copy.
+    deck = sum(restored.values()) + sum(size for name, size in restored.items()
+                                        if name != 'card-back' and 'flip' not in name)
+    # Cover the mask, alpha readback and temporary warm-up canvas conservatively.
+    scratch = 2 * restored.get('card-flip-0', 0) + max(restored.values())
+    filename = 'card-handoff-half.webp' if divisor == 2 else 'card-handoff.webp'
+    strip = ROOT / 'assets/src/peek-poker/handoff' / filename
+    with Image.open(strip) as image:
+        if image.width % 8:
+            raise ValueError(f'Invalid eight-pose handoff strip: {filename}')
+        # During preloading the native decoded strip and all eight cut canvases coexist.
+        poses = 2 * image.width * image.height * 4
+    return strip.stat().st_size, deck + scratch + poses
+
+
 def safe_name(value):
     if not isinstance(value, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]*', value):
         raise ValueError(f'Invalid asset identifier: {value!r}')
@@ -645,7 +671,9 @@ def check(path):
             amounts['gpuBytes'] += file_gpu_bytes(Path(path).parent, group.get('files', []))
             if group['totals'][detail] != amounts:
                 raise ValueError(f'Round {name}: totals mismatch')
-            for key, limit, req, extra in [('bytes', DOWNLOAD, 'PERF-023', manifest_bytes), ('gpuBytes', DECODED, 'PERF-024', 0)]:
+            strip_bytes, runtime_rgba = card_preload_cost(chosen, detail)
+            for key, limit, req, extra in [('bytes', DOWNLOAD, 'PERF-023', manifest_bytes + strip_bytes),
+                                           ('gpuBytes', DECODED, 'PERF-024', runtime_rgba)]:
                 if amounts[key] + extra > limit:
                     raise ValueError(f'{req} round {name}/{detail} atlases {expected}: exceeds by {amounts[key] + extra - limit} bytes')
     if covered != set(ids):
