@@ -81,13 +81,15 @@ export default async function liftLobby(h) {
     const end = await read();
     const crew = end.arenas.find(a=>a.movers.some(m=>m.name===names[0]));
     assert.ok(crew);
-    await h.check('The delivered carton carried 100 points to the final job report', () => { assert.equal(crew.score,100); });
+    await h.step(expected+' job report score', async () => {
+      await h.check('The delivered carton carried 100 points to the final job report', () => { assert.equal(crew.score,100); });
+    });
     const reports = game.locator('.ll-report:visible');
     assert.equal(await reports.count(), end.arenas.length);
     assert.match(await reports.first().innerText(), /Delivered/);
     await h.shot(expected+'-job-report');
-    await tvAction(h,second,'Continue');
     const results = h.host.getByRole('main',{name:'Results',exact:true});
+    await remotePress(h,second,'Circle',() => results.isVisible(),'Continue from the job report',{expect:'group'});
     await results.waitFor();
     if (expected === 'versus') {
       const rows = results.locator('.results-ranking > li[data-team]');
@@ -98,7 +100,9 @@ export default async function liftLobby(h) {
       assert.equal(await rows.first().locator(':scope > span').first().innerText(),'1');
     } else {
       const summary = await results.locator('.results-winner').innerText();
-      await h.check('Co-op job summary reports a delivery', () => { assert.match(summary,/1 \/ \d+ delivered/i); });
+      await h.step('Co-op shared results summary', async () => {
+        await h.check('Co-op job summary reports a delivery', () => { assert.match(summary,/1 \/ \d+ delivered/i); });
+      });
       assert.equal(await results.locator('.results-ranking > li').count(),names.length);
     }
     await h.shot(expected+'-shared-final-scores');
@@ -109,11 +113,6 @@ export default async function liftLobby(h) {
   await mode('coop');
   await h.shot('shared-first-flat');
   await h.shot('phone-moving-controls', driver);
-  await h.step('Co-op crew loads first carton', deliver, 60000, {independent:true});
-  await h.shot('shared-carton-score');
-  await finish('coop');
-  await tvAction(h,second,'Back to game picker');
-  await pickGame(h,driver,'lift-lobby');
   const backToSetup = async () => {
     await tvAction(h, second, 'Menu');
     await h.host.getByRole('dialog',{name:'Paused'}).getByRole('button',{name:'Back to game setup'}).click();
@@ -123,7 +122,7 @@ export default async function liftLobby(h) {
     '5. Office Hours','6. Wedding Clear-Out','7. Rain at the Depot','8. The Last Lorry'];
   for (const [i,job] of jobs.entries()) {
     if (i === 0) continue;
-    if (i > 1) await backToSetup();
+    await backToSetup();
     await changeSetting(h,second,'Job',job,jobs);
     await tvAction(h,second,'Start');
     await mode('coop',i+1);
@@ -159,4 +158,14 @@ export default async function liftLobby(h) {
   await h.step('One crew scores independently', deliver, 60000, {independent:true});
   await h.shot('versus-independent-score');
   await finish('versus');
+  await tvAction(h,second,'Back to game picker');
+  await pickGame(h,driver,'lift-lobby');
+  const teams = await settingRow(h,'Teams').locator('dd').innerText();
+  if (/^On\b/.test(teams)) await tvAction(h,second,'Teams');
+  await changeSetting(h,second,'Job',jobs[0] ?? '1. First Flat',jobs);
+  await tvAction(h,second,'Start');
+  await mode('coop');
+  await h.step('Co-op crew loads first carton', deliver, 60000, {independent:true});
+  await h.shot('shared-carton-score');
+  await finish('coop');
 }
