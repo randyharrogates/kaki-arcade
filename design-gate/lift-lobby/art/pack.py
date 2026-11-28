@@ -20,18 +20,16 @@ def save(image, name, quality):
 
 
 if mode in ('all', 'atlases'):
-    for name, directions, rows in (
-        ('furniture', manifest['furnitureDirections'], len(manifest['furnitureRows'])),
-        ('movers', manifest['moverDirections'], sum(map(len, manifest['moverRows'].values()))),
-    ):
-        cell = manifest['cell']
-        atlas = Image.new('RGBA', (directions * cell['w'], rows * cell['h']))
-        for first_row in range(0, rows, 4):
-            with Image.open(scratch / f'{name}-{first_row}.png') as strip:
-                atlas.paste(strip, (0, first_row * cell['h']))
-        save(atlas, name + '.webp', 89)
-        half = atlas.resize((atlas.width // 2, atlas.height // 2), Image.Resampling.LANCZOS)
-        save(half, name + '-half.webp', 85)
+    cell = manifest['cell']
+    directions = manifest['furnitureDirections']
+    rows = len(manifest['furnitureRows'])
+    atlas = Image.new('RGBA', (directions * cell['w'], rows * cell['h']))
+    for first_row in range(0, rows, 4):
+        with Image.open(scratch / f'furniture-{first_row}.png') as strip:
+            atlas.paste(strip, (0, first_row * cell['h']))
+    save(atlas, 'furniture.webp', 89)
+    half = atlas.resize((atlas.width // 2, atlas.height // 2), Image.Resampling.LANCZOS)
+    save(half, 'furniture-half.webp', 85)
 
 if mode in ('all', 'stages'):
     for number in range(1, 9):
@@ -41,9 +39,12 @@ if mode in ('all', 'stages'):
             save(half, f'stage-{number}-half.webp', 83)
         filename = 'reference-A.png' if number == 1 else f'preview-{number}.png'
         with Image.open(scratch / filename) as illustration:
-            thumb = illustration.resize((256, 165), Image.Resampling.LANCZOS)
-            save(thumb, f'thumb-{number}.webp', 68)
+            thumb = illustration.resize((540, 304), Image.Resampling.LANCZOS)
+            save(thumb, f'thumb-{number}.webp', 82)
     for camera in ('A', 'B'):
         shutil.copyfile(scratch / f'reference-{camera}.png', HERE / f'camera-{camera}.png')
     with Image.open(scratch / 'cover.png') as illustration:
         save(illustration, 'cover.webp', 87)
+
+    with Image.open(scratch / 'lorry-receipt.png') as illustration:
+        save(illustration, 'lorry-receipt.webp', 87)

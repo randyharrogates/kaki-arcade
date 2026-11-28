@@ -1,12 +1,10 @@
-# Lift Lobby art
+# Lift Lobby artwork
 
-Open [the camera board](index.html) to compare the two full-resolution renders of First Flat. Option A supplies the camera for all eight shipped courses.
-
-The miniatures and scenery are original geometry. The visual brief called for a furnished cutaway building, an identifiable truck bay, distinct carriers at television distance, consistent daylight, material and silhouette separation, and natural contact shadows. The source screenshots also show job selection and completion screens. Those surfaces belong to the host UI.
+[Compare the full-size views and browse the eight jobs](index.html). The shipped camera turns 20° in plan and looks down at 40°. The team views use the same orthographic projection. Each job is rendered from its own simulation rectangles. Stage photos include its own assigned furniture in the original starting positions.
 
 ## Rebuild
 
-From the repository root, with Blender and Pillow available, use a scratch directory for the intermediate PNGs.
+Use Blender 5.2 and Pillow with WebP support. The crew for the staged photographs comes from the motion slice’s `crew.py`. Its separate exporter owns the player-motion artwork.
 
 ```sh
 tools/agents/memcheck.sh render
@@ -14,6 +12,8 @@ blender -b --python-exit-code 1 --python design-gate/lift-lobby/art/render.py --
 python3 design-gate/lift-lobby/art/pack.py /private/tmp/lift-lobby-render
 ```
 
-The renderer reads the same stage rectangles, cargo dimensions and starting positions as the simulation. It creates eight 1,400 × 900 backgrounds, two four-mover camera studies, seven furnished previews, and separate transparent strips for the furniture and crew. The packer combines those strips into the runtime WebPs and produces thumbnails from the furnished views. The shared host assets are under `apps/web/src/games/lift-lobby/host/art/`. The runtime projection and sprite pivots come from the generated manifest. The alterable market counter has its own sprite row.
-
-Each frame begins with its baked background. Moving sprites use 16 furniture directions and eight mover directions, with idle, braced carry, step and carry-step poses for all eight seats. Each viewport uses the same source images. Manifest polygons permit the renderer to paint an intervening wall back over a character or item. A background comprises 1,260,000 pixels, or 4.81 MiB decoded as RGBA. Compressed transfer sizes and TV frame time depend on the asset set loaded and the host hardware.
+- `venues.py` constructs the eight cutaways, their local streets, shared lorry and dedicated arrival set. `scene.py` supplies reusable fitted cabinetry, plants, windows and market stalls.
+- `furnishings.py` finishes each moveable load and constructs the bi-fold counter. The counter has five poses on the same north-jamb hinge. Its fixed orientation uses column zero of the five `fold` rows. The 13 moveable furniture types each have 16 directions.
+- `render.py` exports the 1,600 × 900 stage plates, projectors, collision masks, transparent sprite strips and posed print artwork. The projector matches Blender world coordinates with simulation south mapped to negative Blender Y. Furniture uses a 224 × 256 pixel cell, pivot [112, 174].
+- `pack.py` writes full and half-resolution rooms and furniture, 540 × 304 furnished job photos, a 768 × 494 cover, and a 960 × 700 lorry receipt. The two 1,600 × 900 camera comparisons remain lossless PNGs.
+- A detailed stage and its furniture atlas occupy up to 715,290 compressed bytes and 68.5 MiB decoded. At half resolution the figures are 443,980 bytes and 17.1 MiB. These measurements exclude crew, UI and audio.
