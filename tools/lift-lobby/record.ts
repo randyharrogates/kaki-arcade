@@ -1,4 +1,4 @@
-// node tools/lift-lobby/record.ts OUTPUT_DIRECTORY [coop|versus|reduced|crew]
+// node tools/lift-lobby/record.ts OUTPUT_DIRECTORY [coop|versus|reduced|crew|physics]
 // Builds a review entry point with the real host, virtual browser routing and no live game server.
 import {resolve,dirname,join,extname} from 'node:path';
 import {mkdtemp,mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -9,7 +9,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
 interface CapturePage {
-  begin(split:boolean,half:boolean,cast:number|null):Promise<{inputs:unknown[];events:unknown[]}>;
+  begin(split:boolean,half:boolean,cast:number|null,throwJob:string|null):Promise<{inputs:unknown[];events:unknown[]}>;
   show(index:number):void;
   samples():Promise<string>;
 }
@@ -18,8 +18,8 @@ const here=join(root,'design-gate/lift-lobby/motion');
 const webRequire=createRequire(join(root,'apps/web/package.json'));
 const vite=join(dirname(webRequire.resolve('vite/package.json')),'bin/vite.js');
 const output=process.argv[2],modeArg=process.argv[3];
-if(!output || (modeArg && !['coop','versus','reduced','crew'].includes(modeArg))) throw Error('Expected OUTPUT_DIRECTORY [coop|versus|reduced|crew]');
-const out=resolve(output),modes=modeArg==='crew'?['crew-a','crew-b']:modeArg?[modeArg]:['coop','versus','reduced'];
+if(!output || (modeArg && !['coop','versus','reduced','crew','physics'].includes(modeArg))) throw Error('Expected OUTPUT_DIRECTORY [coop|versus|reduced|crew|physics]');
+const out=resolve(output),modes=modeArg==='physics'?['over','blocked','stack']:modeArg==='crew'?['crew-a','crew-b']:modeArg?[modeArg]:['coop','versus','reduced'];
 const scratch=await mkdtemp(join(tmpdir(),'ll-motion-footage-'));
 await mkdir(out,{recursive:true});
 const bundle=spawn(process.execPath,[vite,'build',here,'--outDir',scratch,'--logLevel','error'],{stdio:'inherit'});
@@ -27,7 +27,8 @@ if((await once(bundle,'close'))[0]!==0) throw Error('Gameplay capture build fail
 const browser=await chromium.launch();
 try {
   for(const mode of modes) {
-    const half=mode==='reduced',split=mode!=='coop';
+    const throwJob = modeArg==='physics' ? mode : null;
+    const half=mode==='reduced',split=throwJob===null && mode!=='coop';
     const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1,reducedMotion:half?'reduce':'no-preference'});
     await page.route('http://motion.local/**',async route=>{
       const rel=new URL(route.request().url()).pathname.slice(1)||'index.html';
@@ -38,7 +39,7 @@ try {
     });
     await page.goto('http://motion.local/index.html');await page.waitForFunction(()=>typeof (globalThis as unknown as CapturePage).begin==='function');
     const cast=mode==='crew-a'?0:mode==='crew-b'?1:null;
-    const log=await page.evaluate(({split,half,cast})=>(globalThis as unknown as CapturePage).begin(split,half,cast),{split,half,cast});
+    const log=await page.evaluate(({split,half,cast,throwJob})=>(globalThis as unknown as CapturePage).begin(split,half,cast,throwJob),{split,half,cast,throwJob});
     await writeFile(join(out,mode+'-inputs.json'),JSON.stringify(log));
     const bare=join(scratch,mode+'.mp4'),pcm=join(scratch,mode+'.pcm');
     const ffmpeg=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-i','pipe:0',
