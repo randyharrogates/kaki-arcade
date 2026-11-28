@@ -13,3 +13,5 @@ Recorded controller inputs finish every final-stage layout with two, four and ei
 ## Requests
 
 Inspect the merged campaign at actual TV sizes and compare the filmed sofa passage, placement and catch against the reference.
+
+Review: clean
