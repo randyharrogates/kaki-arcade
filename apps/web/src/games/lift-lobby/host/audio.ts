@@ -1,3 +1,7 @@
+import { FURNITURE } from '../src/stages';
+import type { Kind } from '../src/stages';
+import { carryMode, eventsOf } from '../src/feedback';
+import type { LiftEventKind } from '../src/feedback';
 import type { Sound, SoundContext, SoundCue, SoundNode } from '@kaki/platform';
 import type { LiftView } from '../src/index';
 import source from './score';
@@ -103,8 +107,11 @@ export function liftMusicBeat(stage: number, beat: number): SoundCue {
   };
 }
 
-export type LiftCue = 'grip' | 'lift' | 'set-down' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish';
-export function liftEffect(cue: LiftCue, side = 0): SoundCue {
+export type LiftCue = 'grip' | 'lift' | 'set-down' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step';
+const resonance: Partial<Record<Kind,number>> = {
+  box:.72, crate:.82, sofa:.58, bed:.76, chiller:1.6, washer:1.45, trolley:1.8, fan:1.3, piano:.9,
+};
+export function liftEffect(cue: LiftCue, side = 0, material?: Kind, stage = 1): SoundCue {
   return (ctx, time, bus) => {
     const stereo = ctx as SoundContext & { createStereoPanner?: () => SoundNode & {pan:{value:number}} };
     const pan = side ? stereo.createStereoPanner?.() : undefined;
@@ -113,8 +120,23 @@ export function liftEffect(cue: LiftCue, side = 0): SoundCue {
       pan.pan.value = side * 0.42;
       pan.connect(bus);
     }
-    const strike = (at: number, hz: number, end: number, length: number, vol: number, wave = 'sine') => { tone(ctx,out,time + at,hz,length,vol,wave,end); };
+    const pitchScale = material ? resonance[material] ?? 1 : 1;
+    const strike = (at: number, hz: number, end: number, length: number, vol: number, wave = 'sine') => { tone(ctx,out,time + at,hz*pitchScale,length,vol,wave,end*pitchScale); };
     switch (cue) {
+      case 'step':
+        strike(0,stage===7?330:170,74,.055,.035,'triangle'); break;
+      case 'wheel':
+        strike(0,380,300,.055,.044,'triangle'); strike(.05,430,310,.045,.032); break;
+      case 'help':
+        strike(0,310,240,.075,.10,'triangle'); strike(.09,235,190,.08,.07); break;
+      case 'catch':
+        strike(0,265,113,.08,.18); strike(.035,530,700,.10,.11,'triangle'); break;
+      case 'gate':
+        strike(0,332,440,.14,.16); strike(.11,554,660,.19,.13); break;
+      case 'fold':
+        strike(0,230,107,.12,.16,'triangle'); strike(.12,1250,414,.055,.08); break;
+      case 'unlock':
+        strike(0,440,440,.15,.14); strike(.07,554,554,.20,.14); break;
       case 'grip':
         strike(0,710,325,0.07,0.2,'triangle'); strike(0.035,1040,880,0.04,0.09); break;
       case 'lift':
@@ -146,8 +168,13 @@ export function liftEffect(cue: LiftCue, side = 0): SoundCue {
   };
 }
 
-const actionPriority: readonly LiftCue[] = ['grip','set-down','lift','throw','land','bump','delivery'];
-
+const eventCues: Partial<Record<LiftEventKind, LiftCue>> = {
+  grip:'grip', lift:'lift', release:'set-down', throw:'throw', land:'land', impact:'bump',
+  delivery:'delivery', transfer:'gate', blocked:'help', miss:'help', fold:'fold', unlock:'unlock', catch:'catch',
+};
+const priority: readonly LiftCue[] = [
+  'step','wheel','help','grip','set-down','lift','throw','land','bump','catch','gate','fold','delivery','unlock',
+];
 /** The public simulation clock owns the beat. Frozen or repeated views never retrigger audio. */
 export function playLiftAudio(previous: LiftView | null, next: LiftView, sound: Sound): void {
   const stage = stages[next.stage - 1] ?? stages[0];
@@ -164,18 +191,28 @@ export function playLiftAudio(previous: LiftView | null, next: LiftView, sound: 
   for (const arena of next.arenas) {
     const before = previous.arenas.find(a => a.team === arena.team);
     if (!before) continue;
-    // One loudest event per team and update keeps an eight-person move intelligible.
-    let priority = arena.impacts > before.impacts ? 5 : -1;
-    for (const [i,item] of arena.items.entries()) {
-      const prior = before.items[i];
-      if (prior?.id !== item.id) continue;
-      if (!prior.delivered && item.delivered) { priority = 6; break; }
-      if (prior.z > 0 && item.z === 0 && !item.holders.length) priority = Math.max(priority,4);
-      else if (prior.z === 0 && item.z > 0 && !item.holders.length) priority = Math.max(priority,3);
-      else if (item.holders.length > prior.holders.length) priority = Math.max(priority, item.holders.length > 1 ? 2 : 0);
-      else if (item.holders.length < prior.holders.length) priority = Math.max(priority,1);
+    const cursor=eventsOf(before).at(-1)?.seq ?? 0;
+    let cue: LiftCue | undefined, material: Kind | undefined;
+    for (const event of eventsOf(arena)) {
+      if (event.seq<=cursor || next.tick-event.tick>12) continue;
+      const candidate=eventCues[event.kind];
+      if (!candidate || cue && priority.indexOf(candidate)<priority.indexOf(cue)) continue;
+      if ((candidate==='help' || candidate==='bump') && arena.events.some(e=>e.seq<event.seq
+        && e.kind===event.kind && e.mover===event.mover && e.item===event.item && event.tick-e.tick<24)) continue;
+      cue=candidate;
+      material=event.item===null ? undefined : arena.items.find(i=>i.id===event.item)?.kind;
     }
-    const cue = priority < 0 ? undefined : actionPriority[priority];
-    if (cue) sound.play(liftEffect(cue, next.arenas.length === 1 ? 0 : arena.team === 0 ? -1 : 1),'effects');
+    // Footfalls and wheels share one quiet pulse per crew. Listen only to continuous motion.
+    if (!cue && !next.over && next.tick-previous.tick<8 && Math.floor(next.tick/18)!==Math.floor(previous.tick/18)) {
+      const moving=arena.items.find(i=>!i.delivered && (Math.abs(i.vx)+Math.abs(i.vy)>.01)
+        && (FURNITURE[i.kind].rolls || carryMode(arena,i)==='dolly'));
+      if (moving) { cue='wheel'; material=moving.kind; }
+      else if (arena.movers.some(m=> {
+        const prior=before.movers.find(p=>p.id===m.id);
+        const distance=prior ? Math.hypot(m.x-prior.x,m.y-prior.y) : 0;
+        return m.connected && distance>.015 && distance<.65;
+      })) cue='step';
+    }
+    if (cue) sound.play(liftEffect(cue,next.arenas.length===1 ? 0 : arena.team===0 ? -1 : 1,material,next.stage),'effects');
   }
 }
