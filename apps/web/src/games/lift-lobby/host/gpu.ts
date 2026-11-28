@@ -165,7 +165,7 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
     return triangles;
   }
   return {
-    render(stage:Queue,solid:Queue,labels:Queue,view=gameCamera.matrix) {
+    render(stage:Queue,solid:Queue,labels:Queue,view=gameCamera.matrix,effects?:Queue) {
       gl.useProgram(depth);
       gl.uniformMatrix4fv(shadowProjection,false,light);
       gl.viewport(0,0,size,size);
@@ -184,7 +184,8 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
       gl.useProgram(material);
       gl.uniformMatrix4fv(projection,false,view);
       gl.bindTexture(gl.TEXTURE_2D,shadows.texture);
-      const triangles=draw(stage)+draw(solid);
+      let triangles=draw(stage)+draw(solid);
+      if(effects) {upload(effects);triangles+=draw(effects);}
       gl.disable(gl.DEPTH_TEST); upload(labels);draw(labels);gl.enable(gl.DEPTH_TEST);
       gl.bindVertexArray(null);
       return triangles;
