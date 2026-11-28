@@ -19,6 +19,16 @@ export default async function crewPlaytest(h) {
   await h.until(() => portraitsReady(picker.locator('img')), { timeoutMs: 15000, label: 'Eight TV portraits loaded' });
   await h.until(() => portraitsReady(first.locator('.ka-layout-content[data-kind="grid"] img')),
     { timeoutMs: 15000, label: 'Eight phone portraits loaded' });
+  const initialSize = h.host.viewportSize();
+  assert.ok(initialSize);
+  for (const size of [{width:1280,height:720}, initialSize]) {
+    await h.host.setViewportSize(size);
+    await h.until(() => picker.evaluate(node => {
+      const ready = node.querySelector('.ll-pick-status')?.getBoundingClientRect();
+      const code = document.querySelector('.room-code-chip-layer .room-code-chip')?.getBoundingClientRect();
+      return !!ready && !!code && ready.width > 0 && code.width > 0 && ready.right < code.left;
+    }), { timeoutMs: 5000, label: 'Ready count clears the room code at ' + String(size.width) });
+  }
   await h.shot('eight-original-movers');
   await h.shot('your-phone-character-picker', first);
 
