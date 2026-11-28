@@ -6,7 +6,7 @@ import { walkPoints } from '../../tools/uat/walk.js';
 /** The dev host exposes its rendered public view. All mutations travel through real controllers.
  * @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function liftLobby(h) {
-  assert.ok(h.maxPhones >= 4, 'Run Lift Lobby with four or eight phones');
+  assert.equal(h.maxPhones, 8, 'Run Lift Lobby with --phones 8');
   const names = ['Mei','Ben','Jia','Sal','Ali','Rui','Kai','Tim'].slice(0, h.maxPhones);
   const phones = [];
   await h.createRoom();
@@ -17,12 +17,16 @@ export default async function liftLobby(h) {
   const read = () => game.evaluate(root => (/** @type {HTMLElement & {__liftView: LiftView}} */ (root)).__liftView);
   /** @param {'coop'|'versus'} expected @param {number} stage */
   const mode = async (expected, stage = 1) => {
-    await h.until(async () => (await read()).mode === expected, {label: expected + ' public match',timeoutMs:15000});
+    await h.until(() => game.evaluate((root,id) => {
+      const node = /** @type {HTMLElement & {__liftView?: LiftView}} */ (root);
+      return !node.closest('[inert],.outgoing,[data-prepared]') && node.dataset.liftStage === String(id.stage)
+        && node.dataset.liftMode === id.expected && node.__liftView?.stage === id.stage && node.__liftView.mode === id.expected;
+    }, {stage,expected}), {label:expected+' live job '+String(stage),timeoutMs:15000});
     const view = await read();
     const count = expected === 'versus' ? 2 : 1;
     const rooms = game.locator('.ll-arena canvas');
     assert.equal(await rooms.count(), count);
-    await h.until(() => rooms.evaluateAll(canvases => canvases.every(node => {
+    await h.until(() => rooms.evaluateAll((canvases,n) => canvases.length === n && canvases.every(node => {
       const canvas = /** @type {HTMLCanvasElement} */ (node);
       const ctx = canvas.getContext('2d');
       if (!ctx || canvas.width < 100 || canvas.height < 100) return false;
@@ -32,7 +36,7 @@ export default async function liftLobby(h) {
         if (a) colours.add([r,g,b].join(','));
       }
       return colours.size >= 6;
-    })), {label:'Every arena canvas has painted its room',timeoutMs:15000});
+    }),count), {label:'Every arena canvas has painted its room',timeoutMs:15000});
     assert.equal(view.stage, stage);
     assert.deepEqual(view.arenas.flatMap(a => a.movers.map(m => m.name)).sort(), [...names].sort());
     return view;
@@ -64,6 +68,41 @@ export default async function liftLobby(h) {
     assert.equal(arenaOf(final).score, before.score + 100);
     if (final.mode === 'versus') assert.equal(final.arenas.find(a => a.team !== before.team)?.score, 0);
   };
+  /** @param {'coop'|'versus'} expected */
+  const finish = async expected => {
+    const countdown = (await read()).remaining;
+    // Let the production fixed-step simulation expire naturally with all eight transports live.
+    const allowed = (countdown + 75) * 1000;
+    const finalHint = h.host.locator('.game-final-hint').filter({hasText:'Continue'});
+    await h.step(expected+' expires on the production clock', async () => {
+      await finalHint.waitFor({timeout:allowed});
+      await h.until(async () => (await read()).over, {label:'Final public job report',timeoutMs:10000});
+    }, allowed + 15000);
+    const end = await read();
+    const crew = end.arenas.find(a=>a.movers.some(m=>m.name===names[0]));
+    assert.ok(crew);
+    await h.check('The delivered carton carried 100 points to the final job report', () => { assert.equal(crew.score,100); });
+    const reports = game.locator('.ll-report:visible');
+    assert.equal(await reports.count(), end.arenas.length);
+    assert.match(await reports.first().innerText(), /Delivered/);
+    await h.shot(expected+'-job-report');
+    await tvAction(h,second,'Continue');
+    const results = h.host.getByRole('main',{name:'Results',exact:true});
+    await results.waitFor();
+    if (expected === 'versus') {
+      const rows = results.locator('.results-ranking > li[data-team]');
+      assert.equal(await rows.count(),2);
+      assert.equal(await rows.first().getAttribute('data-team'),String(crew.team));
+      assert.equal(await rows.first().locator('strong').innerText(),'100');
+      assert.equal(await rows.nth(1).locator('strong').innerText(),'0');
+      assert.equal(await rows.first().locator(':scope > span').first().innerText(),'1');
+    } else {
+      const summary = await results.locator('.results-winner').innerText();
+      await h.check('Co-op job summary reports a delivery', () => { assert.match(summary,/1 \/ \d+ delivered/i); });
+      assert.equal(await results.locator('.results-ranking > li').count(),names.length);
+    }
+    await h.shot(expected+'-shared-final-scores');
+  };
   await pickGame(h, driver, 'lift-lobby');
   assert.match(await settingRow(h,'Job').innerText(), /First Flat/);
   await tvAction(h, second, 'Start');
@@ -72,6 +111,9 @@ export default async function liftLobby(h) {
   await h.shot('phone-moving-controls', driver);
   await h.step('Co-op crew loads first carton', deliver, 60000, {independent:true});
   await h.shot('shared-carton-score');
+  await finish('coop');
+  await tvAction(h,second,'Back to game picker');
+  await pickGame(h,driver,'lift-lobby');
   const backToSetup = async () => {
     await tvAction(h, second, 'Menu');
     await h.host.getByRole('dialog',{name:'Paused'}).getByRole('button',{name:'Back to game setup'}).click();
@@ -81,25 +123,40 @@ export default async function liftLobby(h) {
     '5. Office Hours','6. Wedding Clear-Out','7. Rain at the Depot','8. The Last Lorry'];
   for (const [i,job] of jobs.entries()) {
     if (i === 0) continue;
-    await backToSetup();
+    if (i > 1) await backToSetup();
     await changeSetting(h,second,'Job',job,jobs);
     await tvAction(h,second,'Start');
     await mode('coop',i+1);
     await h.shot('shared-job-'+String(i+1));
   }
   await backToSetup();
-  await changeSetting(h,second,'Job',jobs[0] ?? '1. First Flat',jobs);
   await tvAction(h, second,'Teams');
-  await tvAction(h, second,'Start');
-  const teamStart = h.host.locator('.team-screen footer button[data-focused="true"]');
-  for (let i=0; i<12 && !(await teamStart.isVisible()); i++) {
-    const seat = await focusedMarkerSeat(h);
-    await remotePress(h,second,'Down',async () => await teamStart.isVisible() || await focusedMarkerSeat(h) !== seat,'Focus team Start',{expect:'move',delta:1});
+  /** @param {number} stage */
+  const startVersus = async stage => {
+    await tvAction(h, second,'Start');
+    const teamScreen = h.host.getByRole('main',{name:'Team setup',exact:true});
+    await teamScreen.waitFor();
+    const teamStart = teamScreen.locator('footer button[data-focused="true"]');
+    for (let i=0; i<12 && !(await teamStart.isVisible()); i++) {
+      const seat = await focusedMarkerSeat(h);
+      await remotePress(h,second,'Down',async () => await teamStart.isVisible() || await focusedMarkerSeat(h) !== seat,'Focus team Start',{expect:'move',delta:1});
+    }
+    await remotePress(h,second,'Circle',async () => !(await teamScreen.isVisible()) && await game.locator('.ll-arena').count() === 2,'Start two crews',{expect:'group'});
+    const versus = await mode('versus',stage);
+    for (const a of versus.arenas) assert.equal(a.movers.length,4);
+  };
+  // Travel back down the job board. Finish First Flat last with independent scores.
+  for (let i=jobs.length-1;i>=0;i--) {
+    const job = jobs[i]; assert.ok(job);
+    if (i < jobs.length-1) await backToSetup();
+    // The pause menu may restore a job's settings from its saved console state.
+    const teams = await settingRow(h,'Teams').locator('dd').innerText();
+    if (/^Off\b/.test(teams)) await tvAction(h,second,'Teams');
+    await changeSetting(h,second,'Job',job,jobs);
+    await startVersus(i+1);
+    await h.shot('two-crew-job-'+String(i+1));
   }
-  await remotePress(h,second,'Circle',async () => await game.locator('.ll-arena').count() === 2,'Start two crews',{expect:'group'});
-  const versus = await mode('versus');
-  for (const a of versus.arenas) assert.ok(a.movers.length >= 1 && a.movers.length <= 4);
-  await h.shot('two-crew-first-flat');
   await h.step('One crew scores independently', deliver, 60000, {independent:true});
   await h.shot('versus-independent-score');
+  await finish('versus');
 }
