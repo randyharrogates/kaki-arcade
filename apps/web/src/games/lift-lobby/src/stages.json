@@ -1,0 +1,1108 @@
+[
+  {
+    "id": 1,
+    "name": "First Flat",
+    "location": "HDB flat",
+    "brief": "Load the lorry. Two movers can pivot a sofa from opposite ends.",
+    "seconds": 180,
+    "challenge": "Deliver the sofa without a hard knock.",
+    "walls": [
+      {
+        "x": 10,
+        "y": 0,
+        "w": 0.45,
+        "h": 5.6,
+        "tag": "wall"
+      },
+      {
+        "x": 10,
+        "y": 9.0,
+        "w": 0.45,
+        "h": 5.0,
+        "tag": "wall"
+      },
+      {
+        "x": 1,
+        "y": 1.2,
+        "w": 3.6,
+        "h": 0.8,
+        "tag": "counter"
+      },
+      {
+        "x": 4.4,
+        "y": 1.2,
+        "w": 1,
+        "h": 0.8,
+        "tag": "shelf"
+      },
+      {
+        "x": 13,
+        "y": 1.4,
+        "w": 1.5,
+        "h": 1.1,
+        "tag": "planter"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "box",
+        "x": 4,
+        "y": 6.1,
+        "angle": 0
+      },
+      {
+        "kind": "fan",
+        "x": 6.5,
+        "y": 8.3,
+        "angle": 0
+      },
+      {
+        "kind": "sofa",
+        "x": 5.25,
+        "y": 4.25,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 8.1,
+        "y": 10.9,
+        "angle": 0
+      },
+      {
+        "kind": "crate",
+        "x": 3.8,
+        "y": 11.6,
+        "angle": 0
+      },
+      {
+        "kind": "cabinet",
+        "x": 6.5,
+        "y": 12.1,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 8.4,
+        "y": 2.5,
+        "angle": 0
+      },
+      {
+        "kind": "washer",
+        "x": 3.4,
+        "y": 3,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Shophouse Shuffle",
+    "location": "Shophouse row",
+    "brief": "The shopfront has a narrow exit. Take wide pieces through the rear lane.",
+    "seconds": 205,
+    "challenge": "Deliver the dining table without a hard knock.",
+    "walls": [
+      {
+        "x": 9.8,
+        "y": 0,
+        "w": 0.52,
+        "h": 4.6,
+        "tag": "wall"
+      },
+      {
+        "x": 9.8,
+        "y": 6.75,
+        "w": 0.52,
+        "h": 3.0,
+        "tag": "wall"
+      },
+      {
+        "x": 9.8,
+        "y": 13.2,
+        "w": 0.52,
+        "h": 0.8,
+        "tag": "wall"
+      },
+      {
+        "x": 0.2,
+        "y": 5.1,
+        "w": 2.8,
+        "h": 0.45,
+        "tag": "wall"
+      },
+      {
+        "x": 5.8,
+        "y": 5.1,
+        "w": 2.4000000000000004,
+        "h": 0.45,
+        "tag": "wall"
+      },
+      {
+        "x": 1.1,
+        "y": 1.0,
+        "w": 3.1,
+        "h": 0.7,
+        "tag": "shelf"
+      },
+      {
+        "x": 11.4,
+        "y": 6.1,
+        "w": 0.7,
+        "h": 2.5,
+        "tag": "planter"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "crate",
+        "x": 4.6,
+        "y": 7.4,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 7.5,
+        "y": 2.6,
+        "angle": 0
+      },
+      {
+        "kind": "table",
+        "x": 5.5,
+        "y": 10.5,
+        "angle": 0
+      },
+      {
+        "kind": "fan",
+        "x": 3.4,
+        "y": 3.85,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 6,
+        "y": 12.3,
+        "angle": 0
+      },
+      {
+        "kind": "sofa",
+        "x": 4.2,
+        "y": 2.6,
+        "angle": 0
+      },
+      {
+        "kind": "cabinet",
+        "x": 7,
+        "y": 8.8,
+        "angle": 0
+      },
+      {
+        "kind": "crate",
+        "x": 8.5,
+        "y": 12.4,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Lift Lobby Jam",
+    "location": "Lift landing",
+    "brief": "Leave furniture fully inside the lift. Use the lift button while standing on either landing.",
+    "seconds": 235,
+    "challenge": "Send every item through the lift without throwing one.",
+    "walls": [
+      {
+        "x": 10,
+        "y": 0,
+        "w": 1,
+        "h": 14,
+        "tag": "lift"
+      },
+      {
+        "x": 1.2,
+        "y": 1.2,
+        "w": 2.8,
+        "h": 0.7,
+        "tag": "shelf"
+      },
+      {
+        "x": 13,
+        "y": 1.8,
+        "w": 0.7,
+        "h": 1.4,
+        "tag": "pillar"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "box",
+        "x": 3.8,
+        "y": 6.1,
+        "angle": 0
+      },
+      {
+        "kind": "fan",
+        "x": 6.7,
+        "y": 7.3,
+        "angle": 0
+      },
+      {
+        "kind": "bed",
+        "x": 4.8,
+        "y": 3.6,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 4.25,
+        "y": 11.4,
+        "angle": 0
+      },
+      {
+        "kind": "crate",
+        "x": 7.1,
+        "y": 11.6,
+        "angle": 0
+      },
+      {
+        "kind": "washer",
+        "x": 2.6,
+        "y": 2.75,
+        "angle": 0
+      },
+      {
+        "kind": "cabinet",
+        "x": 5.9,
+        "y": 9.8,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 7,
+        "y": 2.1,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ],
+    "lift": {
+      "entry": {
+        "x": 6.2,
+        "y": 4.1,
+        "w": 3.55,
+        "h": 3.65,
+        "tag": "lift-pad"
+      },
+      "exit": {
+        "x": 11.25,
+        "y": 4.1,
+        "w": 3.55,
+        "h": 3.65,
+        "tag": "lift-pad"
+      }
+    }
+  },
+  {
+    "id": 4,
+    "name": "Pasar Packdown",
+    "location": "Night market",
+    "brief": "Pack narrow crates first. Fold the marked stall counter to clear a route for the chiller.",
+    "seconds": 215,
+    "challenge": "Load every fruit crate before the chiller.",
+    "walls": [
+      {
+        "x": 3.2,
+        "y": 1.2,
+        "w": 4,
+        "h": 0.9,
+        "tag": "counter"
+      },
+      {
+        "x": 5,
+        "y": 9.9,
+        "w": 4.5,
+        "h": 0.9,
+        "tag": "counter"
+      },
+      {
+        "x": 10,
+        "y": 1.5,
+        "w": 0.6,
+        "h": 4.4,
+        "tag": "shelf"
+      },
+      {
+        "x": 10,
+        "y": 9,
+        "w": 0.6,
+        "h": 3.7,
+        "tag": "shelf"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "crate",
+        "x": 4.2,
+        "y": 5.8,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 6.7,
+        "y": 7.8,
+        "angle": 0
+      },
+      {
+        "kind": "chiller",
+        "x": 5.65,
+        "y": 3.45,
+        "angle": 0
+      },
+      {
+        "kind": "fan",
+        "x": 7.8,
+        "y": 4.6,
+        "angle": 0
+      },
+      {
+        "kind": "crate",
+        "x": 3.55,
+        "y": 12,
+        "angle": 0
+      },
+      {
+        "kind": "table",
+        "x": 6.9,
+        "y": 12.55,
+        "angle": 0
+      },
+      {
+        "kind": "crate",
+        "x": 8.2,
+        "y": 8.85,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 2,
+        "y": 3.3,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ],
+    "fold": {
+      "x": 9.95,
+      "y": 5.9,
+      "w": 0.7,
+      "h": 3.1,
+      "tag": "fold"
+    }
+  },
+  {
+    "id": 5,
+    "name": "Office Hours",
+    "location": "Office floor",
+    "brief": "Swivel chairs coast when released. Take the cabinet through the glass partitions.",
+    "seconds": 225,
+    "challenge": "Deliver the cabinet without a hard knock.",
+    "walls": [
+      {
+        "x": 11.2,
+        "y": 0,
+        "w": 0.45,
+        "h": 7.1,
+        "tag": "glass"
+      },
+      {
+        "x": 11.2,
+        "y": 10.45,
+        "w": 0.45,
+        "h": 3.5500000000000003,
+        "tag": "glass"
+      },
+      {
+        "x": 3.2,
+        "y": 5.2,
+        "w": 3.1,
+        "h": 0.45,
+        "tag": "glass"
+      },
+      {
+        "x": 9.100000000000001,
+        "y": 5.2,
+        "w": 1.5000000000000009,
+        "h": 0.45,
+        "tag": "glass"
+      },
+      {
+        "x": 4.2,
+        "y": 1.1,
+        "w": 2.2,
+        "h": 0.75,
+        "tag": "shelf"
+      },
+      {
+        "x": 13,
+        "y": 10.4,
+        "w": 1,
+        "h": 1,
+        "tag": "pillar"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "chair",
+        "x": 4,
+        "y": 7,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 6.5,
+        "y": 3.45,
+        "angle": 0
+      },
+      {
+        "kind": "cabinet",
+        "x": 7,
+        "y": 10,
+        "angle": 0
+      },
+      {
+        "kind": "desk",
+        "x": 4,
+        "y": 3.2,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 9,
+        "y": 3.45,
+        "angle": 0
+      },
+      {
+        "kind": "desk",
+        "x": 4.8,
+        "y": 12.3,
+        "angle": 0
+      },
+      {
+        "kind": "trolley",
+        "x": 8.8,
+        "y": 6.7,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 9,
+        "y": 11.7,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Wedding Clear-Out",
+    "location": "Community hall",
+    "brief": "Load the banquet tables before lifting the stage piano.",
+    "seconds": 245,
+    "challenge": "Bring the piano to the lorry without a hard knock.",
+    "walls": [
+      {
+        "x": 2,
+        "y": 1.0,
+        "w": 1,
+        "h": 1,
+        "tag": "planter"
+      },
+      {
+        "x": 8,
+        "y": 1,
+        "w": 1,
+        "h": 1,
+        "tag": "planter"
+      },
+      {
+        "x": 10.2,
+        "y": 2.4,
+        "w": 0.8,
+        "h": 3.25,
+        "tag": "partition"
+      },
+      {
+        "x": 10.2,
+        "y": 9.2,
+        "w": 0.8,
+        "h": 2.75,
+        "tag": "partition"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "table",
+        "x": 5.9,
+        "y": 6.1,
+        "angle": 0
+      },
+      {
+        "kind": "table",
+        "x": 5.9,
+        "y": 9,
+        "angle": 0
+      },
+      {
+        "kind": "piano",
+        "x": 5.35,
+        "y": 3.1,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 3.4,
+        "y": 11.6,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 8.3,
+        "y": 11.5,
+        "angle": 0
+      },
+      {
+        "kind": "cabinet",
+        "x": 6.45,
+        "y": 12.45,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 8.1,
+        "y": 7.25,
+        "angle": 0
+      },
+      {
+        "kind": "fan",
+        "x": 3.3,
+        "y": 4.7,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Rain at the Depot",
+    "location": "Rainy depot",
+    "brief": "Wheeled loads coast on the wet apron. The roofed lane stays dry.",
+    "seconds": 220,
+    "challenge": "Keep every wheeled load clear of the wet apron.",
+    "walls": [
+      {
+        "x": 4.4,
+        "y": 1.35,
+        "w": 4.2,
+        "h": 1,
+        "tag": "shelf"
+      },
+      {
+        "x": 7,
+        "y": 10.25,
+        "w": 3.25,
+        "h": 1,
+        "tag": "shelf"
+      },
+      {
+        "x": 11.7,
+        "y": 1.1,
+        "w": 0.8,
+        "h": 1.25,
+        "tag": "pillar"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "crate",
+        "x": 4.7,
+        "y": 6.0,
+        "angle": 0
+      },
+      {
+        "kind": "trolley",
+        "x": 6.9,
+        "y": 8.2,
+        "angle": 0
+      },
+      {
+        "kind": "washer",
+        "x": 5.3,
+        "y": 3.5,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 3.6,
+        "y": 10.25,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 7.8,
+        "y": 4.65,
+        "angle": 0
+      },
+      {
+        "kind": "chiller",
+        "x": 4.8,
+        "y": 12,
+        "angle": 0
+      },
+      {
+        "kind": "crate",
+        "x": 9.2,
+        "y": 6.65,
+        "angle": 0
+      },
+      {
+        "kind": "trolley",
+        "x": 4,
+        "y": 8.55,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ],
+    "wet": {
+      "x": 10.4,
+      "y": 4.2,
+      "w": 4.7,
+      "h": 5.65,
+      "tag": "wet"
+    }
+  },
+  {
+    "id": 8,
+    "name": "The Last Lorry",
+    "location": "Mixed-use block",
+    "brief": "Clear the landing, send the loads down and bring the grand sofa out last.",
+    "seconds": 270,
+    "challenge": "Deliver the long sofa last without a hard knock.",
+    "walls": [
+      {
+        "x": 10,
+        "y": 0,
+        "w": 1,
+        "h": 14,
+        "tag": "lift"
+      },
+      {
+        "x": 1.25,
+        "y": 1.1,
+        "w": 2.3,
+        "h": 0.9,
+        "tag": "shelf"
+      },
+      {
+        "x": 12.8,
+        "y": 10.1,
+        "w": 1.6,
+        "h": 0.75,
+        "tag": "planter"
+      },
+      {
+        "x": 15.05,
+        "y": 1.3,
+        "w": 0.7,
+        "h": 2.35,
+        "tag": "partition"
+      }
+    ],
+    "truck": {
+      "x": 16.35,
+      "y": 4.85,
+      "w": 3.5,
+      "h": 5.4,
+      "tag": "truck"
+    },
+    "items": [
+      {
+        "kind": "crate",
+        "x": 3.85,
+        "y": 5.65,
+        "angle": 0
+      },
+      {
+        "kind": "fan",
+        "x": 6.25,
+        "y": 8.1,
+        "angle": 0
+      },
+      {
+        "kind": "sofa",
+        "x": 5.75,
+        "y": 3.25,
+        "angle": 0
+      },
+      {
+        "kind": "trolley",
+        "x": 6.5,
+        "y": 10.15,
+        "angle": 0
+      },
+      {
+        "kind": "box",
+        "x": 3.95,
+        "y": 9.55,
+        "angle": 0
+      },
+      {
+        "kind": "cabinet",
+        "x": 5.8,
+        "y": 12.35,
+        "angle": 0
+      },
+      {
+        "kind": "washer",
+        "x": 3.5,
+        "y": 3.25,
+        "angle": 0
+      },
+      {
+        "kind": "chair",
+        "x": 8.7,
+        "y": 8.8,
+        "angle": 0
+      }
+    ],
+    "spawns": [
+      {
+        "x": 1.15,
+        "y": 6.15
+      },
+      {
+        "x": 2.05,
+        "y": 6.15
+      },
+      {
+        "x": 1.15,
+        "y": 7.1
+      },
+      {
+        "x": 2.05,
+        "y": 7.1
+      },
+      {
+        "x": 1.15,
+        "y": 8.05
+      },
+      {
+        "x": 2.05,
+        "y": 8.05
+      },
+      {
+        "x": 1.15,
+        "y": 9
+      },
+      {
+        "x": 2.05,
+        "y": 9
+      }
+    ],
+    "lift": {
+      "entry": {
+        "x": 6.4,
+        "y": 4.05,
+        "w": 3.45,
+        "h": 3.8,
+        "tag": "lift-pad"
+      },
+      "exit": {
+        "x": 11.25,
+        "y": 4.05,
+        "w": 3.45,
+        "h": 3.8,
+        "tag": "lift-pad"
+      }
+    }
+  }
+]
