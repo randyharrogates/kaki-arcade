@@ -2,7 +2,9 @@
 
 [Compare the full-size views and browse the eight jobs](index.html). The shipped camera turns 20° in plan and looks down at 40°. The team views use the same orthographic projection. Each job is rendered from its own simulation rectangles. Stage photos include its own assigned furniture in the original starting positions.
 
-## Rebuild
+## Legacy sprite sheets and posed print artwork
+
+For the current stage geometry and job selector, use the live geometry export and expanded venue photography instructions below. The following recipe rebuilds the original sprite and print resources. Run the expanded photo pass last when rebuilding the entire asset collection.
 
 Use Blender 5.2 and Pillow with WebP support. The crew for the staged photographs comes from the motion slice’s `crew.py`. Its separate exporter owns the player-motion artwork.
 
