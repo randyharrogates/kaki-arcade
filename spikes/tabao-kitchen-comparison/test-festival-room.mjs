@@ -1,4 +1,5 @@
 import '../../tools/perf/hooks.mjs';
+import {captureJunActions} from './capture-jun-actions.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -77,6 +78,10 @@ try{
             draw.destroy();if(frames[0]===frames[9])throw Error('Chop frames are identical');return frames;
         },'/@fs'+new URL('./kitchen.js',import.meta.url).pathname);
         frames.forEach((data,i)=>writeFileSync(process.env.KITCHEN_FESTIVAL_STROKES+'/'+i+'.png',Buffer.from(data,'base64')));
+    }
+    if(process.env.JUN_ACTION_CAPTURE){
+        const clips=await page.evaluate(captureJunActions,{actorKey,renderer:'/@fs'+new URL('./kitchen.js',import.meta.url).pathname});
+        writeFileSync(process.env.JUN_ACTION_CAPTURE,JSON.stringify(clips));
     }
     console.log('Regular host · Pasar trade · two independent phone controllers moved');
 }finally{await browser.close();}

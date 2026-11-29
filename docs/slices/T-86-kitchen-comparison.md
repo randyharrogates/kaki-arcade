@@ -129,3 +129,11 @@ The Jun build uses individual body contours, face and hair surfaces and finger w
 Review the [reference and posed Blender model](../../design-gate/wok-kaki-anime/jun-pilot/comparison.jpg), [portrait](../../design-gate/wok-kaki-anime/jun-pilot/face.png), [Teams room](../../design-gate/wok-kaki-anime/jun-pilot/room.jpg) and [station stroke](../../design-gate/wok-kaki-anime/jun-pilot/stroke.webp). The Teams capture uses two browser phone controllers and the regular passcode picker. The stroke uses a controlled station-progress sequence with the selected player's unlocked skin and the kitchen renderer. Artist sign-off is pending.
 
 Technical pilot review: clean. The independent reviewer compared the jaw and neck, low and high cleaver frames, weight packing and encrypted model integration.
+
+### Jun’s kitchen actions and expression
+
+Jun's front texture now lowers her upper eyelids, shifts her gaze and lifts one lip corner. Her 53-joint rig animates the spine, head, wrist, fingers, knees and feet. The cleaver follows one grip during lift, cut, contact and recovery. Check the [controller video and 33-action library](../../design-gate/wok-kaki-anime/jun-actions/README.md).
+
+The co-op test unlocked Jun, collected pineapple, chopped it with the phone work button, retrieved it and threw it. The paired Teams test unlocked Jun, moved both seats and checked blade height and overlap against the ingredient at eight headings and two distances. The other library poses use controlled renderer snapshots. On the final local co-op recording, 181 host animation-frame intervals had median and p95 of 16.7 ms. One browser-controller press took 35.1 ms to appear as work on the host. This is a local diagnostic measurement.
+
+Review: clean for the addressed contact, ownership, maximum-reach and event-timestamp findings. Randy's visual sign-off is pending.

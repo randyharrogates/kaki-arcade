@@ -28,6 +28,21 @@ def head_point(x,y,z):
     return world([512+(x-512)*1.22,235+(y-235)*1.15,z*1.13])
 model=Character('Jun',names,parents,world([pivots[n] for n in names]))
 imgs=[Image.open(source/(n+'.png')).convert('RGB') for n in ['front','back']]
+# Warp the high-resolution paint locally. The approved three-quarter portrait
+# lowers both upper lids, looks sideways and raises the near corner of the mouth.
+front=np.asarray(imgs[0])
+yy,xx=np.mgrid[115:232,443:587]
+sx=xx.astype(float);sy=yy.astype(float)
+for ex in (485,550):
+    eye=np.exp(-((xx-ex)/20)**4-((yy-159)/9)**4)
+    sx-=3.2*eye
+    sy-=2.8*np.exp(-((xx-ex)/21)**4-((yy-152)/5)**2)
+mouth=np.exp(-((xx-515)/22)**4-((yy-207)/7)**2)
+sy+=mouth*(2.8*np.exp(-((xx-496)/10)**2)-1.4*np.exp(-((xx-529)/10)**2))
+x0=sx.astype(int);y0=sy.astype(int)
+fx=(sx-x0)[...,None];fy=(sy-y0)[...,None]
+patch=(front[y0,x0]*(1-fx)+front[y0,x0+1]*fx)*(1-fy)+(front[y0+1,x0]*(1-fx)+front[y0+1,x0+1]*fx)*fy
+imgs[0].paste(Image.fromarray(patch.round().astype('uint8')),(443,115))
 masks=[]
 for im in imgs:
     a=np.asarray(im).astype(float)

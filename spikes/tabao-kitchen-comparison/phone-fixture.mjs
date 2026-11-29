@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
-export async function phoneShift(browser,origin){
+export async function phoneShift(browser,origin,festivalPass){
     const h=new Harness(browser,origin,await mkdtemp(join(tmpdir(),'kitchen-phone-')),'mobile',1,{});
     h.nativeHostClock=true;
     await h.init();
@@ -19,6 +19,14 @@ export async function phoneShift(browser,origin){
     await page.keyboard.press('KeyJ');
     await page.keyboard.press('Enter');
     const phone=(await joinPhones(h,1))[0];
+    if(festivalPass){
+        await phone.getByRole('button',{name:'Options',exact:true}).click();
+        await phone.getByText('Festival cooks',{exact:true}).click();
+        await phone.getByLabel('Festival passcode').fill(festivalPass);
+        await phone.getByRole('button',{name:'Unlock',exact:true}).click();
+        await phone.getByLabel('Wok Kaki character').selectOption({label:'Jun'});
+        await phone.getByRole('button',{name:'Options',exact:true}).click();
+    }
     await phone.locator('[data-part="console-menu-choose"] button').click();
     await page.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await tvAction(h,phone,'Select');await tvAction(h,phone,'Start');

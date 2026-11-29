@@ -45,6 +45,20 @@ function segment(start,end,from,to){
  const shift=from.map((v,i)=>v-cols.reduce((sum,col,j)=>sum+col[i]*start[j],0));
  return [...cols[0],0,...cols[1],0,...cols[2],0,...shift,1];
 }
+// Matrices use the same column-major convention as the GPU skin.
+function compose(a,b){
+ return Array.from({length:16},(_,i)=>a[i%4]*b[i-i%4]+a[i%4+4]*b[i-i%4+1]+a[i%4+8]*b[i-i%4+2]+a[i%4+12]*b[i-i%4+3]);
+}
+function position(m,p){
+ return [0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);
+}
+function rotateAt(p,axis,angle){
+ const c=Math.cos(angle),s=Math.sin(angle);
+ const m=axis==='x'?[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]:
+     [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1];
+ const q=position(m,p);for(let i=0;i<3;i++)m[12+i]=p[i]-q[i];
+ return m;
+}
 export function cookMeshes(gl){
  const program=gl.createProgram();
  for(const [kind,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -88,32 +102,72 @@ export function cookMeshes(gl){
     const skin=doc.skins[0],acc=doc.accessors[skin.inverseBindMatrices],inverse=new Float32Array(bytes,offset+doc.bufferViews[acc.bufferView].byteOffset);
     const rest={},names=skin.joints.map(i=>doc.nodes[i].name),parents={};
     skin.joints.forEach((id,i)=>{rest[names[i]]=[12,13,14].map(j=>-inverse[16*i+j]);for(const child of doc.nodes[id].children??[])parents[doc.nodes[child].name]=names[i];});
-    models.set(url,{pieces,rest,names,parents});
+    models.set(url,{pieces,rest,names,parents,jun:doc.materials.some(m=>m.name==='Painted front')});
  }
  return {enqueue(style,festival,pose){
     const url=modelSource(style,festival);
     if(!url)return false;
     if(!models.has(url)){models.set(url,null);void load(url).catch(()=>setTimeout(()=>{if(!disposed)models.delete(url);},3000));}
     const model=models.get(url);if(!model)return false;
+    // Hinge the upper body at the hips. Keep the feet on the floor as the
+    // knees flex, instead of tilting the whole cook toward the counter.
+    if(model.jun && pose.working)pose={...pose,lean:.105,bob:pose.bob-.072};
     const transforms={},rest=model.rest;
     function local(p){
        const x=p[0]-pose.x,z=p[2]-pose.z,y=(p[1]-pose.bob)/.72;
        return [(x*pose.s-z*pose.c)/.72,y,(x*pose.c+z*pose.s)/.72-y*pose.lean];
     }
+    const active=pose.working||pose.holding||pose.throwing||pose.serving;
+    const torso=model.jun?compose(
+        rotateAt(rest.spine_01,'x',pose.working?.52-.18*pose.lift:pose.drive*.20+pose.beat*.009),
+        rotateAt(rest.spine_01,'y',pose.working?.10-.18*pose.lift:pose.throwing?.25*(1-pose.release):pose.stride*.075)
+    ):identity;
+    if(model.jun){
+        transforms.spine_01=torso;
+        transforms.head=compose(torso,rotateAt(rest.head,'x',pose.working?.20-.10*pose.lift:pose.drive*.10));
+    }
+    function palmOffset(side){
+        if(!active||!model.jun)return [0,0,0];
+        const suffix=side<0?'_l':'_r';
+        const length=Math.hypot(...subtract(rest['middle_01'+suffix],rest['hand'+suffix]));
+        const pitch=pose.chopping&&side>0?-.55+.95*pose.lift:-.65;
+        return [0,length*Math.sin(pitch),length*Math.cos(pitch)];
+    }
     const animate=(limbs)=>{
       for(const [side,endpoints] of limbs){
-        const suffix=side<0?'_l':'_r';
+        const suffix=side<0?'_l':'_r',palm=palmOffset(side);
         for(const [root,mid,tip,target,pole] of [
-            ['upperarm','lowerarm','hand',endpoints.hand,[side*.4,-.65,-.3]],
+            ['upperarm','lowerarm','hand',endpoints.hand,[model.jun?-side*.72:side*.4,-.48,-.35]],
             ['thigh','calf','foot',endpoints.foot,[0,0,1]]]){
-            const a=rest[root+suffix],b=rest[mid+suffix],d=rest[tip+suffix],to=local(target);
-            const dir=unit(subtract(to,a)),l1=Math.hypot(...subtract(b,a)),l2=Math.hypot(...subtract(d,b));
+            const shoulder=root==='upperarm',origin=rest[root+suffix],b=rest[mid+suffix],d=rest[tip+suffix];
+            const a=shoulder?position(torso,origin):origin;
+            const to=shoulder?subtract(local(target),palm):local(target);
+            const dir=unit(subtract(to,a)),l1=Math.hypot(...subtract(b,origin)),l2=Math.hypot(...subtract(d,b));
             const reach=Math.max(Math.abs(l1-l2)+.0001,Math.min(l1+l2-.0001,Math.hypot(...subtract(to,a))));
             const along=(reach*reach+l1*l1-l2*l2)/(2*reach);
             const bend=unit(pole.map((v,i)=>v-dot(pole,dir)*dir[i])),out=Math.sqrt(Math.max(0,l1*l1-along*along));
             const joint=a.map((v,i)=>v+dir[i]*along+bend[i]*out),end=a.map((v,i)=>v+dir[i]*reach);
-            transforms[root+suffix]=segment(a,b,a,joint);
+            transforms[root+suffix]=segment(origin,b,a,joint);
             transforms[mid+suffix]=segment(b,d,joint,end);
+            if(model.jun && shoulder && active){
+                const knuckle=rest['middle_01'+suffix];
+                const knuckleEnd=end.map((v,i)=>v+palm[i]);
+                const wrist=segment(d,knuckle,end,knuckleEnd);
+                transforms[tip+suffix]=wrist;
+                for(const finger of ['thumb','index','middle','ring','pinky']){
+                    let parent=wrist;
+                    for(const number of ['01','02','03']){
+                        const name=finger+'_'+number+suffix;
+                        // Opposition of the thumb and curled fingers encloses the grip.
+                        const curl=finger==='thumb'?.20:pose.throwing?.55*(1-pose.release):.64;
+                        parent=compose(parent,rotateAt(rest[name],'x',-curl));
+                        transforms[name]=parent;
+                    }
+                }
+            }
+            if(model.jun&&!shoulder){
+                transforms[tip+suffix]=compose(segment(b,d,joint,end),rotateAt(d,'x',side*pose.stride*.22-pose.drive*.14));
+            }
         }
       }
       const matrices=new Float32Array(model.names.length*16);
@@ -122,9 +176,10 @@ export function cookMeshes(gl){
     };
     animate.grip=(side,target)=>{
         const suffix=side<0?'_l':'_r',a=rest['upperarm'+suffix],b=rest['lowerarm'+suffix],d=rest['hand'+suffix];
-        const delta=subtract(local(target),a),reach=Math.hypot(...subtract(b,a))+Math.hypot(...subtract(d,b))-.0001;
+        const start=position(torso,a),palm=palmOffset(side);
+        const delta=subtract(subtract(local(target),palm),start),reach=Math.hypot(...subtract(b,a))+Math.hypot(...subtract(d,b))-.0001;
         const ratio=Math.min(1,reach/(Math.hypot(...delta)||1));
-        const [x,y,z]=a.map((v,i)=>(v+delta[i]*ratio)*.72),front=z+y*pose.lean;
+        const [x,y,z]=start.map((v,i)=>(v+delta[i]*ratio+palm[i])*.72),front=z+y*pose.lean;
         return [pose.x+x*pose.s+front*pose.c,y+pose.bob,pose.z-x*pose.c+front*pose.s];
     };
     return animate;
