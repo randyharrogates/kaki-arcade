@@ -1,0 +1,221 @@
+{
+  "slice": "LL-39-falls",
+  "status": "passed",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    }
+  },
+  "command": "Paired local main · one controller · LL-39-falls",
+  "commit": "28dcc440d2bd3486cdcf5a4f540df424b6486ec9",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 993.421959,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 364.314083,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 151.6561250000002,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 173.88087499999983,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.07558400000016,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 163.49358299999994,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 162.8223750000002,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 188.68512499999997,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 154.7033749999996,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 185.20441600000004,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 179.16112500000008,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 181.46675000000005,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 180.5573749999994,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 179.7015419999998,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 181.40016600000035,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.48174999999992,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 169.7457089999998,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 176.272375
+    }
+  ],
+  "errors": [
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone1",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    }
+  ],
+  "shotStates": [
+    {
+      "file": "01-host-at-the-lip.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-in-the-pit.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-moving-after-rescue.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-at-the-lip.jpg",
+    "02-host-in-the-pit.jpg",
+    "03-host-moving-after-rescue.jpg"
+  ],
+  "files": [
+    {
+      "file": "01-host-at-the-lip.jpg",
+      "bytes": 355169
+    },
+    {
+      "file": "02-host-in-the-pit.jpg",
+      "bytes": 355256
+    },
+    {
+      "file": "03-host-moving-after-rescue.jpg",
+      "bytes": 350662
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3051
+    },
+    {
+      "file": "run.json",
+      "bytes": 4939
+    }
+  ],
+  "totalBytes": 1069077,
+  "maxBytes": 12582912
+}
