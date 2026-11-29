@@ -41,7 +41,7 @@ export interface Load extends Body {
   thrown?:boolean;
   clearedStall?:boolean;
   id: number;
-  snag?: {x:number; y:number; z:number; end:GripEnd; tick:number; dx:number; dy:number; spin:number};
+  snag?: {x:number; y:number; z:number; end:GripEnd; tick:number; dx:number; dy:number; spin:number; retreat?:'left'|'right'|'up'|'down'|'drop'};
   lowering?: {remaining:number; releasing:string[]};
   pitch?: number;
   roll?: number;
@@ -585,6 +585,33 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
     if (attempt(swingX, swingY, spin)) {
       item.vx = swingX;
       item.vy = swingY;
+      if (item.snag.retreat) {
+        item.snag = {...item.snag};
+        delete item.snag.retreat;
+      }
+    } else if (!item.snag.retreat) {
+      // Test the same full-load collision boundaries before suggesting a stick direction.
+      const awayX = item.x - item.snag.x, awayY = item.y - item.snag.y;
+      const directions: {key:'left'|'right'|'up'|'down'; x:number; y:number}[] = [
+        {key:'left', x:-1, y:0}, {key:'right', x:1, y:0},
+        {key:'up', x:0, y:-1}, {key:'down', x:0, y:1},
+      ];
+      directions.sort((a,b)=>(b.x-a.x)*awayX+(b.y-a.y)*awayY);
+      const snag = item.snag;
+      const exit = directions.find(dir => {
+        for (let step = 1; step <= 5; step++) {
+          const next = {...item, x:item.x+dir.x*heavySpeed*step, y:item.y+dir.y*heavySpeed*step};
+          next.z += floorHeight(next,stage)-floorHeight(item,stage);
+          if (contactAt(next,carriersAt(next,0))) return false;
+          if (step === 5) {
+            const retry = {...next, x:next.x+snag.dx, y:next.y+snag.dy, angle:next.angle+snag.spin};
+            retry.z += floorHeight(retry,stage)-floorHeight(next,stage);
+            if (contactAt(retry,carriersAt(retry,snag.spin))) return false;
+          }
+        }
+        return true;
+      });
+      item.snag = {...item.snag, retreat:exit?.key ?? 'drop'};
     }
     return;
   }
@@ -744,10 +771,14 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
         hint = 'Partner grips the opposite end';
       }
       else if (held.snag && held.holders.length === 2 && !held.lowering) {
-        const plantedEnd = held.snag.end || -1;
-        hint = gripPoint(held,mover).end === plantedEnd
-          ? 'Wedged · stay still while your partner turns'
-          : 'Wedged · centre stick and turn around your partner';
+        if (held.snag.retreat) {
+          hint = held.snag.retreat === 'drop' ? 'Wedged · drop and reposition' : 'Both move stick '+held.snag.retreat+' to back out';
+        } else {
+          const plantedEnd = held.snag.end || -1;
+          hint = gripPoint(held,mover).end === plantedEnd
+            ? 'Wedged · stay still while your partner turns'
+            : 'Wedged · centre stick and turn around your partner';
+        }
       }
       else if (inside(held, stage.truck))
         hint = 'Drop to deliver';

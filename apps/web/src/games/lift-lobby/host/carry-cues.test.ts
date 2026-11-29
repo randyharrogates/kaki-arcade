@@ -76,6 +76,28 @@ it('plants the jammed handle while its partner turns, and clears both hints afte
   expect(after.movers.find(m=>m.id===turning.id)?.holding).toBeNull();
   expect(after.movers.every(m=>!m.hint.includes('Wedged'))).toBe(true);
 });
+it.each([BUTTON.FACE_LEFT,BUTTON.FACE_RIGHT])('gives both carriers an open escape direction when a sustained pivot stalls (%i)',button=>{
+  const jam=required(rehearsal({advanceLift,initLift}).snapshots.find(s=>s.label==='Brace at the jamb'));
+  let state=jam.state;
+  const start=required(state.arenas[0]);
+  const sofa=required(start.items.find(o=>o.kind==='sofa'));
+  const turning=required(start.movers.find(m=>m.hint.includes('centre stick')));
+  const frame=(x:number,y:number,held:number)=>({held,pressed:0,released:0,axes:[x,y,0,0],age:0,seq:0});
+  for(let tick=0;tick<180;tick++)
+    state=advanceLift(state,createTick({frames:new Map([[turning.id,frame(0,0,1<<button)]])}));
+  const stalled=required(state.arenas[0]),load=required(stalled.items[sofa.id]);
+  expect(Math.abs(load.angle-sofa.angle)).toBeGreaterThan(.5);
+  const hint=required(stalled.movers[0]).hint;
+  expect(stalled.movers.every(m=>m.hint===hint)).toBe(true);
+  const direction=required(/^Both move stick (left|right|up|down) to back out$/.exec(hint)?.[1]);
+  const x=Number(direction==='right')-Number(direction==='left'), y=Number(direction==='down')-Number(direction==='up');
+  for(let tick=0;tick<5;tick++)
+    state=advanceLift(state,createTick({frames:new Map(stalled.movers.map(m=>[m.id,frame(x,y,0)]))}));
+  const freed=required(state.arenas[0]),moved=required(freed.items[sofa.id]);
+  expect(Math.hypot(moved.x-load.x,moved.y-load.y)).toBeGreaterThan(.25);
+  expect(moved.snag).toBeUndefined();
+  expect(freed.movers.every(m=>m.holding===sofa.id && !m.hint.includes('back out'))).toBe(true);
+});
 it('reacts in the incoming direction on a catch, shows open hands on a miss, and preserves the rail on a glance',()=>{
   const arena=required(room().arenas[0]),m=required(arena.movers[0]),carton=required(arena.items[0]);
   m.x=carton.x-.65;m.y=carton.y;m.holding=carton.id;carton.holders=[m.id];
