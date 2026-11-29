@@ -1,7 +1,8 @@
+import { prepareVenueMeshes } from './venue-mesh';
 import { gameCamera } from './transforms';
 import manifest from './art/manifest.json';
 import { movingParts } from './prop-motion';
-import { FURNITURE, getStage } from '../src/stages';
+import { FURNITURE, getStage, type Stage } from '../src/stages';
 import { blockMesh, decodeMesh, roundedMesh } from './live-mesh';
 import type { Mesh } from './live-mesh';
 
@@ -33,26 +34,31 @@ function mesh(name:string) {
   meshCache.set(name,pending);
   return pending;
 }
-// Detail changes framebuffer and shadow resolution. Both modes use the same solid models.
-export async function prepareArt(stage:number) {
-  const job=getStage(stage);
+export function requiredJobMeshes(job:Stage & {wingCargo?:Stage['items']}) {
   const names=new Set(['stage-'+String(job.id),'boot','glove-left-open','glove-right-open','glove-left-closed','glove-right-closed']);
   for (let i=0;i<8;i++) names.add('trunk-'+String(i));
   names.add('stage-'+String(job.id)+'-chassis');
   names.add('stage-'+String(job.id)+'-tailgate');
-  for (const {kind} of job.items) {
+  for (const {kind} of job.items.concat(job.wingCargo??[])) {
     names.add('furniture-'+kind);
     const part=movingParts[kind];
     if(part) names.add('furniture-'+kind+'-'+part);
     if(FURNITURE[kind].rolls) {names.add('caster-fork');names.add('caster-wheel');}
   }
   if(job.fold) for(let i=0;i<5;i++) names.add('fold-'+String(i));
+  return names;
+}
+
+// Detail changes framebuffer and shadow resolution. Both modes use the same solid models.
+export async function prepareArt(stage:number) {
+  const job=getStage(stage),names=requiredJobMeshes(job);
   for(const key of meshCache.keys()) if(!names.has(key)) meshCache.delete(key);
   const [entries,receipt,furniture]=await Promise.all([
     Promise.all(Array.from(names,async key=>[key,await mesh(key)] as const)),
     image('lorry-receipt'),image('furniture-half'),image('claim-poses'),
   ]);
   const meshes=new Map(entries);
+  prepareVenueMeshes(job.id,meshes);
   meshes.set('round',roundedMesh()); meshes.set('block',blockMesh());
   return {meshes,receipt,furniture};
 }

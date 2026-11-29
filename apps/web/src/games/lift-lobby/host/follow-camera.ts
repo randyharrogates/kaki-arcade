@@ -1,7 +1,7 @@
 import { heightOf, transformPoint } from '../src/volume';
 import type { Arena } from '../src/types';
-import { gameCamera } from './transforms';
-import type { Matrix } from './transforms';
+import { gameCamera, originalField } from './transforms';
+import type { CameraField, Matrix } from './transforms';
 
 const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
 const wide=gameCamera.matrix;
@@ -14,7 +14,6 @@ function frame(out:Matrix,x:number,y:number,span:number) {
   }
   return out;
 }
-const overview=frame(new Float32Array(wide),0,.025,1.12);
 interface Bounds {left:number;right:number;bottom:number;top:number}
 const empty=():Bounds=>({left:Infinity,right:-Infinity,bottom:Infinity,top:-Infinity});
 function extend(b:Bounds,x:number,y:number,z:number,margin=0) {
@@ -24,13 +23,20 @@ function extend(b:Bounds,x:number,y:number,z:number,margin=0) {
   b.bottom=Math.min(b.bottom,v-margin);b.top=Math.max(b.top,v+margin);
 }
 /** Camera coordinates are fractions of the wide overview, so pan cannot change world rotation. */
-export function followCrew(reduced:boolean) {
+export function followCrew(reduced:boolean,field:CameraField=originalField) {
+  const floor=empty();
+  for(const x of [field.x,field.x+field.w]) for(const y of [field.y,field.y+field.h]) {
+    extend(floor,x,y,0);extend(floor,x,y,3.5);
+  }
+  const middleX=(floor.left+floor.right)/2,middleY=(floor.bottom+floor.top)/2;
+  const opening=Math.max((floor.right-floor.left)/1.84,(floor.top-floor.bottom)/1.84);
+  const overview=frame(new Float32Array(wide),middleX,middleY,opening);
   const matrix:Matrix=new Float32Array(overview);
-  let centerX=0,centerY=.025,span=1.12,last=-1,start=0;
+  let centerX=middleX,centerY=middleY,span=opening,last=-1,start=0;
   return (arena:Arena,tick:number):Matrix=>{
     if(reduced) return overview;
     if(last<0 || tick<last) {
-      centerX=0;centerY=.025;span=1.12;start=tick;last=tick;matrix.set(overview);
+      centerX=middleX;centerY=middleY;span=opening;start=tick;last=tick;matrix.set(overview);
     }
     const dt=Math.min(12,Math.max(0,tick-last));last=tick;
     if(!dt || tick-start<24) return matrix;
@@ -50,12 +56,11 @@ export function followCrew(reduced:boolean) {
       }
     }
     // A compact crew can see their hands. The room opens up as their playable span grows.
-    const desired=clamp(Math.max((active.right-active.left)/1.36,(active.top-active.bottom)/1.23),.65,1.22);
+    const desired=clamp(Math.max((active.right-active.left)/1.36,(active.top-active.bottom)/1.23),.65,opening*1.24);
     const smooth=(rate:number)=>1-Math.exp(-dt/rate);
     span+=(desired-span)*smooth(desired>span?13:47);
-    const limit=.13+Math.max(0,1-desired);
-    const targetX=clamp((active.left+active.right)/2,-limit,limit);
-    const targetY=clamp((active.bottom+active.top)/2+.025,-limit,limit);
+    const targetX=clamp((active.left+active.right)/2,floor.left,floor.right);
+    const targetY=clamp((active.bottom+active.top)/2+.025,floor.bottom,floor.top);
     // A small framing dead zone prevents static work and carried-load bob from rocking the backdrop.
     function pan(value:number,target:number) {
       const delta=target-value;
@@ -66,11 +71,11 @@ export function followCrew(reduced:boolean) {
     const left=Math.min(active.left,resting.left),right=Math.max(active.right,resting.right);
     const bottom=Math.min(active.bottom,resting.bottom),top=Math.max(active.top,resting.top);
     // Before forcing a translation at a frame edge, open the lens about the present centre.
-    span=clamp(Math.max(span,(right-centerX)/.88,(centerX-left)/.88,
-      (top-centerY)/.82,(centerY-bottom)/.82),.65,1.22);
-    const edge=.13+Math.max(0,1-span);
-    centerX=clamp(clamp(centerX,-edge,edge),right-.88*span,left+.88*span);
-    centerY=clamp(clamp(centerY,-edge,edge),top-.82*span,bottom+.82*span);
+    const required=Math.max((right-left)/(2*.88),(top-bottom)/(2*.82));
+    span=Math.max(required,clamp(Math.max(span,(right-centerX)/.88,(centerX-left)/.88,
+      (top-centerY)/.82,(centerY-bottom)/.82),.65,opening*1.24));
+    centerX=clamp(centerX,right-.88*span,left+.88*span);
+    centerY=clamp(centerY,top-.82*span,bottom+.82*span);
     frame(matrix,centerX,centerY,span);
     return matrix;
   };
