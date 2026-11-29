@@ -15,3 +15,7 @@ Targeted carry-cue and live-mesh tests, TypeScript build, changed-file ESLint an
 ## Requests
 
 Integrator to measure TV frame times in shared, two-pane and four-pane modes and review cue readability on the connected display.
+
+Review: clean
+
+[Eight controllers in four crews](../../uat/evidence/LL-33-four-crews/furnished-pairs-nov29/REPORT.md). The integrator inspected all four rooms, the single-crew delivery, both receipt sizes and the final ranking.

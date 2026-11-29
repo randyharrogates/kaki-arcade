@@ -62,3 +62,7 @@ LL-25 adds two multiroom routes with original cargo, delivery-order challenges a
 ## Four crews on one TV
 
 LL-30 separates four arenas, assignments, results and local records. LL-31 presents them in a two-by-two TV grid. LL-32 preserves the choice of two or four crews in the arcade setup. LL-33 exercises independent delivery, receipts, stereo placement and production frame timing with paired controllers.
+
+## TV playtest revisions
+
+Use the standard controller for crew selection and draw cargo indicators on the TV. Rebuild all ten collision meshes and stage photos together, compare solo and paired heavy travel, and replay the existing jobs within their original time limits. [Controller](../slices/LL-34-controller-crew.md) · [Moving routes](../slices/LL-35-carrying-challenge.md) · [Rendering](../slices/LL-36-cargo-clarity.md)

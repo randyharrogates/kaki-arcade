@@ -4,6 +4,9 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- PLAT-011. Removed players can choose **Join again** for a fresh seat in the same room.
+- LL-001, LL-003, LL-004, LL-006. Choose movers on the TV with the controller stick and ○. All ten jobs have more furnishings, loose cargo has gold corner marks, and a coordinated pair can carry a sofa 2.31 times as fast as the solo dolly. Full detail now draws up to 1080p.
+
 - LL-002, LL-005, LL-008. Pick four crews in team setup to race in a two-by-two TV grid on any job. Each crew gets a separate lorry, score, camera and delivery receipt. Four-player free-for-all and four-pair races keep separate best times for comparable loads.
 
 - LL-004–007, LL-009. The ten-job campaign adds Last Orders at the Mall and Keys to the Flat, each with its own optional packing challenge, signature load, machinery and score. The eight returning stages gain an indoor display and an exterior landmark apiece. [Venues and rooms](design-gate/lift-lobby/art/expanded-stages.webp)

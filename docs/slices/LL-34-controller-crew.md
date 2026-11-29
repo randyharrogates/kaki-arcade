@@ -11,3 +11,7 @@ The crew selection, four-crew and conformance suites passed 20 tests. TypeScript
 ## Requests
 
 Review the paired-phone picker, simultaneous claims, reconnect and entry into a four-crew job during the main UAT batch. Align the existing tap wording in the protected Lift Lobby rules with the controller interaction.
+
+Review: clean
+
+[Integrated browser playtest](../../uat/evidence/LL-10-crew-playtest/stick-crew-nov29/REPORT.md). The integrator inspected the captured TV and phone screens.

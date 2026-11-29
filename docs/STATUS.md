@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Eight phone controllers selected their Lift Lobby movers with the stick and ○ on the TV roster and started First Flat. The revised stages add 138 solid furnishings and three larger venues. One- and two-person heavy carries now cover 1.56 and 3.6 metres per second respectively. [Controller playtest](../uat/evidence/LL-10-crew-playtest/stick-crew-nov29/REPORT.md) · [Stage checks](slices/LL-35-carrying-challenge.md)
+
 Lift Lobby supports a four-crew race on all ten jobs. With Teams on and at least four players, select **Crew count → 4 crews**. The TV assigns a camera, lorry, score and delivery receipt to each quadrant. A four-single race keeps separate bests from a race in four pairs. An eight-controller production run on The Last Lorry measured 16.7 ms median and 18.5 ms p95 with four simultaneous cameras, against a 16.7 ms p95 target. [Frame timings](../uat/evidence/LL-33-four-crews/four-pair-perf/PERF.md) [Four-crew campaign](../uat/evidence/LL-33-four-crews/all-stages-current/ten-quad-races.webp)
 
 Lift Lobby now has ten selectable jobs. The mall F&B clear-out has six connected areas over 812 m². The family HDB move has seven over 730 m². The eight returning stages have new indoor displays and exterior landmarks. The new jobs have dedicated music and machinery. All 16 recorded clears for jobs 9 and 10, covering every crew size from one to eight, earned Gold and the delivery-order bonus. [Job photos](../design-gate/lift-lobby/art/expanded-stages.webp) · [Route checks](slices/LL-25-mall-hdb.md) · [Mall walkthrough](../uat/evidence/LL-25-mall-hdb/food-court/walk.webm) · [Flat walkthrough](../uat/evidence/LL-25-mall-hdb/family-flat/walk.webm)
@@ -135,8 +137,7 @@ The integrated rojak and kopi guidance passed mounted phone checks at three land
   on (C-05, C-29; D-298, D-301, D-310).
 - A host reload keeps the room, seats, teams, leader, last results and completed scores per game,
   and returns to the lobby; the running match is lost (C-05, C-22; D-226, D-270, OQ-031).
-- Removing a player from the TV lobby or the leader's phone; the removed browser cannot rejoin;
-  leadership passes on as for a leave (C-23; D-247, D-302).
+- Removing a player from the TV lobby or the leader's phone frees their seat. The same phone can choose **Join again** for a new seat, and leadership passes on as for a leave (C-119, D-583).
 - The TV keeps scores, bests and settings in a safe store; the detail benchmark picks Full or
   Lower on the first Start of a game with a benchmark scene (C-13 part 1, C-25; D-111, D-113, D-289).
 - A browser that cannot run the game sees "This browser can't run Kaki Arcade" with what is

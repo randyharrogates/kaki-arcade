@@ -13,3 +13,7 @@ Recorded controller runs clear all ten stages solo and in teams at their existin
 ## Requests
 
 Review the campaign on the integrated build, including the legibility of the added furnishings and performance on a split TV display.
+
+Review: clean
+
+[Eight controllers in four crews](../../uat/evidence/LL-33-four-crews/furnished-pairs-nov29/REPORT.md). The integrator inspected all four rooms, the single-crew delivery, both receipt sizes and the final ranking.
