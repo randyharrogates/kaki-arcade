@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import stages from '../../apps/web/src/games/lift-lobby/src/stages.json' with {type:'json'};
 import { selectLiftCrew } from '../../tools/uat/lift-crew.js';
 import { changeSetting, focusedMarkerSeat, pickGame, remotePress, settingRow, tvAction } from '../../tools/uat/tv-select.js';
 
@@ -29,8 +30,7 @@ export async function startLastLorry(h,versus,photograph) {
   const phone = phones[0];
   assert.ok(phone);
   await pickGame(h,phone,'lift-lobby');
-  const jobs = ['1. First Flat','2. Shophouse Shuffle','3. Lift Lobby Jam','4. Pasar Packdown',
-    '5. Office Hours','6. Wedding Clear-Out','7. Rain at the Depot','8. The Last Lorry'];
+  const jobs = stages.map(stage=>String(stage.id)+'. '+stage.name);
   await changeSetting(h,phone,'Job',jobs[7] ?? '',jobs);
   const teamsEnabled = /^On\b/.test(await settingRow(h,'Teams').locator('dd').innerText());
   if (teamsEnabled !== versus) await tvAction(h,phone,'Teams');

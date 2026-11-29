@@ -1,3 +1,4 @@
+import stages from './games/lift-lobby/src/stages.json';
 import { expect, it } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -5,7 +6,7 @@ import { chromium } from 'playwright';
 import preact from '@preact/preset-vite';
 import { build } from 'vite';
 
-it('LL-004 shows eight named jobs and follows the selected setting at both TV sizes', async () => {
+it('LL-004 shows every named job and follows the selected setting at both TV sizes', async () => {
   const path = (file:string) => fileURLToPath(new URL(file,import.meta.url));
   const fixture = path('./lift-job-board.fixture.tsx');
   const result = await build({ configFile:false, plugins:[preact(), {
@@ -39,10 +40,10 @@ it('LL-004 shows eight named jobs and follows the selected setting at both TV si
       await page.setViewportSize({width,height});
       await page.evaluate(width=>{document.documentElement.style.setProperty('--screen-scale',String(width/1920));},width);
       const cards=page.locator('.ll-job-card');
-      await expect.poll(()=>cards.count()).toBe(8);
-      for(const stage of [1,8]) {
-        await page.evaluate(n=>{(Reflect.get(window,'selectJob') as (v:number)=>void)(n);},stage);
-        expect(await page.locator('.ll-job-card[aria-current=true]').innerText()).toBe(stage===1 ? '1. First Flat':'8. The Last Lorry');
+      await expect.poll(()=>cards.count()).toBe(stages.length);
+      for(const stage of stages) {
+        await page.evaluate(n=>{(Reflect.get(window,'selectJob') as (v:number)=>void)(n);},stage.id);
+        expect(await page.locator('.ll-job-card[aria-current=true]').innerText()).toBe(String(stage.id)+'. '+stage.name);
       }
       const visible=await cards.evaluateAll(nodes=>nodes.every(node=>{
         const box=node.getBoundingClientRect(),photo=node.querySelector('img')?.getBoundingClientRect();
