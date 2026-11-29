@@ -331,11 +331,14 @@ it('TR-054 Play again restarts the real cached registration with the played leve
     const index = view().levelSelect?.index ?? -1;
     adapter.buffer.receive('seat-1', 1, WIRE_BUTTON.faceRight, [0, 0, 0, 0]); frame?.(17);
     await vi.waitFor(() => { expect(view().phase).toBe('pick'); expect(view().levelSelect).toBeUndefined(); });
+    expect(adapter.inGamePhase('tabao-rush', 'pick')).toBe(true);
+    expect(adapter.inGamePhase('lift-lobby', 'pick')).toBe(false);
     const level = view().roundLevelId;
     adapter.command('quit', 'seat-1');
     adapter.stop();
     await adapter.start('tabao-rush', room);
     expect(view().phase).toBe('level-select');
+    expect(adapter.inGamePhase('tabao-rush', 'pick')).toBe(false);
     expect(view().levelSelect?.index).toBe(index);
     const { LEVELS } = await import('../../../games/tabao-rush/src/levels/catalogue');
     expect(LEVELS[index]?.id).toBe(level);
