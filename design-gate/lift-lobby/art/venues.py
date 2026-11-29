@@ -157,6 +157,7 @@ def garland(x,y,z,w,colors):
 
 
 PALETTES = {
+    9:('9CC9BA','B55B40','C3A385','439C91'), 10:('F4DBAF','7DA79A','A2BE81','AD8470'),
     1:('F7B88D','D57962','A8BF77','5B9E98'), 2:('FFD69D','218D8C','BA9473','D47856'),
     3:('C2DCB9','477B83','8BACA4','427888'), 4:('F2B56F','A85E41','CA9B71','A95040'),
     5:('A3D3CA','337D8C','A6BFB4','416F83'), 6:('F6C6AE','B97787','8FA885','AD747B'),
@@ -385,7 +386,7 @@ def obstacle(r,s):
 def truck_geometry(r,s):
     """Open bed faces the camera. Cargo lands on the single authored deck rectangle."""
     x,y=r['x']+r['w']/2,r['y']+r['h']/2;w,d=r['w'],r['h']
-    orange=['DF7146','BA694C','D58237','CF6341','C99047','C5805B','AD664F','D58140'][s-1]
+    orange=['DF7146','BA694C','D58237','CF6341','C99047','C5805B','AD664F','D58140','478D8A','CA795A'][s-1]
     for side in [-1,1]:
         block('deck outline',x,y+side*(d*.5+.045),.18,w+.12,.11,.31,'314E59')
     block('undercarriage',x+.43,y,.14,w+.70,d*.86,.28,'324B55',.07)
@@ -438,10 +439,17 @@ def truck_geometry(r,s):
 def architecture(stage):
     from districts import suburb, surroundings, decorate_wing, fitted, core_frontage
     s=stage['id']
-    suburb(s,stage['field'])
-    surroundings(stage)
-    rooms(s)
-    core_frontage(stage)
+    from neighbourhood import new_exterior, new_loading_floor, street_installation, workshop_relief
+    if s > 8:
+        new_exterior(stage)
+        new_loading_floor(stage)
+    else:
+        suburb(s,stage['field'])
+        surroundings(stage)
+        rooms(s)
+        core_frontage(stage)
+        street_installation(stage)
+        workshop_relief(stage)
     decorate_wing(stage)
     for r in stage['walls']:
         if r['tag'].startswith('venue-'):

@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {getStage} from '../src/stages';
+import {getStage,STAGES} from '../src/stages';
 import {requiredJobMeshes} from './artwork';
 import {initLift} from '../src/rules';
 import {makeLandmark} from './venue-motion';
@@ -18,9 +18,9 @@ function shot(id:number) {
     return [...q].map(([mesh,batch])=>({mesh,instances:Array.from(batch.data.subarray(0,batch.count*20))}));
   };
 }
-it('animates eight distinct workshops, freezes each for reduced motion and deterministically seeks',()=>{
+it('animates every campaign workshop, freezes each for reduced motion and deterministically seeks',()=>{
   const signatures=new Set<string>();
-  for(let id=1;id<=8;id++) {
+  for(const {id} of STAGES) {
     const frame=shot(id),first=frame(0,false),later=frame(72,false);
     expect(later).not.toEqual(first);
     expect(frame(0,false)).toEqual(first);
@@ -34,7 +34,7 @@ it('animates eight distinct workshops, freezes each for reduced motion and deter
       expect(Math.max(...mesh.indices),key).toBeLessThan(mesh.vertices.byteLength/12);
     }
   }
-  expect(signatures.size).toBe(8);
+  expect(signatures.size).toBe(STAGES.length);
 });
 it('fits ground, work surfaces and roofline in the local shadow map on opposite ends of a large site',()=>{
   const field={x:-18,y:-13,w:42,h:44},{matrix,slopeX,slopeY}=stageSun(field);

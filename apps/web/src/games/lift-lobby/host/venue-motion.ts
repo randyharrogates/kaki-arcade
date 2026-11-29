@@ -143,7 +143,40 @@ function opera(part:Part,t:number,delivered:number,total:number) {
   part(drum,0,-.15,.75+.66*open,.23,.23,.027,brass,0,0,across);
 }
 
-const workshops=[laundry,roastery,mailroom,satay,printShop,bridal,washBay,opera] as const;
+function dishReturn(part:Part,t:number) {
+  part(block,0,0,.20,1.1,.35,.18,steel);
+  part(block,0,0,.40,1.09,.32,.022,ink);
+  for(const side of [-1,1]) {
+    part(block,side*.48,0,.72,.045,.35,.31,jade);
+    part(block,side*.49,.31,.72,.047,.031,.24,teal);
+  }
+  part(block,0,0,1.02,.52,.35,.06,steel);
+  part(block,0,.31,.86,.49,.033,.13,teal);
+  // The loaded plate rack enters the spray hood, disappears and re-emerges at the exit.
+  for(let i=0;i<8;i++) {
+    const position=((t/168+i/8)%1)*2-.99;
+    const exposed=Math.min(1,(1-Math.abs(position))*13);
+    part(drum,position,0,.45,.19,.19,.023,paper,0,across*exposed);
+  }
+  part(round,.33,.354,.91,.032,.013,.031,Math.sin(t*.04)>.4?brass:jade);
+}
+
+function washer(part:Part,t:number) {
+  part(block,0,0,.64,.68,.38,.64,paper);
+  part(block,0,.377,1.12,.63,.014,.106,steel);
+  part(block,-.34,.395,1.13,.18,.010,.055,teal);
+  part(drum,.36,.391,1.13,.064,.064,.014,ink,0,0,across);
+  const yaw=t*.036+.55*Math.sin(t*.014);
+  part(drum,0,.372,.57,.398,.398,.027,ink,0,0,across);
+  part(drum,0,.399,.57,.332,.332,.009,teal,0,0,across);
+  for(let j=0;j<3;j++) {
+    const angle=yaw+j*tau/3;
+    part(round,.19*Math.cos(angle),.406,.57+.19*Math.sin(angle),.116,.009,.081,
+      j===0?ivory:j===1?jade:rose,0,-angle);
+  }
+}
+
+const workshops=[laundry,roastery,mailroom,satay,printShop,bridal,washBay,opera,dishReturn,washer] as const;
 export function makeLandmark(q:Queue,id:number,anchor:Landmark) {
   const workshop=workshops[id-1],part=mount(q,anchor);
   return (arena:Arena,tick:number,reduced:boolean)=>{

@@ -8,6 +8,8 @@ from venues import block, disc, dot, line, pane, slab, stick, backdrop, garland
 
 # Material pairs are specific to each site. Each room also has its own floor treatment.
 SURFACES = {
+    9: [('87B7A8','618F86'),('D9B68D','AA8A72'),('84B4BF','548793'),('E7CEAC','B6968D'),('ABC5C9','739899')],
+    10:[('A2BFB3','779888'),('D7AB83','B08870'),('ABC7B2','80A4A0'),('DBBC8E','BB996F'),('B4C4A6','849D8E'),('DFB6A7','A97D70')],
     1: [('F6CF9D','BE9169'),('99C3AA','70A18E'),('E3B9A0','C99880'),('F4D6AC','DBB98F')],
     2: [('639D97','D1C392'),('BB8967','A87858'),('D1AF7F','317978'),('F3DAB5','D7BB9C')],
     3: [('85A6AA','5C7982'),('B4CBBF','89ABA2'),('D4BE9F','A28E76'),('D6D9C8','A8B6AA')],
@@ -151,7 +153,7 @@ def suburb(s, field):
 
 def room_floor(stage, room, index, pattern):
     x,y,w,d = (room[k] for k in ('x','y','w','h'))
-    base,detail=SURFACES[stage][index%4]
+    base,detail=SURFACES[stage][index%len(SURFACES[stage])]
     slab(room['name']+' finish',x,y,w,d,base,.024,.046)
     cx,cy=x+w/2,y+d/2
     if pattern=='timber':
@@ -191,6 +193,7 @@ def room_floor(stage, room, index, pattern):
                 block('terrazzo chip',x+.94+k*1.7,y+.85+j*1.7,.056,.10,.10,.01,'E2CDB6',0,.4)
 
 FINISHES={
+    9:('tile','tile','mosaic','terrazzo','freight'), 10:('tile','timber','carpet','timber','terrazzo','mosaic'),
     1:('tile','runner','timber'), 2:('mosaic','tile','timber','terrazzo'),
     3:('freight','mosaic','terrazzo','tile'), 4:('tile','mosaic','timber','tile'),
     5:('terrazzo','timber','carpet','tile'), 6:('runner','tile','mosaic','timber'),
@@ -198,6 +201,7 @@ FINISHES={
 }
 # wall colour, footing, contrasting joinery, skyline stone
 WALLS={
+    9:('90B7AB','326963','CA8063','EEDAB0'), 10:('E9D3AF','7A9787','A5806A','F8E3BD'),
     1:('F3C6A1','66958B','97BEA8','EFE1BD'), 2:('72AF9F','4E736A','DEB479','EFD0A2'),
     3:('ADC7BD','51717A','5D9594','D5D7BD'), 4:('C48E64','875642','D45F48','F8D091'),
     5:('8BB9BD','42596B','637695','C7DADC'), 6:('EDC4BE','976A7B','8FA98B','F3DCAD'),
@@ -267,6 +271,9 @@ def fitted(stage, rect):
             block('cutaway panel',xx-length/2+.68+j*1.35,yy,high*.48,.99,d+.04,high*.47,accent,.026)
 
 def back_elevation(n,x,y,width,h,accent,room):
+    if n>8:
+        from neighbourhood import elevation
+        return elevation(n,x,y,width,h,room)
     bays=max(1,int(width/2.45))
     for b in range(bays):
         xx=x+width*((b+.5)/bays-.5)
@@ -357,6 +364,9 @@ def back_elevation(n,x,y,width,h,accent,room):
             dot('round carved applique',xx,y+.16,h*.60,.115,.035,.115,'EAC684')
 
 def builtins(stage,i,x,y,w,d):
+    if stage>8:
+        from neighbourhood import cabinet
+        return cabinet(stage,i,x,y,w,d)
     body=('E1AA7C','8C6853','658182','A97B56','667983','BD9793','657D82','8B6773')[stage-1]
     block('fitted base',x,y,.32,w,d,.64,body,.035)
     block('fitted counter edge',x,y,.656,w+.02,d+.02,.072,'E4CAA0',.022)
@@ -529,6 +539,9 @@ def surroundings(stage):
                 for k in (-1,1):block('chest binding',x+k*.48,y,.20,.07,.75,.76,'D8B48B')
 
 def display(stage,index,x,y,w,d):
+    if stage>8:
+        from neighbourhood import room_display
+        return room_display(stage,index,x,y,w,d)
     """Furniture silhouettes consume the corresponding real obstacle's footprint."""
     def rect(name,dx,dy,z,width,depth,h,color,bevel=.035,yaw=0):
         block(name,x+dx*w,y+dy*d,z,width*w,depth*d,h,color,bevel,yaw)

@@ -1,4 +1,5 @@
-"""Paint a transparent manifest contact sheet from the eight shipped Blender meshes."""
+"""Paint a transparent manifest contact sheet from the shipped Blender meshes."""
+import json
 import struct
 from pathlib import Path
 
@@ -34,7 +35,8 @@ def icon(path):
         draw.polygon([tuple(v) for v in projection[face]],fill=tuple(rgb)+(255,))
     return image
 
-atlas=Image.new('RGBA',(SIDE*8,SIDE))
-for i in range(8):
-    atlas.paste(icon(GAME/f'host/meshes/venue-cargo-{i+1}.bin'),(SIDE*i,0))
-atlas.resize((8*112,112),Image.Resampling.LANCZOS).save(GAME/'host/art/venue-cargo.webp',lossless=True)
+stages=json.loads((GAME/'src/stages.json').read_text())
+atlas=Image.new('RGBA',(SIDE*len(stages),SIDE))
+for i,stage in enumerate(stages):
+    atlas.paste(icon(GAME/f'host/meshes/venue-cargo-{stage["id"]}.bin'),(SIDE*i,0))
+atlas.resize((len(stages)*112,112),Image.Resampling.LANCZOS).save(GAME/'host/art/venue-cargo.webp',lossless=True)
