@@ -1,9 +1,11 @@
 import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../src/traffic';
+import { fallHazard } from '../src/falls';
 import { secretDoor } from '../src/secret-rooms';
 import { staircase } from '../src/stairs';
 import type { Stage } from '../src/stages';
 import type { Arena } from '../src/types';
 import { add, type Queue } from './gpu';
+import { lowerYard } from './floor-opening';
 import { makeServiceEquipment } from './service-equipment';
 import { makeTransforms, type Vector } from './transforms';
 
@@ -40,6 +42,69 @@ function addLane(q:Queue,route:TrafficRoute) {
   }
   for(const [tip,sign] of [[start,1],[end,-1]] as const) for(const side of [-1,1])
     f.bar(tip,side*margin*.70,paintZ+.011,tip+.28*sign,0,paintZ+.011,.049,cream);
+}
+
+function addDrop(q:Queue,job:Stage) {
+  const hazard=fallHazard(job);
+  if(!hazard) return;
+  const {rect,depth}=hazard,hx=rect.w/2,hy=rect.h/2,pit=hazard.kind==='pit';
+  const surface=frame(q,fixed,rect.x+hx,rect.y+hy,1,0);
+  const shadow:Vector=[.075,.10,.13],concrete:Vector=[.33,.40,.43],timber:Vector=[.39,.23,.17];
+  if(!pit && hazard.openCorner) {
+    const world=frame(q,fixed,0,0,1,0),cx=rect.x+hx,cy=rect.y+hy,corner=hazard.openCorner;
+    const bed:Vector=[.30,.37,.35],beam:Vector=[.32,.22,.17];
+    // Picture a loading platform with the near corner torn away. The lower work yard runs
+    // out through that corner; it has no front or side wall across its open mouth.
+    const areas=lowerYard(job);
+    for(const area of [rect,...areas]) {
+      const x=area.x+area.w/2, y=area.y+area.h/2;
+      world.box(x,y,-depth-.04,area.w/2,area.h/2,.04,bed);
+    }
+    function deckEdge(ax:number,ay:number,bx:number,by:number) {
+      const length=Math.hypot(bx-ax,by-ay);
+      if(length<=0) return;
+      const edge=frame(q,fixed,ax,ay,(bx-ax)/length,(by-ay)/length);
+      edge.box(length/2,0,-.13,length/2,.085,.21,timber);
+      edge.box(length/2,0,.095,length/2,.12,.034,cream);
+      const spans=Math.max(1,Math.round(length/1.35));
+      for(let i=0;i<=spans;i++){
+        const x=i*length/spans;
+        edge.box(x,0,-depth/2,.072,.10,depth/2,beam);
+        if(i<spans) edge.bar(x,0,-.44,x+length/spans,0,-depth+.18,.064,wood);
+      }
+      edge.box(length/2,0,-depth*.66,length/2,.057,.055,wood);
+    }
+    const right=cx+hx,bottom=cy+hy;
+    deckEdge(rect.x,rect.y,right,rect.y);
+    deckEdge(right,rect.y,right,bottom);
+    deckEdge(rect.x,rect.y,rect.x,corner.y);
+    deckEdge(right,bottom,corner.x,bottom);
+    // Thin ends of the surviving platform continue along the building's outdoor walls.
+    const apron=areas[0];
+    if(apron) deckEdge(apron.x,corner.y,rect.x,corner.y);
+    const boulevard=areas[1];
+    if(boulevard) deckEdge(corner.x,bottom,corner.x,Math.min(job.field.y+job.field.h,boulevard.y+boulevard.h));
+    // Low sleepers cast shadows on the yard floor below the overhanging timbers.
+    for(const x of [-.9,.2,1.3]) surface.box(x,-.14,-depth+.074,.083,hy*.58,.072,beam);
+    return;
+  }
+  surface.box(0,0,-depth-.04,hx,hy,.04,shadow);
+  for(const sign of [-1,1]) {
+    surface.box(sign*(hx+.028),0,-depth/2,.028,hy,depth/2,concrete);
+    surface.box(0,sign*(hy+.028),-depth/2,hx+.056,.028,depth/2,concrete);
+    surface.box(sign*(hx+.035),0,.047,.10,hy+.13,.063,ink);
+    surface.box(0,sign*(hy+.035),.047,hx-.066,.10,.063,ink);
+    for(let i=0;i<5;i++){
+      surface.box(sign*(hx+.035),(i-2)*hy*.41,.118,.09,hy*.102,.012,amber);
+      surface.box((i-2)*hx*.40,sign*(hy+.035),.118,hx*.095,.09,.012,amber);
+    }
+    for(const level of [.40,.72]) {
+      surface.box(sign*(hx-.025),0,-depth*level,.045,hy,.042,ink);
+      surface.box(0,sign*(hy-.025),-depth*level,hx-.065,.045,.042,ink);
+    }
+  }
+  for(let i=0;i<7;i++) surface.box((i-3)*hx*.24,0,-depth+.03,.031,hy*.66,.035,zinc);
+  surface.bar(-hx+.12,-hy+.12,-.32,-hx+.12,-hy+.12,-depth+.18,.083,rust);
 }
 
 function addStaircase(q:Queue,job:Stage) {
@@ -214,6 +279,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   const routes=trafficRoutes(job);
   for(const route of routes) addLane(scenery,route);
   addStaircase(scenery,job);
+  addDrop(scenery,job);
   const reveal=secretPassage(job,solid);
   const equipment=makeServiceEquipment(scenery,solid,job);
   return (arena:Arena,tick:number,reduced=false)=>{

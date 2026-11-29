@@ -1,3 +1,4 @@
+import { solidFloorPieces } from './fall-sites';
 import { stairHeight } from './stairs';
 import { workshopSolids } from './workshop-solids';
 import { bodyOf, inside, overlaps } from './geometry';
@@ -29,9 +30,9 @@ const stageSolids = new WeakMap<Stage, Solid[]>();
 export function obstacles(stage: Stage) {
   const cached=stageSolids.get(stage);
   if(cached) return cached;
-  const solids:Solid[]=stage.walls.map(r=>({...bodyOf(r),height:r.height ?? (
+  const solids:Solid[]=stage.walls.flatMap(r=>solidFloorPieces(r,stage).map(piece=>({...bodyOf(piece),height:r.height ?? (
     stage.id===7 && r.tag==='shelf' ? 1.63 : stage.id===4 && r.tag==='counter' ? 1.29 :
-    fixtures[r.tag] ?? (r.w<r.h ? 1.40 : .96))}));
+    fixtures[r.tag] ?? (r.w<r.h ? 1.40 : .96))})));
   solids.push(...workshopSolids(stage));
   stageSolids.set(stage,solids);
   return solids;
@@ -81,7 +82,7 @@ function outsideFootprint(stage:Stage) {
     const right=xs[column+1],bottom=ys[row+1];
     if(right===undefined || bottom===undefined)continue;
     if(!stage.rooms.some(r=>r.x<=x && right<=r.x+r.w && r.y<=y && bottom<=r.y+r.h))
-      gaps.push({x:(x+right)/2,y:(y+bottom)/2,w:right-x,h:bottom-y,angle:0});
+      gaps.push(...solidFloorPieces({x,y,w:right-x,h:bottom-y,tag:'outside'},stage).map(bodyOf));
   }
   outsideRooms.set(stage,gaps);
   return gaps;

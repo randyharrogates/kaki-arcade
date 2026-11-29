@@ -1,6 +1,7 @@
 /** Run from the checkout after exporting the Blender models.
  * node tools/lift-lobby/stage-photos.ts <scratch-output-directory>
  * Pass --routes for two traffic positions per job plus the staircase/landing.
+ * Pass --falls for close-ups and a gameplay-sized race pane from recorded controller inputs.
  * The board and gallery show the whole floor and lorry. Companion close-ups show
  * the location's own workshop, including its moving installation and cargo.
  */
@@ -15,7 +16,7 @@ import {chromium,type Page} from 'playwright';
 
 import jobs from '../../apps/web/src/games/lift-lobby/src/stages.json' with {type:'json'};
 
-type Shot='stage'|'workshop'|'traffic-start'|'traffic-crossing'|'stairs'|'hidden-door'|'secret-room'|'equipment';
+type Shot='stage'|'workshop'|'traffic-start'|'traffic-crossing'|'stairs'|'hidden-door'|'secret-room'|'equipment'|'fall-edge'|'fall-drop'|'fall-bottom'|'fall-return'|'fall-split';
 interface Studio {photograph(id:number,shot:Shot,lower?:boolean):Promise<boolean>}
 
 const root=process.cwd(), destination=process.argv[2];
@@ -30,6 +31,10 @@ await writeFile(join(scratch,'index.html'),`<!doctype html><meta charset="utf-8"
 <script type="module">
 import {makeScene} from '${src}/host/scene';
 import {prepareArt} from '${src}/host/artwork';
+import {FALL_TICKS,fallHazard} from '${src}/src/falls';
+import fallRoutes from '${src}/src/fall-routes.fixture.json';
+import {recordedFrames} from '${join(root,'tools/lift-lobby/replay')}';
+import {followCrew} from '${src}/host/follow-camera';
 import {getStage} from '${src}/src/stages';
 import {initLift,advanceLift} from '${src}/src/rules';
 import {trafficRoutes} from '${src}/src/traffic';
@@ -42,7 +47,8 @@ import {roomCamera,clipMatrix} from '${src}/host/transforms';
 window.photograph=async(id,shot,lower=false)=>{
   const portrait=shot!=='stage';
   const stage=getStage(id),field=stage.field;
-  const members=Array.from({length:4},(_,i)=>({id:'crew'+i,name:'Mover',seat:i+1,team:0,colour:'seat-'+(i+1)}));
+  const replay=shot.startsWith('fall-');
+  const members=replay ? [{id:'p1',name:'Mover',seat:1,colour:'seat-1'}] : Array.from({length:4},(_,i)=>({id:'crew'+i,name:'Mover',seat:i+1,team:0,colour:'seat-'+(i+1)}));
   let state=initLift(members,{stage:id},false,{},0);
   const camera=roomCamera();
   const detail={x:stage.landmark.x-2.1,y:stage.landmark.y-2.0,w:6.7,h:5.5};
@@ -72,6 +78,29 @@ window.photograph=async(id,shot,lower=false)=>{
     regions=[{x:area.x-1.7,y:area.y-1.7,w:area.w+3.4,h:area.h+3.4}];
     runEquipment(stage,id===5?printControl:drainControl,state.arenas[0],30);
   }
+  let follow;
+  if(replay) {
+    const hazard=fallHazard(stage),route=fallRoutes.find(r=>r.stage===id);
+    if(!hazard || !route) return false;
+    const r=hazard.rect, margin=1.45;
+    regions=[{x:r.x-margin,y:r.y-margin,w:r.w+2*margin,h:r.h+2*margin}];
+    const track=followCrew(false,field,true);
+    let since,found=false;
+    for(const frames of recordedFrames(route)) {
+      const previous=state;
+      state=advanceLift(state,createTick({frames}));
+      const arena=state.arenas[0];
+      follow=track(arena,state.tick);
+      const actor=hazard.kind==='pit'?arena.items.find(i=>i.fall):arena.movers[0];
+      if(actor?.fall && since===undefined) since=state.tick;
+      if(since===undefined) continue;
+      const age=state.tick-since;
+      if(shot==='fall-edge') {state=previous;found=true;break;}
+      if((shot==='fall-drop'||shot==='fall-split') && age===14 || shot==='fall-bottom' && age===40 ||
+          shot==='fall-return' && age===FALL_TICKS) {found=true;break;}
+    }
+    if(!found) throw Error('Recorded fall missing for '+id+' '+shot);
+  }
   const points=regions.flatMap(r=>[r.x,r.x+r.w].flatMap(x=>[r.y,r.y+r.h].flatMap(y=>[0,2.45].map(z=>({x,y,z})))));
   const dot=(axis,p)=>axis[0]*p.x+axis[1]*p.y+axis[2]*p.z;
   const extent=axis=>{const p=points.map(v=>dot(axis,v));return [Math.min(...p),Math.max(...p)]};
@@ -81,8 +110,9 @@ window.photograph=async(id,shot,lower=false)=>{
   for(const [i,k] of ['x','y','z'].entries())center[k]+=camera.right[i]*dx+camera.up[i]*dy;
   const half=Math.max((r-l)/2,(t-b)*8/9)*(portrait?1.07:1.055);
   camera.matrix=clipMatrix(camera.right,camera.up,camera.eye,center,half,half*9/16,100);
-  const draw=makeScene(document.querySelector('canvas'),await prepareArt(id),id,lower,false,camera);
-  draw(state.arenas[0],shot.startsWith('traffic')?state.tick:42);
+  if(shot==='fall-split') camera.matrix=follow;
+  const draw=makeScene(document.querySelector('canvas'),await prepareArt(id),id,lower,shot==='fall-split'?'quadrant':false,camera);
+  draw(state.arenas[0],shot.startsWith('traffic')||replay?state.tick:42);
   return true;
 };
 </script>`);
@@ -99,9 +129,12 @@ async function openStudio(page:Page) {
   await page.goto('http://photo.local');await page.waitForFunction(()=>typeof (globalThis as unknown as Studio).photograph==='function');
 }
 try {
-  const shots:Shot[]=process.argv.includes('--routes') ? ['traffic-start','traffic-crossing','stairs','hidden-door','secret-room','equipment'] : ['stage','workshop'];
-  for(const {id} of jobs) for(const shot of shots) {
-    const page=await browser.newPage({viewport:{width:1600,height:900}});
+  const falls=process.argv.includes('--falls');
+  const jobsToDraw=falls?jobs.filter(job=>job.id===7||job.id===8):jobs;
+  const shots:Shot[]=falls ? ['fall-edge','fall-drop','fall-bottom','fall-return','fall-split'] : process.argv.includes('--routes') ? ['traffic-start','traffic-crossing','stairs','hidden-door','secret-room','equipment'] : ['stage','workshop'];
+  for(const {id} of jobsToDraw) for(const shot of shots) {
+    const viewport=shot==='fall-split'?{width:640,height:360}:{width:1600,height:900};
+    const page=await browser.newPage({viewport});
     try {
       await openStudio(page);
       const available=await page.evaluate(({id,shot})=>(globalThis as unknown as Studio).photograph(id,shot),{id,shot});

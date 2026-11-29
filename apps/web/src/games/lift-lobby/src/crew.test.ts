@@ -58,6 +58,15 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     const next=advanceLift(state,createTick({frames:new Map([['p3',{axes:[1,0,0,0],held:0,pressed:1<<BUTTON.FACE_RIGHT,released:0,seq:0,age:0}]])}));
     expect(next.arenas[0]?.movers.map(m=>m.characterIndex)).toEqual([4,3]);
   });
+  it.each([7,8])('starts a fresh record for fall course %i and preserves prior times',stage=>{
+    const best = {ticks:2400,medal:'gold',challenge:true};
+    const previous = {['v4:'+String(stage)+':coop:1']:best};
+    const fresh = initLift(actors(1),{stage},false,previous);
+    expect(fresh.previous).toEqual(previous);
+    expect(fresh.arenas[0]?.bestTicks).toBeNull();
+    const current = initLift(actors(1),{stage},false,{...previous,['v5:'+String(stage)+':coop:1']:best});
+    expect(current.arenas[0]?.bestTicks).toBe(2400);
+  });
   it('preserves old saves and resumes old jobs without opening a crew picker halfway through play',()=>{
     const saved={'3:coop:1':{ticks:300,medal:'gold',challenge:true},'v2:3:coop:1':{ticks:600,medal:'gold',challenge:true},'v3:3:coop:1':{ticks:900,medal:'gold',challenge:true}};
     const state=setup(1,false,saved);

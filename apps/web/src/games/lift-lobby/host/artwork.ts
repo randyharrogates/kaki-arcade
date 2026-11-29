@@ -1,3 +1,5 @@
+import { cutFloorOpening, lowerYard } from './floor-opening';
+import { fallHazard } from '../src/falls';
 import { prepareVenueMeshes } from './venue-mesh';
 import { gameCamera } from './transforms';
 import manifest from './art/manifest.json';
@@ -29,7 +31,12 @@ function mesh(name:string) {
   if (!url) throw new Error('Missing Lift Lobby mesh: '+name);
   const pending=fetch(url).then(async response=>{
     if (!response.ok) throw new Error('Cannot load '+name+' ('+String(response.status)+')');
-    return decodeMesh(await response.arrayBuffer());
+    const decoded=decodeMesh(await response.arrayBuffer());
+    const venue=/^stage-(\d+)$/.exec(name);
+    if(!venue) return decoded;
+    const job=getStage(Number(venue[1])),opening=fallHazard(job);
+    if(!opening) return decoded;
+    return [opening.rect,...lowerYard(job)].reduce(cutFloorOpening,decoded);
   }).catch((error:unknown)=>{meshCache.delete(name);throw error;});
   meshCache.set(name,pending);
   return pending;

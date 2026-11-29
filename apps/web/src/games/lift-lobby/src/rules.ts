@@ -1,3 +1,4 @@
+import { fallHazard, stepFalls, type Fall } from './falls';
 import { skillDelivery, skillHint } from './skill-deliveries';
 import { secretAction, secretDoor } from './secret-rooms';
 import { nextTraffic, trafficSolids, type TrafficTiming } from './traffic';
@@ -22,6 +23,7 @@ export interface LiftSettings {
 }
 export interface Mover extends PlayerInfo, Point {
   z?: number;
+  fall?: Fall;
   characterIndex?: number;
   controlRevision?: number;
   angle: number;
@@ -33,6 +35,7 @@ export interface Mover extends PlayerInfo, Point {
   hintRevision: number;
 }
 export interface Load extends Body {
+  fall?: Fall;
   signature?:boolean;
   usedLift?:boolean;
   thrown?:boolean;
@@ -89,7 +92,7 @@ export interface Best extends Record<string, string | number | boolean> {
 }
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
-  courseVersion?:2|3|4;
+  courseVersion?:2|3|4|5;
   previous: LiftRecord;
 }
 export interface CrewSave { records: LiftRecord; characters: number[] }
@@ -100,12 +103,12 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[234]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[2345]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4,arenas:readonly Arena[]) {
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5,arenas:readonly Arena[]) {
   const prefix=version===1?'':'v'+String(version)+':';
   if (mode==='versus' && arenas.length>2) {
     const manifestCrew=Math.max(...arenas.map(a=>a.startingCrew));
@@ -120,7 +123,7 @@ function blocker(body: Solid, stage: Stage, arena: Arena, except: number) {
   return offPlanContact(body,stage) ?? obstacles(stage).find(w=>intersects(body,w))
     ?? trafficSolids(stage,arena).find(w=>intersects(body,w))
     ?? (stage.fold && !arena.folded && intersects(body,{...bodyOf(stage.fold),height:.96}) ? bodyOf(stage.fold) : undefined)
-    ?? arena.items.find(i=>i.id!==except && !i.delivered && intersects(body,i));
+    ?? arena.items.find(i=>i.id!==except && !i.delivered && !i.fall && intersects(body,i));
 }
 function clear(body: Solid, stage: Stage, arena: Arena, except = -1) {
   return insideField(body,stage.field) && !blocker(body,stage,arena,except);
@@ -129,7 +132,8 @@ function person(p: Point & {z?:number}): Solid { return { ...p, w: RADIUS * 2, h
 // Find the highest surface below a footprint. A downward sweep cannot skip a shelf or another load.
 function support(item:Load,stage:Stage,arena:Arena) {
   const bottom=verticalSpan(item).lo;
-  const floor=floorHeight(item,stage);
+  const hole=fallHazard(stage);
+  const floor=hole && pointInside(item,hole.rect) ? -hole.depth : floorHeight(item,stage);
   let travel=Math.max(0,bottom-floor);
   let surface: Solid | undefined;
   const moving=collisionParts(item);
@@ -143,7 +147,7 @@ function support(item:Load,stage:Stage,arena:Arena) {
   for(const fixed of obstacles(stage)) consider(fixed);
   for(const cart of trafficSolids(stage,arena)) consider(cart);
   if(stage.fold&&!arena.folded) consider({...bodyOf(stage.fold),height:.96});
-  for(const other of arena.items) if(other.id!==item.id&&!other.delivered) consider(other);
+  for(const other of arena.items) if(other.id!==item.id&&!other.delivered&&!other.fall) consider(other);
   return {top:Math.max(floor,bottom-travel),surface};
 }
 function lowerToSupport(item:Load,stage:Stage,arena:Arena) {
@@ -195,10 +199,11 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
+  const courseVersion = fallHazard(stage) ? 5 : 4;
   for (const arena of arenas) {
-    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,4,arenas)]?.ticks ?? null;
+    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }
-  return { courseVersion:4, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
+  return { courseVersion, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
 }
 function detach(mover: Mover, arena: Arena) {
   if (mover.holding === null)
@@ -283,12 +288,12 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
 function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
   let best: Load | undefined, distance = 1.02;
   for (const item of arena.items) {
-    if (item.delivered || item.lowering) continue;
+    if (item.delivered || item.lowering || item.fall) continue;
     const handleHeight = gripPoint3D(item,mover).z - (mover.z ?? 0);
     if (handleHeight < -.35 || handleHeight > 1.80 || (stage.id === 6 && item.kind === 'piano' && arena.items.some(i => i.kind === 'table' && !i.delivered)))
       continue;
     // Empty the top of a stack before lifting its base through the upper load.
-    if (arena.items.some(other=>other.id!==item.id && !other.delivered && !other.holders.length && other.z>.001 &&
+    if (arena.items.some(other=>other.id!==item.id && !other.delivered && !other.fall && !other.holders.length && other.z>.001 &&
       collisionParts(item).some(part=>collisionParts(other).some(body=>descentContact(body,part,0)!==undefined)))) continue;
     const heavy = FURNITURE[item.kind].heavy;
     if (item.holders.length >= (heavy ? 2 : 1))
@@ -371,7 +376,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     }
     else {
       const target = nearest(mover, arena, stage);
-      const touched=target ?? arena.items.find(i=>!i.delivered && distanceToBody(mover,i)<1.02);
+      const touched=target ?? arena.items.find(i=>!i.delivered && !i.fall && distanceToBody(mover,i)<1.02);
       const handle=touched ? gripPoint(touched,mover) : {...mover,end:0 as const};
       signal(arena,tick,'reach',handle,mover.id,touched?.id??null,handle.end);
       if (!target) signal(arena,tick,'miss',handle,mover.id,touched?.id??null,handle.end);
@@ -442,7 +447,7 @@ function walkClear(from: Point, to: Point, stage: Stage, arena: Arena) {
     || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
   const prior=person({...from,z:floorHeight(from,stage)});
   return arena.items.every(item=>{
-    if (item.delivered || !intersects(next,item)) return true;
+    if (item.delivered || item.fall || !intersects(next,item)) return true;
     if (!intersects(prior,item)) return false;
     const local = (p: Point) => {
       const dx=p.x-item.x,dy=p.y-item.y,c=Math.cos(item.angle),s=Math.sin(item.angle);
@@ -643,14 +648,14 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   const traffic=nextTraffic(old,stage,tick);
   const trafficFrame={...old,...(traffic ? {traffic} : {}),trafficTick:tick};
   const hasInput = old.movers.some(mover => {
-    if (mover.connected === inputs.disconnected.includes(mover.id))
+    if (mover.fall || mover.connected === inputs.disconnected.includes(mover.id))
       return true;
     const frame = inputs.frames.get(mover.id);
     return frame && mover.connected && (frame.pressed || frame.held || axis(inputs, mover) !== still);
   });
   if (tick > 1 && tick !== old.equipmentUntil && !hasInput && !old.items.some(item => {
     if(item.delivered) return false;
-    if(item.lowering || item.vx || item.vy || item.vz || item.pitch || item.roll || dispatching(item,stage,old,tick)) return true;
+    if(item.fall || item.lowering || item.vx || item.vy || item.vz || item.pitch || item.roll || dispatching(item,stage,old,tick)) return true;
     const mode=carryMode(old,item);
     if(mode==='dolly'||mode==='carried') {
       const target=floorHeight(item,stage)+(FURNITURE[item.kind].heavy ? .27 : .51);
@@ -664,6 +669,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     const connected=!inputs.disconnected.includes(mover.id);
     if(connected && !mover.connected) {mover.rejoinedAt=tick;mover.hintRevision++;}
     mover.connected=connected;
+    if (mover.fall) continue;
     if (!mover.connected) {
       if (mover.holding !== null) {
         const item = arena.items[mover.holding];
@@ -685,7 +691,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     mover.z=floorHeight(mover,stage);
   }
   for (const item of arena.items) {
-    if (item.delivered)
+    if (item.delivered || item.fall)
       continue;
     if(item.lowering) {delete item.snag;lowerHeld(item,arena,stage,tick);continue;}
     if (item.holders.length) {
@@ -702,6 +708,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     if (stage.wet && !equipmentActive(arena,tick) && FURNITURE[item.kind].rolls && pointInside(item, stage.wet))
       arena.challengeMet = false;
   }
+  stepFalls(old,arena,stage,tick,(body,except)=>clear(body,stage,arena,except));
   if ((stage.id===9 || stage.id===10) && arena.challengeMet && arena.delivered>old.delivered) {
     const signature=arena.items.find(load=>load.signature);
     if (signature?.delivered && !old.items[signature.id]?.delivered) {
@@ -715,7 +722,8 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
     let hint: string;
     const actionHint=held ? undefined : (secretHint(stage,arena,mover) ?? equipmentHint(stage,mover,arena,tick));
-    if (held) {
+    if (mover.fall) hint = 'Returning to the safe edge';
+    else if (held) {
       if (FURNITURE[held.kind].heavy && held.holders.length < 2 && arena.movers.filter(m => m.connected).length > 1) {
         hint = 'Partner grips the opposite end';
       }

@@ -28,12 +28,31 @@ export function loadPose(arena:Arena,item:Load,tick:number) {
   const opacity=item.delivered ? delivery ? 1-ease((tick-delivery.tick-9)/9) : 0 : 1;
   return {z,mode,opacity};
 }
+function losingFooting(mover:Mover,age:number,reduced:boolean):Rig {
+  const angle=mover.angle,center={x:mover.x,y:mover.y,z:mover.z??0};
+  // Open hands brace against the air; knees fold in under the body as the feet lose support.
+  const reaction=reduced ? 1 : ease(age/10);
+  const at=(fore:number,side:number,height:number)=>local(center,angle,fore,side,center.z+height);
+  function arm(sign:number):Limb {
+    return {root:at(.01,sign*.24,1.04),bend:at(-.06,sign*(.30+.12*reaction),.91+.20*reaction),
+      tip:at(.13,sign*(.34+.16*reaction),.73+.53*reaction),open:true};
+  }
+  function leg(sign:number):Limb {
+    return {root:at(0,sign*.143,.62),bend:at(.08+.16*reaction,sign*.17,.34+.10*reaction),
+      tip:at(-.13*reaction,sign*.21,.015+.18*reaction),open:false};
+  }
+  return {center,angle,arms:[arm(-1),arm(1)],legs:[leg(-1),leg(1)]};
+}
 export function makeMotion(reduced:boolean) {
   const gaits=new Map<string,Gait>();
   let lastTick=-1;
   return (arena:Arena,mover:Mover,tick:number,stage=1):Rig => {
     if (tick<lastTick) gaits.clear();
     lastTick=tick;
+    if(mover.fall) {
+      gaits.delete(mover.id);
+      return losingFooting(mover,tick-mover.fall.since,reduced);
+    }
     const held=arena.items.find(i=>i.id===mover.holding);
     const action=recent(arena,tick,e=>e.mover===mover.id &&
       ['release','throw','catch','grip','miss','fold'].includes(e.kind));
