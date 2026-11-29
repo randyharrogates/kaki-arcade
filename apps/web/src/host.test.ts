@@ -1,3 +1,4 @@
+import { festivalCostumes } from './festival-costumes';
 import { firstInRoom } from './first-in-room';
 import type { HostSnapshotInput } from '@kaki/platform';
 import { createSessionAdapter } from './session-adapter';
@@ -82,6 +83,41 @@ describe('host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010)', () => {
     f.advance(120001);
     expect(f.views.at(-1)?.seats[0]?.occupied).toBe(false);
     host.stop();
+  });
+  it('applies a checked festival selection only to its current seat owner', async () => {
+    const f = fixture();
+    const host = f.make();
+    const token = 'ab'.repeat(32);
+    let acceptOld!: (response: Response) => void;
+    const pending = new Promise<Response>(resolve => { acceptOld = resolve; });
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal('isSecureContext', false);
+    vi.stubGlobal('fetch', fetch);
+    const select = (id: string) => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'festival-cook', key: token } }); };
+    try {
+      await host.start();
+      f.callbacks.peer('a', f.peer());
+      select('a');
+      expect(fetch).not.toHaveBeenCalled();
+      f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+      select('a');
+      f.callbacks.control('a', { v, t: 'leave' });
+      f.callbacks.peer('b', f.peer());
+      f.callbacks.control('b', { v, t: 'hello', name: 'Sam' });
+      expect(host.room.players[0]?.seat).toBe(1);
+      acceptOld(new Response(null, { status: 204 }));
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(festivalCostumes.has(1)).toBe(false);
+      select('b');
+      await vi.waitFor(() => { expect(festivalCostumes.get(1)).toBe(token); });
+      expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/local-festival-check', '/local-festival-check']);
+      expect(f.values.get(HOST_STORAGE_KEY) ?? '').not.toContain(token);
+    } finally {
+      host.stop();
+      vi.unstubAllGlobals();
+    }
   });
   it('restores seats, names, colours and leader on reload with the same credentials', async () => {
     const f = fixture(); const host = f.make(); await host.start();

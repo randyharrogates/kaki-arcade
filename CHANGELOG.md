@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-29 — Wok Kaki
+
+- TR-060, TR-064. The tutorial and all eleven kitchens use live 3D cooks and scenery. The festival passcode unlocks eight additional animated cooks. [All stages](uat/evidence/T-86-kitchen-comparison/3d-only-maps/catalogue.jpg)
+
 ## 2026-11-29 — Lift Lobby
 
 - PLAT-011. Removed players can choose **Join again** for a fresh seat in the same room.

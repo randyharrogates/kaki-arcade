@@ -17,6 +17,11 @@ try{
     h.nativeHostClock=true;await h.init();await h.createRoom();
     const phones=await joinPhones(h,2),leader=phones[0],page=h.host;
     await page.evaluate(()=>performance.setResourceTimingBufferSize(5000));
+    const hostModels=[];
+    page.on('request',request=>{
+        const url=new URL(request.url());
+        if(request.resourceType()==='fetch' && (url.pathname.endsWith('.gz') || url.pathname.endsWith('/local-festival-model') || /festival\/[a-f0-9]{64}\.bin$/.test(url.pathname)))hostModels.push(url.pathname);
+    });
     const phone=phones[1],pass=readFileSync(0,'utf8').trim();
     assert.ok(pass,'Supply the testing passcode on stdin');
     await phone.getByRole('button',{name:'Options',exact:true}).click();
@@ -37,6 +42,7 @@ try{
     await page.locator('.team-screen').waitFor();
     await remotePress(h,leader,'Circle',()=>page.getByRole('region',{name:'Pick a level'}).isVisible(),'Team level selector',{expect:'group'});
     await chooseLevel(h,leader,'arena-2');
+    assert.deepEqual(hostModels,[],'Lobby, level selection and cook selection should not download a character model');
     await readyPhones(phones,page);
     const field=page.locator('[data-full-stage][data-teams=true]');await field.waitFor();
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/local-festival-model')||/festival\/[0-9a-f]{64}\.bin/.test(e.name)));

@@ -1,7 +1,6 @@
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { measureContentBounds } from './content-bounds';
 import type { Options } from './screen';
-import type { AssetManifest } from '../../../tools/assets/manifest';
 import { selectionLevels } from '../src/level-select';
 import type { View } from './model';
 import './level-select.css';
@@ -50,21 +49,18 @@ export function createLevelSelectScreen(root: HTMLElement, previews: ReadonlyMap
   };
 }
 
-/** Selector readiness loads only its eight previews; round preparation follows Circle. */
+/** Load only the rendered thumbnails for the selected campaign or three team arenas. */
 export async function createSelectorScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
-  const url = new URL('../../../assets/dist/manifest.json', import.meta.url);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Wok the Fudge manifest unavailable');
-  const manifest = await response.json() as AssetManifest;
   const previews = new Map<string, string>();
-  const detail = initial.detail ?? 'full';
-  let decoded = 0;
   const teams = (initial.view as View).levelSelect?.teams === true;
+  let decoded = 0;
   await Promise.all(selectionLevels(teams).map(async level => {
-    const atlas = manifest.atlases.find(atlas => teams ? atlas.set === manifest.levelBackgrounds?.[level.id]?.set : atlas.id === `level-preview-${level.id}`);
-    if (!atlas) throw new Error(`Missing level thumbnail: ${level.id}`);
-    const image = new Image(); image.src = new URL(atlas[detail].file, url).href; await image.decode();
-    previews.set(level.id, image.src); decoded += atlas[detail].gpuBytes;
+    const source = new URL(`../../../assets/src/models/kitchen-previews/${level.id}.webp`, import.meta.url).href;
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    previews.set(level.id, source);
+    decoded += image.naturalWidth * image.naturalHeight * 4;
   }));
   await Promise.allSettled([document.fonts.load(`${String(tvType.body)}px ${fontStack.body}`), document.fonts.load(`${String(tvType.display)}px ${fontStack.display}`), document.fonts.ready]);
   if (cancelled()) return undefined;

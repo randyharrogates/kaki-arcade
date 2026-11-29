@@ -5,15 +5,11 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import preact from '@preact/preset-vite';
 import { expect, it } from 'vitest';
-import { LEVELS } from '../../../games/tabao-rush/src/levels/catalogue';
 
 it('TR-064 PLAT-006 PLAT-025 keeps the mounted selector at the stage origin through keyboard and phone crossfades', async () => {
   const path = (value: string) => fileURLToPath(new URL(value, import.meta.url));
   const entry = path('./level-select-offset.fixture.tsx');
   const bundle = await build({ configFile: false, plugins: [preact(), {
-    // Run before Vite's TS transform normalises quotes and its asset transform
-    // replaces the production manifest URL with a bundled asset URL.
-    enforce: 'pre',
     name: 'level-select-offset-fixture', resolveId: id => id === entry ? id : undefined,
     load: id => id === entry ? `
       import {render} from 'preact';
@@ -34,13 +30,6 @@ it('TR-064 PLAT-006 PLAT-025 keeps the mounted selector at the stage origin thro
       const phone=document.createElement('button'); phone.textContent='Choose'; phone.addEventListener('click',()=>choose(false)); document.body.append(phone);
       draw();
     ` : undefined,
-    // Keep manifest I/O on the local route rather than Vite's inlined build asset.
-    transform: (code, id) => {
-      if (id !== path('../../../games/tabao-rush/host/level-select.ts')) return undefined;
-      const source = "new URL('../../../assets/dist/manifest.json', import.meta.url)";
-      if (!code.includes(source)) throw new Error('Fixture could not substitute the selector manifest URL');
-      return code.replace(source, "new URL('http://c84.test/assets/dist/manifest.json')");
-    },
   }], build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('Missing fixture bundle');
@@ -50,17 +39,7 @@ it('TR-064 PLAT-006 PLAT-025 keeps the mounted selector at the stage origin thro
   try {
     for (const keyboard of [true, false]) {
       const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-      // Only asset I/O is substituted: ConsoleScreen runs its real selector preparation,
-      // including image decode, and MountedScreen owns every renderer wrapper and style.
-      const preview = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="416" height="234"/>');
-      await page.route('http://c84.test/**', async route => {
-        if (new URL(route.request().url()).pathname.endsWith('/manifest.json')) {
-          await route.fulfill({ json: { atlases: LEVELS.map(level => ({
-            id: `level-preview-${level.id}`, full: { file: preview, gpuBytes: 0 },
-          })) } });
-        } else await route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' });
-      });
-      // A document URL lets the production manifest URL resolve in the inline module.
+      await page.route('http://c84.test/', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
       await page.goto('http://c84.test/');
       for (const file of ['../../../packages/ui/tokens.css', './style.css', '../../../games/tabao-rush/host/level-select.css']) {
         await page.addStyleTag({ content: await readFile(path(file), 'utf8') });

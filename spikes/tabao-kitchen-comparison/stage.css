@@ -25,3 +25,13 @@
 .full-kitchen[data-teams=true] .shift-title{min-width:8cqw;max-width:11cqw}
 .full-kitchen[data-teams=true] .shift-tickets article{flex:0 1 10cqw}
 .full-kitchen[data-teams=true] footer{font-size:1cqw}
+
+.shift-loading {
+  position: absolute;
+  inset: 42% auto auto 50%;
+  transform: translateX(-50%);
+  padding: var(--ka-space-13) var(--ka-space-21);
+  background: var(--ka-bg);
+  color: var(--ka-ink);
+  z-index: 2;
+}

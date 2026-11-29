@@ -8,7 +8,6 @@ import { DASH_COOLDOWN } from '../../games/tabao-rush/src/rules/state.ts';
 import { teamTheme } from '../../games/tabao-rush/host/versus-model.ts';
 import { surroundings } from './stall.js';
 import { geometry } from './geometry.js';
-import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
 const steel = 'bfccc3', wood = '996449', dark = '49352e', cream = 'fff1d6';
 export function kitchen(canvas) {
     const scene = geometry(canvas), part = scene.part;
@@ -72,7 +71,6 @@ export function kitchen(canvas) {
     }
     function cook(c, index, view) {
 
-        const colour = colourFor(view, index).slice(1), skin = index % 2 ? 'b77955' : 'e7ae82';
         const pose=action(view,index), seat=view.players.find(p=>p.id===c.id)?.seat;
         const held=view.items.find(i=>i.place.kind==='held'&&i.place.cook===c.id);
         const placed=history.clips.get('place'+c.id);
@@ -149,6 +147,7 @@ export function kitchen(canvas) {
         }
         const style=view.heads?.[c.id]??'cap';
         const model=scene.cook(style,festivalCostumes.get(seat),{x:c.x,z:c.y,c:dx,s:dz,bob,lean:crouch*.80+drive*.32-brake*.08+(chopping?.34-.13*lift:station?.22:0),airborne,armSwing:gait.armSwing,forearmSwing:gait.forearmSwing,gaitFeet:gait.feet,stride:gait.wave,weight:gait.weight,gaitLift:gait.lift,brake,drive,release,throwing,passing,working:!!station,chopping,lift,beat:reduced.matches?0:Math.sin(phase*.28),holding:!!held,serving:!!(service||placed||pour)});
+        if (!model) return;
         const limbs=[];
         for(const side of [-1,1]){
             const swing=(model?.jun?gait.wave:stride)*side, foot=model?.jun?gait.feet[(side+1)/2]:point(.15*swing+side*(drive*.43+brake*.22),side*.13,.082+.085*Math.max(0,swing)+(side<0?.12*drive:.035*brake));
@@ -156,8 +155,6 @@ export function kitchen(canvas) {
                 const flight=point(side*.19,side*.10,side>0?.24:.18);
                 for(let k=0;k<3;k++)foot[k]+=(flight[k]-foot[k])*airborne;
             }
-            if(!model){link(point(0,side*.12,.31),foot,.115,'55534b');
-            part('oval',...foot,.24,.13,.145,dark,angle);}
             let hand=model?.jun?point(.09-swing*.17,side*.19,.62+.075*Math.abs(swing)):point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
             if(pose==='carry-walk')hand=point(.32,side*.16,.51+bob);
             if(carry){
@@ -259,45 +256,11 @@ export function kitchen(canvas) {
                 const reach=Math.hypot(hand[0]-shoulder[0],hand[1]-shoulder[1],hand[2]-shoulder[2]);
                 if(reach>.57)hand=hand.map((v,i)=>shoulder[i]+(v-shoulder[i])*.57/reach);
             }
-            const elbow=station
-                ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
-                : point(.06-swing*.09,side*.28,.445+bob);
-            if(model){
-                const freeHand=!held || (side<0 && !held.container && !['plate','dish','dirty-plate','extinguisher'].includes(held.kind) && !pickup?.meet);
-                const relaxed=freeHand&&pose!=='serve'&&!station&&!dash&&!throwing&&!passing&&!placed&&!service&&!pour;
-                limbs.push([side,{hand,foot,relaxed,pitch:gait.pitches[(side+1)/2]}]);continue;
-            }
-            link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,throwing?.065:.13,.13,skin,angle);
-            if(throwing)for(let n=-1;n<2;n++)
-                part('oval',hand[0]+dx*.07-dz*n*.039,hand[1],hand[2]+dz*.07+dx*n*.039,.11,.035,.031,skin,angle);
+            const freeHand=!held || (side<0 && !held.container && !['plate','dish','dirty-plate','extinguisher'].includes(held.kind) && !pickup?.meet);
+            const relaxed=freeHand&&pose!=='serve'&&!station&&!dash&&!throwing&&!passing&&!placed&&!service&&!pour;
+            limbs.push([side,{hand,foot,relaxed,pitch:gait.pitches[(side+1)/2]}]);
         }
-        if(model){model(limbs);return;}
-        at('oval', 0, 0, .40, .47, .56, .49, cream);
-        at('oval', .12, 0, .37, .31, .44, .47, colour);
-        at('oval', -.13, 0, .78, .30, .32, .49, '473528');
-        at('oval', .018, 0, .83, .51, .50, .51, skin);
-        if(style==='bun'||style==='auntie'){
-            at('oval',-.04,0,1.01,.49,.18,.52,'514034');
-            if(style==='bun')at('oval',-.23,0,1.08,.22,.22,.22,'514034');
-            else at('oval',-.04,0,1.06,.46,.07,.55,colour);
-        }else if(style==='turban'||style==='makcik'){
-            at('oval',-.035,0,.99,.59,.32,.55,colour);
-            if(style==='turban')at('oval',.12,0,1.08,.38,.13,.48,cream);
-            else at('oval',-.15,0,.81,.34,.37,.54,colour);
-        }else if(style==='songkok'){
-            at('roll',0,0,1.07,.49,.23,.46,dark);
-        }else{
-            at('oval', .006, 0, 1.027, .55, .19, .55, style==='uncle'?cream:colour);
-            if(style!=='specs')at('oval', .19, 0, 1.02, .36, .065, .48, colour);
-            if(style==='uncle')at('oval',.25,0,.74,.08,.045,.17,dark);
-        }
-        if(style==='specs')for(const side of [-1,1]){
-            at('oval',.24,.106*side,.84,.06,.15,.17,dark);
-            at('oval',.263,.106*side,.84,.035,.105,.12,'bfc9ad');
-        }
-        for (const side of [-1, 1])
-            at('oval', .245, side * .092, .84, .046, .065, .046, dark);
-        at('oval', .257, 0, .785, .10, .095, .105, skin);
+        model(limbs);
     }
     function item(i, view, station, placement) {
         const loc = i.place;
@@ -463,6 +426,10 @@ export function kitchen(canvas) {
         scene.draw(width, height);
         return served;
     }
+    draw.prepare=view=>Promise.all(view.cooks.map(cook=>{
+        const owner=view.players.find(player=>player.id===cook.id);
+        return scene.prepareCook(view.heads?.[cook.id]??'cap',festivalCostumes.get(owner?.seat));
+    }));
     draw.destroy=scene.destroy;
     return draw;
 }

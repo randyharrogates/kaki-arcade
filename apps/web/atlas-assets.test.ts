@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { AssetManifest } from '../../tools/assets/manifest';
 import { publishAtlases } from './atlas-assets';
 
 describe('production atlas publication (PP-030, PP-031)', () => {
@@ -51,4 +52,18 @@ it('TR-051 only permits safe JSON filenames explicitly named as station anchors'
   }), 'assets/manifest.json', () => new Uint8Array(), vi.fn()); };
   expect(() => { publish('other.json', false); }).toThrow('Invalid atlas');
   expect(() => { publish('../outside.json', true); }).toThrow('Invalid atlas');
+});
+
+it('publishes the 3D Wok roster without any retired sprite sheets, 2D maps or portrait masks', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { liveManifest } = await import('./atlas-assets');
+  const source = JSON.parse(readFileSync(new URL('../../assets/dist/manifest.json', import.meta.url), 'utf8')) as AssetManifest;
+  const deployed = liveManifest(source);
+  for (const id of Object.keys(source.levelBackgrounds ?? {})) {
+    expect(deployed.rounds[id]).toMatchObject({ game: 'tabao-rush', atlases: [], files: [], music: source.rounds[id]?.music });
+  }
+  expect(deployed.levelBackgrounds).toEqual({});
+  expect(deployed.atlases.map(atlas => atlas.id)).toEqual(source.atlases.filter(atlas => !atlas.set.startsWith('tabao-rush-')).map(atlas => atlas.id));
+  expect(deployed.rounds['peek-poker']).toEqual(source.rounds['peek-poker']);
+  expect(deployed.music).toEqual(source.music);
 });

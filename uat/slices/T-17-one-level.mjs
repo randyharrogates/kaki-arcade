@@ -98,7 +98,7 @@ export async function chooseLevel(h,leader,selection=0) {
   assert.ok(phoneNotReady,message);
   if(development)assert.equal(entry?.picks?.[0]?.ready,false,message);
   // Visible kitchen controls imply its assets and mount are ready, in production too.
-  await h.host.locator('[data-tr-texture-bytes]').filter({has:h.host.locator('.tr-cook-picker:not([hidden])')}).waitFor();
+  await h.host.getByRole('region',{name:'Cook picker'}).waitFor();
 }
 /** @param {Harness} h @param {Page[]} phones @param {number} index */
 export async function start(h,phones,index=0) {

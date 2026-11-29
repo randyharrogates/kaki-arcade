@@ -3,11 +3,23 @@ import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const root=new URL('../../',import.meta.url).pathname;
-const output=new URL('../../uat/evidence/T-86-kitchen-comparison/all-maps/',import.meta.url);
+const output=new URL('../../uat/evidence/T-86-kitchen-comparison/3d-only-maps/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal']});
 try{
     const page=await browser.newPage({viewport:{width:1200,height:675}});
+    const legacyDownloads=[];
+    page.on('request',request=>{
+        if (/tabao-rush-(?:cook-body|cook-heads|level-).*\.webp(?:$|\?)/.test(request.url())) legacyDownloads.push(request.url());
+    });
+    await page.addInitScript(()=>{
+        const proto=WebGL2RenderingContext.prototype;
+        const original=proto.drawElements;
+        proto.drawElements=function(...args){
+            if(this.canvas.getAttribute('aria-label')==='Live 3D kitchen')this.canvas.dataset.cookDraws=String(1+Number(this.canvas.dataset.cookDraws??0));
+            return original.apply(this,args);
+        };
+    });
     await page.goto(process.argv[2]+'/host');
     const names=await page.evaluate(async root=>{
         const load=path=>import('/@fs'+root+path);
@@ -31,6 +43,7 @@ try{
             await instance.ready;
             const panel=host.querySelector('.full-kitchen');
             if(panel?.currentView!==view || host.querySelectorAll('.full-kitchen').length!==1)throw Error('Stage mount '+i);
+            if(!Number(panel.querySelector('canvas').dataset.cookDraws))throw Error('Missing skinned 3D cook draw on '+i);
             if(panel.querySelector('.shift-title strong').textContent!==view.level.name)throw Error('Map name '+i);
             if(!provider?.().length)throw Error('No room chip bounds');
             if(!def && !panel.querySelector('footer').textContent.includes('Chop'))throw Error('Tutorial prompt');
@@ -59,6 +72,7 @@ try{
         console.log(name);
     }
     assert.equal(shots.length,12);
+    assert.deepEqual(legacyDownloads,[]);
     const sheet=await browser.newPage({viewport:{width:1440,height:1080}});
     await sheet.setContent('<body style="margin:0;display:grid;grid-template-columns:repeat(3,1fr)">'+shots.map(s=>'<img style="width:480px;height:270px" src="data:image/png;base64,'+s+'">').join(''));
     await sheet.screenshot({path:new URL('catalogue.jpg',output).pathname});

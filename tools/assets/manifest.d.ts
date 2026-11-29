@@ -30,6 +30,6 @@ export interface AssetManifest {
   version: 1; alphaMode: 'straight'; mipmaps: false; halfRule: string;
   atlases: Atlas[]; totals: Totals;
   sets: Record<string, { anchors: string[]; layers: string[]; metadata: string[]; encoding: 'lossless' | 'lossy'; quality: number; atlases: string[]; animations: Animation[]; totals: Totals }>;
-  rounds: Record<string, { music?: string[]; sets: string[]; atlases: string[]; files: DataFile[]; collisionMap?: string; stationAnchors?: string; totals: Totals }>;
+  rounds: Record<string, { game?: string; music?: string[]; sets: string[]; atlases: string[]; files: DataFile[]; collisionMap?: string; stationAnchors?: string; totals: Totals }>;
   levelBackgrounds?: Record<string, { type: 'level-background'; set: string; look: string; bakedBodies: string[]; stationAnchors: string; collisionMap: string }>;
 }

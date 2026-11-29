@@ -590,3 +590,56 @@ it('NFR-REL PLAT-032 live observer copies init, post-validation inputs, host pro
     expect(events.find(e => e.kind === 'complete')).toMatchObject({ state: 2 });
   } finally { f.adapter.stop(); vi.unstubAllGlobals(); }
 });
+
+it('holds the committed kitchen boundary within a catch-up frame until the same screen is ready', async () => {
+  const f = fixture(display => display?.ready?.());
+  f.game.isOver = () => false;
+  const Screen = { mount: vi.fn(), preparationKey: (view: unknown) => Number(view) >= 1 ? 'kitchen' : undefined };
+  f.load.mockImplementation(() => Promise.resolve({ game: f.game, Screen }));
+  await f.adapter.start('test', f.room);
+  f.frame(180);
+  expect(f.display?.view).toBe(1);
+  expect(f.calls.filter(call => call === 'step')).toHaveLength(1);
+  const ready = f.display?.phaseReady;
+  expect(ready).toBeTypeOf('function');
+  f.frame(1000);
+  expect(f.display?.view).toBe(1);
+  ready?.();
+  f.frame(5000);
+  expect(f.display?.view).toBe(1);
+  f.frame(17);
+  expect(f.display?.view).toBe(2);
+  expect(f.events.some(event => event.type === 'clock-resync')).toBe(false);
+  f.adapter.stop();
+  ready?.(Error('obsolete'));
+  expect(f.events.some(event => event.type === 'error')).toBe(false);
+});
+
+it('reconciles room changes during mount and awaits the latest admitted roster before subscribing frames', async () => {
+  const f = fixture();
+  f.game.isOver = () => false;
+  f.game.join = state => state + 1;
+  const Screen = { mount: vi.fn(), preparationKey: (view: unknown) => String(view) };
+  f.load.mockImplementation(() => Promise.resolve({ game: f.game, Screen }));
+  const start = f.adapter.start('test', f.room);
+  await vi.waitFor(() => { expect(f.display?.ready).toBeTypeOf('function'); });
+  function join(room: typeof f.room, seat: number) {
+    return applyPhoneEvent(room, { connectionId: 'c' + String(seat), deviceId: 'd' + String(seat) },
+      { type: 'join', name: 'Seat ' + String(seat), seatToken: String(seat).repeat(32) }, 0).state;
+  }
+  const second = join(f.room, 2);
+  f.adapter.updateRoom(second);
+  f.display?.ready?.();
+  await vi.waitFor(() => { expect(f.display?.phaseReady).toBeTypeOf('function'); });
+  expect(f.display?.view).toBe(1);
+  const stale = f.display?.phaseReady;
+  f.adapter.updateRoom(join(second, 3));
+  stale?.();
+  expect(f.display?.view).toBe(2);
+  expect(f.staleFrames).toHaveLength(0);
+  f.display?.phaseReady?.();
+  await start;
+  expect(f.staleFrames).toHaveLength(1);
+  expect(f.calls).not.toContain('step');
+  f.adapter.stop();
+});

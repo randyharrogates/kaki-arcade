@@ -16,18 +16,60 @@ export function publishAtlases(source: string, manifestFile: string, read: (file
   }
 }
 
-/** Build-only publication does not add imports to the host or controller graphs. */
+/** Keep the full artist manifest on disk. The WebGL kitchen uses authored meshes;
+ * its selector and actor portraits are separate, hashed imports in the app. */
+export function liveManifest(manifest: AssetManifest): AssetManifest {
+  const sets = Object.fromEntries(Object.entries(manifest.sets).filter(([name]) => !name.startsWith('tabao-rush-')));
+  const atlases = manifest.atlases.filter(atlas => Object.hasOwn(sets, atlas.set));
+  const rounds: AssetManifest['rounds'] = {};
+  for (const [name, round] of Object.entries(manifest.rounds)) {
+    const kitchen = name === 'tabao-rush' || name.startsWith('tabao-rush-') || Object.hasOwn(manifest.levelBackgrounds ?? {}, name);
+    if (!kitchen) {
+      rounds[name] = round;
+      continue;
+    }
+    const tracks = round.music ?? [];
+    const bytes = tracks.reduce((sum, id) => {
+      const codecs = manifest.music?.[id];
+      if (!codecs) throw new Error(`Missing Wok Kaki music: ${id}`);
+      return sum + Math.max(codecs.m4a.bytes, codecs.webm.bytes);
+    }, 0);
+    const detail = { bytes, gpuBytes: 0 };
+    rounds[name] = { game: 'tabao-rush', music: tracks, sets: [], atlases: [], files: [], totals: { full: detail, half: detail } };
+  }
+  function total(detail: 'full' | 'half') {
+    return atlases.reduce((sum, atlas) => ({
+      bytes: sum.bytes + atlas[detail].bytes,
+      gpuBytes: sum.gpuBytes + atlas[detail].gpuBytes,
+    }), { bytes: 0, gpuBytes: 0 });
+  }
+  return { ...manifest, atlases, sets, rounds, levelBackgrounds: {}, totals: { full: total('full'), half: total('half') } };
+}
+
+/** Give the browser a content-hashed live manifest, keeping the full source
+ * atlas available for offline authoring and renderer tests. */
 export function atlasAssets(): Plugin {
   const manifestPath = fileURLToPath(new URL('../../assets/dist/manifest.json', import.meta.url));
+  let source: string;
+  let reference: string;
   return {
     name: 'publish-pipeline-atlases',
     apply: 'build',
-    generateBundle(_options, bundle) {
-      const source = readFileSync(manifestPath, 'utf8');
-      const manifests = Object.values(bundle).filter(output => output.type === 'asset' &&
-        String(output.source) === source);
-      if (manifests.length !== 1) throw new Error('Expected one emitted pipeline manifest');
-      for (const manifest of manifests) publishAtlases(source, manifest.fileName,
+    enforce: 'pre',
+    buildStart() {
+      this.addWatchFile(manifestPath);
+      source = JSON.stringify(liveManifest(JSON.parse(readFileSync(manifestPath, 'utf8')) as AssetManifest));
+      reference = this.emitFile({ type: 'asset', name: 'manifest.json', source });
+    },
+    transform(code, id) {
+      if (!code.includes('assets/dist/manifest.json')) return undefined;
+      const updated = code.replace(/new URL\(\s*(['"])([^'"]+assets\/dist\/manifest\.json)\1\s*,\s*import\.meta\.url\s*\)/g,
+        (expression: string, _quote: string, path: string) => resolve(dirname(id),path) === manifestPath
+          ? `new URL(import.meta.ROLLUP_FILE_URL_${reference}, import.meta.url)` : expression);
+      return updated === code ? undefined : { code: updated, map: null };
+    },
+    generateBundle() {
+      publishAtlases(source, this.getFileName(reference),
         file => readFileSync(resolve(dirname(manifestPath), file)),
         (fileName, bytes) => { this.emitFile({ type: 'asset', fileName, source: bytes }); });
     },

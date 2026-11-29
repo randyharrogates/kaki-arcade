@@ -105,10 +105,18 @@ export function cookMeshes(gl){
     // All reference-fitted cooks use the articulated movement developed for Jun.
     models.set(url,{pieces,rest,names,parents,jun:doc.materials.some(m=>m.name==='Painted front')});
  }
- return {enqueue(style,festival,pose){
+ const pending=new Map();
+ function prepare(style,festival){
+    const url=modelSource(style,festival);
+    if(!url)return Promise.reject(Error('Unknown cook '+style));
+    if(models.has(url))return Promise.resolve();
+    if(!pending.has(url))pending.set(url,load(url).finally(()=>pending.delete(url)));
+    return pending.get(url);
+ }
+ return {prepare,enqueue(style,festival,pose){
     const url=modelSource(style,festival);
     if(!url)return false;
-    if(!models.has(url)){models.set(url,null);void load(url).catch(()=>setTimeout(()=>{if(!disposed)models.delete(url);},3000));}
+    if(!models.has(url)&&!pending.has(url))void prepare(style,festival).catch(()=>{});
     const model=models.get(url);if(!model)return false;
     // Hinge the upper body at the hips. Keep the feet on the floor as the
     // knees flex, instead of tilting the whole cook toward the counter.

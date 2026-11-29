@@ -84,6 +84,8 @@ export interface SessionOptions<State, Settings extends object, View> {
   buffer: InputBuffer<string>;
   transport: SessionTransport;
   frames?: SessionFrames;
+  /** A mounted presentation can hold a phase boundary while its committed assets load. */
+  preparing?: () => boolean;
   loop?: (options: SimLoopOptions<State, Tick>) => SimLoop<State>;
   publicView(view: View, step: number): void;
   event(event: SessionEvent): void;
@@ -345,6 +347,10 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     loop = (o.loop ?? createSimLoop)({ initialState, stepMs: STEP_MS, retainBacklog: true, maxBacklogMs: 1000,
       sampleInputs(_tick, hostTime) {
         (tick as { hostTime?: number | undefined }).hostTime = hostTime;
+        if (o.preparing?.()) {
+          if (loop) resetClock(loop.clock);
+          throw INTERRUPTED;
+        }
         if (ended || paused || !enough()) throw INTERRUPTED;
         operation = 'sample';
         const sampled = o.buffer.sample();
@@ -388,6 +394,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (ended || !loop) return;
     elapsed = Math.max(elapsed + Math.max(0, elapsedMs), room.clock);
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
+    if (o.preparing?.()) { resetClock(loop.clock); return; }
     if (paused) { guard(output); return; }
     try {
       loop.advance(elapsedMs, hostTime);
@@ -408,6 +415,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   function receive(e: SessionTransportEvent): void {
     if (e.type === 'tap') origins.set(e.action, { connection: e.connectionId, action: e.action });
     if (ended) { if (e.type === 'tap') dropTap(e.action, 'session-ended'); return; }
+    if (e.type === 'tap' && o.preparing?.()) { dropTap(e.action, 'screen-preparing'); return; }
     let queued = false;
     try {
       const s = seats.find(s => s.room.connectionId === e.connectionId);

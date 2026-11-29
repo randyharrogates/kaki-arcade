@@ -1,10 +1,10 @@
 """Bake a smaller indexed mesh for the kitchen camera while retaining the studio masters."""
-import gzip,io,json,struct,sys
+import io,json,struct,sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 from glb import Character
-from mesh import normals
+from transport import pack_glb
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(parents=True,exist_ok=True)
 for file in sorted(src.glob('*.glb')):
@@ -64,4 +64,4 @@ for file in sorted(src.glob('*.glb')):
             count+=len(piece[0])
         emit(group)
     target=out/(file.stem+'.glb');m.save(target)
-    target.with_suffix('.gz').write_bytes(gzip.compress(target.read_bytes(),mtime=0))
+    target.with_suffix('.gz').write_bytes(pack_glb(target.read_bytes()))

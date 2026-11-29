@@ -1,4 +1,4 @@
-import { festivalCostumes, validCostume } from './festival-costumes';
+import { festivalCostumes, knownFestivalCook, validCostume } from './festival-costumes';
 import { actionRefusal } from './action-refusal';
 import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { AppSessionEvent } from './session-adapter';
@@ -565,9 +565,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
                 festivalCostumes.delete(player.seat);
                 costumeOwners.delete(player.seat);
               } else if(validCostume(token)){
-                void import('./kitchen-model-data').then(async ({modelBytes})=>{
-                  await modelBytes(token);
-                  if(costumeRequests.get(player.seat)===request&&roomAdapter?.room.players.some(p=>p.seat===player.seat&&(p.seatKey??p.deviceId)===owner)){
+                void knownFestivalCook(token).then(known=>{
+                  if(known&&costumeRequests.get(player.seat)===request&&roomAdapter?.room.players.some(p=>p.seat===player.seat&&(p.seatKey??p.deviceId)===owner)){
                     festivalCostumes.set(player.seat,token);costumeOwners.set(player.seat,owner);
                   }
                 }).catch(()=>{ /* An invalid capability cannot replace the selected cook. */ });

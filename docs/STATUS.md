@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Wok Kaki’s tutorial, eight co-op levels and three Teams arenas render live in WebGL. A paired Teams playtest exercised original and passcode-selected cooks. [Stage gallery](../uat/evidence/T-86-kitchen-comparison/3d-only-maps/catalogue.jpg)
+
 Eight phone controllers selected their Lift Lobby movers with the stick and ○ on the TV roster and started First Flat. The revised stages add 138 solid furnishings and three larger venues. One- and two-person heavy carries now cover 1.56 and 3.6 metres per second respectively. [Controller playtest](../uat/evidence/LL-10-crew-playtest/stick-crew-nov29/REPORT.md) · [Stage checks](slices/LL-35-carrying-challenge.md)
 
 Lift Lobby supports a four-crew race on all ten jobs. With Teams on and at least four players, select **Crew count → 4 crews**. The TV assigns a camera, lorry, score and delivery receipt to each quadrant. A four-single race keeps separate bests from a race in four pairs. An eight-controller production run on The Last Lorry measured 16.7 ms median and 18.5 ms p95 with four simultaneous cameras, against a 16.7 ms p95 target. [Frame timings](../uat/evidence/LL-33-four-crews/four-pair-perf/PERF.md) [Four-crew campaign](../uat/evidence/LL-33-four-crews/all-stages-current/ten-quad-races.webp)

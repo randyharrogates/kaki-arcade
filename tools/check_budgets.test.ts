@@ -308,6 +308,43 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
     });
   });
+  it('charges the eight largest distinct stock and festival cooks together, plus each client’s lobby lookup', () => {
+    fixture((output, manifest) => {
+      const kitchen = 'src/kitchen-screen.ts';
+      manifest['index.html']?.dynamicImports?.push(kitchen);
+      const stocks = Array.from({ length: 8 }, (_, i) => `stock-${String(i)}.gz`);
+      manifest[kitchen] = { file: 'kitchen.js', assets: stocks };
+      writeFileSync(join(output, 'kitchen.js'), 'screen');
+      mkdirSync(join(output, 'festival'));
+      const digests = stocks.map((_, i) => String(i).padStart(64, '0'));
+      writeFileSync(join(output, 'festival/checks.json'), JSON.stringify(digests));
+      writeFileSync(join(output, 'festival/catalog.bin'), 'encrypted catalogue');
+      const packs = digests.map(digest => `festival/${digest}.bin`);
+      for (const [i, file] of stocks.entries()) {
+        manifest[`../../assets/src/models/kitchen/${file}`] = { file };
+        writeFileSync(join(output, file), randomBytes(200 + i * 200));
+      }
+      for (const [i, file] of packs.entries()) writeFileSync(join(output, file), randomBytes(300 + i * 200));
+      const audio = ['round.m4a', 'round.webm'];
+      for (const file of audio) writeFileSync(join(output, file), file);
+      assetManifest(output, manifest, {
+        atlases: [],
+        music: { theme: { m4a: { file: audio[0] }, webm: { file: audio[1] } } },
+        rounds: { 'zi-char-test-kitchen': { game: 'tabao-rush', music: ['theme'] } },
+      });
+      const size = classifiedBundleSizes(output, manifest);
+      const round = size.games['tabao-rush']?.rounds['zi-char-test-kitchen'];
+      if (!round) throw new Error('Missing Wok round');
+      expect(round.files.sort()).toEqual(['game.js', 'renderer.js', 'kitchen.js', ...audio, ...stocks.slice(4), ...packs.slice(4)].sort());
+      expect(round.gzip).toBe(round.files.reduce((sum, file) => sum + gzipSync(readFileSync(join(output, file))).length, 0));
+      expect(size.shell.files.filter(file => file.startsWith('festival/'))).toEqual(['festival/checks.json']);
+      expect(controllerBundleSize(output, manifest).files.filter(file => file.startsWith('festival/'))).toEqual(['festival/catalog.bin']);
+      writeFileSync(join(output, 'festival', 'f'.repeat(64) + '.bin'), 'orphan pack');
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: festival/');
+      rmSync(join(output, 'festival', '0'.repeat(64) + '.bin'));
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Missing festival model');
+    });
+  });
   it('excludes only the exact credits download and rejects unknown files and unknown shell lazy imports', () => {
     fixture((output, manifest) => {
       mkdirSync(join(output, 'rabakz'));

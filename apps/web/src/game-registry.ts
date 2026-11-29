@@ -13,7 +13,6 @@ import { meta as lift } from './games/lift-lobby/src/meta';
 import { meta as terrain } from './games/turing-terrain/src/meta';
 import { RABAKZ_CONTINUE } from './menu-continue';
 import type { HostScreen, LoadedGame } from './session-adapter';
-const loadComparisonScreen = async () => (await import('../../../games/tabao-rush/host')).ConsoleScreen;
 const loadKitchenScreen = async () => (await import('./kitchen-screen')).KitchenScreen;
 export const consoleE2eEnabled = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fixture') === 'console-e2e';
 export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz, terrain, lift];
@@ -101,10 +100,8 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
       const { validProgress, emptyProgress } = await import('../../../games/tabao-rush/src');
       return { version: 1, validate: (value: unknown): value is JsonValue => validProgress(value), empty: emptyProgress, savedView: view => view };
     },
-    screen: () => import.meta.env.DEV && typeof document !== 'undefined' && document.documentElement.dataset.spriteComparison === 'true'
-      ? loadComparisonScreen()
-      : loadKitchenScreen(),
-    viewKey: async () => (await import('../../../games/tabao-rush/host')).createPublicViewKey(),
+    screen: loadKitchenScreen,
+    viewKey: async () => (await import('../../../games/tabao-rush/host/view-key')).createPublicViewKey(),
   },
   'lift-lobby': {
     finalScreen: true,

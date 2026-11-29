@@ -15,6 +15,35 @@ export async function festivalCatalogue(passcode: string): Promise<Record<string
   return JSON.parse(new TextDecoder().decode(plain)) as Record<string,string>;
 }
 
+function costumeSecret(token: string): Uint8Array<ArrayBuffer> {
+  return Uint8Array.from(token.match(/../g) ?? [], octet => parseInt(octet, 16));
+}
+async function costumeDigest(secret: Uint8Array<ArrayBuffer>): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', secret));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+let packDigests: Promise<Set<string>> | undefined;
+async function loadPackDigests(): Promise<Set<string>> {
+  const response = await fetch('/festival/checks.json');
+  if (!response.ok) throw Error('Cook catalogue unavailable');
+  const digests: unknown = await response.json();
+  if (!Array.isArray(digests) || !digests.every(validCostume)) throw Error('Invalid cook catalogue');
+  return new Set(digests);
+}
+
+/** Check possession of a pack key without loading the model before Wok starts. */
+export async function knownFestivalCook(token: string): Promise<boolean> {
+  if (!validCostume(token)) return false;
+  if (!globalThis.isSecureContext) {
+    const response = await fetch('/local-festival-check', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: token });
+    return response.status === 204;
+  }
+  packDigests ??= loadPackDigests().catch((error: unknown) => { packDigests = undefined; throw error; });
+  const [known, digest] = await Promise.all([packDigests, costumeDigest(costumeSecret(token))]);
+  return known.has(digest);
+}
+
 export async function festivalModel(token:string):Promise<ArrayBuffer>{
   if(!validCostume(token))throw Error('Invalid costume');
   if(!globalThis.isSecureContext){
@@ -22,9 +51,8 @@ export async function festivalModel(token:string):Promise<ArrayBuffer>{
     if(!res.ok)throw Error('Unlock failed');
     return res.arrayBuffer();
   }
-  const crypto=globalThis.crypto.subtle,secret=Uint8Array.from(token.match(/../g)??[],v=>parseInt(v,16));
-  const digest=new Uint8Array(await crypto.digest('SHA-256',secret));
-  const file=Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('');
+  const crypto=globalThis.crypto.subtle,secret=costumeSecret(token);
+  const file=await costumeDigest(secret);
   const response=await fetch('/festival/'+file+'.bin');
   if(!response.ok)throw Error('Cook unavailable');
   const data=new Uint8Array(await response.arrayBuffer());

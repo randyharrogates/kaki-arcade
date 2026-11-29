@@ -169,6 +169,7 @@ export function classifiedBundleSizes(output, manifest) {
   /** @param {string} key */
   function boundary(key) {
     if (['index.html', 'src/landing-route.tsx', 'src/host-route.tsx'].includes(key)) return 'shell';
+    if (key === 'src/kitchen-screen.ts' || key === '../../games/tabao-rush/host/view-key.ts') return 'tabao-rush';
     if (key === 'src/pages/legal-route.tsx') return '/privacy,/credits';
     if (key === 'src/pages/tv-help-route.tsx') return '/tv-help';
     for (const id of Object.keys(games)) if ([`../../games/${id}/src/index.ts`, `../../games/${id}/host/index.ts`].includes(key)) return id;
@@ -225,7 +226,7 @@ export function classifiedBundleSizes(output, manifest) {
   for (const file of deployed.files) {
     if (!/(?:^|\/)manifest-[^/]+\.json$/.test(file)) continue;
     const parsed = /** @type {unknown} */ (JSON.parse(readFileSync(resolve(output, file), 'utf8')));
-    const data = /** @type {{atlases: {id: string, full: {file: string}, half: {file: string}}[], music?: Record<string, Record<string, {file: string}>>, rounds?: Record<string, {atlases?: string[], music?: string[], files?: {file: string}[], stationAnchors?: string, collisionMap?: string}>, levelBackgrounds?: Record<string, {stationAnchors?: string, collisionMap?: string}>}} */ (parsed);
+    const data = /** @type {{atlases: {id: string, full: {file: string}, half: {file: string}}[], music?: Record<string, Record<string, {file: string}>>, rounds?: Record<string, {game?: string, atlases?: string[], music?: string[], files?: {file: string}[], stationAnchors?: string, collisionMap?: string}>, levelBackgrounds?: Record<string, {stationAnchors?: string, collisionMap?: string}>}} */ (parsed);
     /** @param {string} name */
     const asset = name => {
       const path = relative(resolve(output), resolve(output, dirname(file), name));
@@ -234,8 +235,8 @@ export function classifiedBundleSizes(output, manifest) {
     };
     for (const detail of Object.values(data.music?.['music-a-kopitiam'] ?? {})) menu.add(asset(detail.file));
     for (const [roundId, round] of Object.entries(data.rounds ?? {})) {
-      // Level rounds are explicitly identified by levelBackgrounds; no filename inference.
-      const id = Object.keys(games).find(game => roundId === game || roundId.startsWith(`${game}-`)) ?? (data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined);
+      // 3D Wok levels declare their game explicitly. Sprite manifests identify levels by levelBackgrounds.
+      const id = Object.keys(games).find(game => roundId === game || roundId.startsWith(`${game}-`)) ?? (round.game === 'tabao-rush' || data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined);
       if (roundId === 'empty') {
         for (const [field, value] of Object.entries(/** @type {Record<string, unknown>} */ (round))) {
           if (field === 'music' && Array.isArray(value) && value.every(track => track === 'music-a-kopitiam')) continue;
@@ -274,11 +275,37 @@ export function classifiedBundleSizes(output, manifest) {
     const data = /** @type {{pictures: {file: string}[]}} */ (parsed);
     for (const picture of data.pictures) add(group(games, 'rabakz'), picture.file);
   }
+  // A round's eight seats each use one stock or unlocked cook. The registry
+  // contains all URLs, but the renderer fetches only the selected models.
+  /** @type {Set<string>} */
+  const kitchenModels = new Set();
+  /** @type {Set<string>} */
+  const controllerOnly = new Set();
+  if (manifest['src/kitchen-screen.ts']) {
+    const wok = group(games, 'tabao-rush');
+    for (const [key, entry] of Object.entries(manifest)) {
+      if (/^\.\.\/\.\.\/assets\/src\/models\/kitchen\/[^/]+\.gz$/.test(key) && wok.has(entry.file)) kitchenModels.add(entry.file);
+    }
+    const checks = 'festival/checks.json';
+    add(shell, checks);
+    const digests = /** @type {unknown} */ (JSON.parse(readFileSync(resolve(output, checks), 'utf8')));
+    if (!Array.isArray(digests) || !digests.length || !digests.every(digest => typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest)) || new Set(digests).size !== digests.length) throw new Error('Invalid festival model index');
+    for (const digest of /** @type {string[]} */ (digests)) {
+      const file = 'festival/' + digest + '.bin';
+      if (!deployed.files.includes(file)) throw new Error('Missing festival model: ' + file);
+      add(wok, file);
+      kitchenModels.add(file);
+    }
+    add(controllerOnly, 'festival/catalog.bin');
+    if (!deployed.files.includes('festival/catalog.bin')) throw new Error('Missing festival catalogue');
+  }
   const onDemand = deployed.files.filter(file => file === 'rabakz/questions.json');
-  const classified = new Set([...shell, ...menu, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(rounds).flatMap(game => Object.values(game).flatMap(files => [...files])), ...Object.values(pages).flatMap(files => [...files])]);
+  const classified = new Set([...shell, ...menu, ...controllerOnly, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(rounds).flatMap(game => Object.values(game).flatMap(files => [...files])), ...Object.values(pages).flatMap(files => [...files])]);
   for (const file of deployed.files) if (!classified.has(file)) throw new Error(`Unclassified deployed file: ${file}`);
   /** @param {Iterable<string>} files */
   const gzip = files => [...files].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
+  const largestCooks = [...kitchenModels].map(file => ({ file, bytes: gzip([file]) }))
+    .sort((a, b) => b.bytes - a.bytes).slice(0, 8).map(model => model.file);
   const menuGzip = Math.max(0, ...[...menu].map(file => gzip([file])));
   // Shared shell chunks are paid once. Shared game-only chunks count in each game's round.
   for (const files of Object.values(games)) for (const file of shell) files.delete(file);
@@ -288,12 +315,17 @@ export function classifiedBundleSizes(output, manifest) {
       const gameRounds = Object.entries(rounds[id] ?? {});
       // Code-only fixtures/games still measure their entire closure.
       if (gameRounds.length === 0) gameRounds.push([id, new Set()]);
+      const sharedTransfer = new Set(shared);
+      if (id === 'tabao-rush') {
+        for (const file of kitchenModels) sharedTransfer.delete(file);
+        for (const file of largestCooks) sharedTransfer.add(file);
+      }
       const measured = Object.fromEntries(gameRounds.map(([roundId, assets]) => {
-        const files = new Set([...shared, ...assets].filter(file => !shell.has(file)));
+        const files = new Set([...sharedTransfer, ...assets].filter(file => !shell.has(file)));
         return [roundId, { files: [...files], gzip: gzip(files) }];
       }));
       const [largest, largestSize] = Object.entries(measured).reduce((best, round) => round[1].gzip > best[1].gzip ? round : best);
-      return [id, { files: [...new Set(Object.values(measured).flatMap(round => round.files))], gzip: largestSize.gzip, largestRound: largest, rounds: measured }];
+      return [id, { files: [...new Set([...shared, ...Object.values(measured).flatMap(round => round.files)])], gzip: largestSize.gzip, largestRound: largest, rounds: measured }];
     })),
     pages: Object.fromEntries(Object.entries(pages).map(([id, files]) => [id, { files: [...files], gzip: gzip(files) + menuGzip }])),
     onDemand, lazy: Object.fromEntries(lazy), oldShellGzip: deployed.shellGzip };
@@ -348,6 +380,9 @@ export function controllerBundleSize(output, manifest) {
     for (const imported of [...(entry.imports ?? []), ...(phone ? entry.dynamicImports ?? [] : [])]) visit(imported, phone);
   }
   visit('index.html');
+  // Optional private roster unlock is a controller transfer even though its
+  // encrypted catalogue is fetched by public URL rather than a static import.
+  if (existsSync(resolve(output, 'festival/catalog.bin'))) add('festival/catalog.bin');
   // PhonePage is currently static. If split into a lazy route, include its static graph too.
   for (const key of Object.keys(manifest)) if (/(?:^|\/)phone-route\.tsx$/.test(key)) visit(key, true);
   let raw = 0; let gzip = 0;

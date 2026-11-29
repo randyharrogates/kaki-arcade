@@ -169,7 +169,7 @@ export function geometry(canvas) {
         a[i+10] = pitch;
     }
     const cooks=cookMeshes(gl);
-    return { part, cook:cooks.enqueue, destroy(){ cooks.dispose(); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, draw(width, height) {
+    return { part, prepareCook:cooks.prepare, cook:cooks.enqueue, destroy(){ cooks.dispose(); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, draw(width, height) {
             const scale = Math.min(1.52 / width, 1.55 / (height * .74 + 1.5) * canvas.height / canvas.width);
             gl.useProgram(program);
             gl.viewport(0, 0, canvas.width, canvas.height);

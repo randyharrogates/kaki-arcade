@@ -7,16 +7,16 @@ import { Overlap } from './Overlap';
 import type { HostScreen, MountedHostScreen, ScreenProps } from './session-adapter';
 
 /** Mount imperative renderers once; await their preparation before simulation. */
-export function HostGameScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: HostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
+export function HostGameScreen({ Screen, ready, phaseReady, starting, ...options }: ScreenProps & { Screen: HostScreen; ready?: ((error?: unknown) => void) | undefined; phaseReady?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
   const bounds = useMemo(() => contentBoundsRegistration(), [Screen]);
   useLayoutEffect(() => { bounds.activate(); return () => { bounds.dispose(); }; }, [bounds]);
   const view = options.view as { phase?: string; round?: number; question?: { id?: string }; tutorial?: { step?: number } };
   const screenKey = useMemo(() => roomCodeScreenKey(view), [view.phase, view.round, view.question?.id, view.tutorial?.step]);
   options.contentBounds = useMemo(() => (provider: Parameters<typeof bounds.register>[0]) => { bounds.register(provider, screenKey); }, [bounds, screenKey]);
-  if ('mount' in Screen) return <MountedScreen Screen={Screen} ready={error => { if (!error) bounds.ready(screenKey); ready?.(error); }} starting={starting} {...options}/>;
+  if ('mount' in Screen) return <MountedScreen Screen={Screen} phaseReady={phaseReady} ready={error => { if (!error) bounds.ready(screenKey); ready?.(error); }} starting={starting} {...options}/>;
   return <Screen {...options}/>;
 }
-function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: MountedHostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
+function MountedScreen({ Screen, ready, phaseReady, starting, ...options }: ScreenProps & { Screen: MountedHostScreen; ready?: ((error?: unknown) => void) | undefined; phaseReady?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
   const [loading, setLoading] = useState(true);
   const root = useMemo(() => { const element = document.createElement('div'); element.style.position = 'relative'; element.style.height = '100%'; return element; }, []);
   interface Prepared { node: HTMLDivElement; screen: ReturnType<MountedHostScreen['mount']> }
@@ -43,7 +43,14 @@ function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { 
     };
   }, [Screen, root]);
   useLayoutEffect(() => () => { const old = visible.current; visible.current = undefined; if (old) { old.node.style.visibility = 'hidden'; old.screen.pause?.(); deferScreenDestroy(() => { old.screen.destroy(); old.node.remove(); }); } }, []);
-  useLayoutEffect(() => { mounted.current?.screen.update(options); }, [options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
+  useLayoutEffect(() => {
+    const current = mounted.current;
+    current?.screen.update(options);
+    if (!current || !phaseReady) return undefined;
+    let active = true;
+    void current.screen.ready.then(() => { if (active) phaseReady(); }, (error: unknown) => { if (active) phaseReady(error); });
+    return () => { active = false; };
+  }, [phaseReady, options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
   const attach = useCallback((element: HTMLDivElement | null): void => {
     if (element && root.parentNode !== element) element.appendChild(root);
   }, [root]);

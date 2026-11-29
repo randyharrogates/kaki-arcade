@@ -158,11 +158,11 @@ function marks(ctx,canvas,v,accepted) {
 export function stage(root,detail='full') {
     const panel=document.createElement('section');panel.className='full-kitchen';
     panel.innerHTML='<header><div class="shift-title"><strong></strong><span></span></div><div class="shift-queues" aria-label="Orders"></div><div class="shift-totals"></div></header><div class="shift-world"><canvas aria-label="Live 3D kitchen"></canvas><canvas aria-hidden="true"></canvas></div><footer></footer>';
-    root.append(panel);
     const [world,labels]=panel.querySelectorAll('canvas');
     world.width=detail==='half'?960:1920;world.height=detail==='half'?450:900;
     labels.width=1920;labels.height=900;
     const ctx=labels.getContext('2d'), draw=kitchen(world),sound=createKitchenSound();
+    root.append(panel);
     const queues=panel.querySelector('.shift-queues'), totals=panel.querySelector('.shift-totals'), foot=panel.querySelector('footer'), time=panel.querySelector('.shift-title span');
     const exits=document.createElement('div');exits.className='ticket-exits shift-tickets';panel.append(exits);
     let acceptance;
@@ -183,8 +183,8 @@ export function stage(root,detail='full') {
         if(registerBounds!==options.contentBounds)registerBounds?.(null);
         registerBounds=options.contentBounds;boundsKey=key;registerBounds?.(measureBounds);
     }
-    function update(v,options={}) {
-        if(lastTick===v.tick)return;
+    function update(v,options={},modelsReady=false) {
+        if(!modelsReady && lastTick===v.tick && panel.currentView===v)return;
         lastTick=v.tick;panel.dataset.tick=String(v.tick);
         panel.currentView=v;panel.toggleAttribute('data-full-stage',v.phase==='play');
         if(!acceptance)acceptance=createAcceptanceGrid(v.stations.length);
@@ -272,5 +272,5 @@ export function stage(root,detail='full') {
         foot.textContent=routesByKitchen.join('     |     ');
         register(options,Array.from(rows.values(),r=>r.signature).join('|')+warning);
     }
-    return {update,destroy(){registerBounds?.(null);draw.destroy();panel.remove();}};
+    return {prepare:draw.prepare,update,destroy(){registerBounds?.(null);draw.destroy();panel.remove();}};
 }
