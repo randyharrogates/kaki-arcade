@@ -162,3 +162,5 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 - [T-83](../slices/T-83-recipe-card-design.md) uses printed order stamps on shared and team recipe cards (TR-032, TR-052).
 
 - Playtest feedback on 28 November. [Implementation and tests](../slices/T-84-kitchen-motion-stock.md)
+
+- T-87 · Shared Festival roster and kitchen service. [Slice and verification](../slices/T-87-room-kitchen.md).

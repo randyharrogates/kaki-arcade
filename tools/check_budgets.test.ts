@@ -308,7 +308,7 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
     });
   });
-  it('charges the eight largest distinct stock and festival cooks together, plus each client’s lobby lookup', () => {
+  it('charges the eight largest distinct stock and festival cooks together, plus the room host’s character-picker catalogue', () => {
     fixture((output, manifest) => {
       const kitchen = 'src/kitchen-screen.ts';
       manifest['index.html']?.dynamicImports?.push(kitchen);
@@ -335,10 +335,10 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       const size = classifiedBundleSizes(output, manifest);
       const round = size.games['tabao-rush']?.rounds['zi-char-test-kitchen'];
       if (!round) throw new Error('Missing Wok round');
-      expect(round.files.sort()).toEqual(['game.js', 'renderer.js', 'kitchen.js', ...audio, ...stocks.slice(4), ...packs.slice(4)].sort());
+      expect(round.files.sort()).toEqual(['game.js', 'renderer.js', 'kitchen.js', 'festival/catalog.bin', 'festival/checks.json', ...audio, ...stocks.slice(4), ...packs.slice(4)].sort());
       expect(round.gzip).toBe(round.files.reduce((sum, file) => sum + gzipSync(readFileSync(join(output, file))).length, 0));
-      expect(size.shell.files.filter(file => file.startsWith('festival/'))).toEqual(['festival/checks.json']);
-      expect(controllerBundleSize(output, manifest).files.filter(file => file.startsWith('festival/'))).toEqual(['festival/catalog.bin']);
+      expect(size.shell.files.filter(file => file.startsWith('festival/'))).toEqual([]);
+      expect(controllerBundleSize(output, manifest).files.filter(file => file.startsWith('festival/'))).toEqual([]);
       writeFileSync(join(output, 'festival', 'f'.repeat(64) + '.bin'), 'orphan pack');
       expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: festival/');
       rmSync(join(output, 'festival', '0'.repeat(64) + '.bin'));

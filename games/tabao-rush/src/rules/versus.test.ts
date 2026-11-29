@@ -46,6 +46,10 @@ function hold(state: TabaoState, team: number, item: Partial<Item>): TabaoState 
   const id = cookId(state, team);
   return { ...state, inventory: inventory([{ id: 1000 + team, kind: 'raw', ...item, place: { kind: 'held', cook: id } }]) };
 }
+it('bases ticket deadlines on human cooks on each side of the arena', () => {
+  const state = setup(0, people.filter(p => p.team === 0 || p === people.find(other => other.team === 1)));
+  expect(state.kitchens?.map(k => [k.cooks, k.orders[0]?.total])).toEqual([[4, 3276], [1, 3600]]);
+});
 it.each([0, 1, 2])('can put a dirty dish back on either team’s returns in arena %i', arena => {
   for (const team of [0, 1]) {
     let state = hold(setup(arena), team, { kind: 'dirty-plate', container: 'plate' });

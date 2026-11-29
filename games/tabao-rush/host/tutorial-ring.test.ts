@@ -34,7 +34,7 @@ it.each([[1920,1080,1],[1280,720,1],[1920,1080,0.9466127065084822],[1280,720,0.9
     }};
     nameText(transformedCanvas(ctx,fit),name,origin.x,origin.y,origin.width,origin.maxLines,fit);
   }
-  expect([...new Set(labels.map(l=>l.tile))]).toEqual([9,11,12,13,14,30,41,42,43,44]);
+  expect([...new Set(labels.map(l=>l.tile))]).toEqual([9,11,12,13,30,41,42,43,44,45]);
   for(let step=0;step<TUTORIAL_TARGETS.length;step++)for(const peak of [false,true]){
     const box=tutorialOutline(step,TUTORIAL_LEVEL),pulse=peak?Math.min(PULSE_SCALE,1+space[8]/Math.max(box.width,box.height)):1;
     const ring={x:(box.x-box.width*(pulse-1)/2)*scale,y:(box.y-box.height*(pulse-1)/2)*scale,width:box.width*pulse*scale,height:box.height*pulse*scale};

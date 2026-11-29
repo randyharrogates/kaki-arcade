@@ -62,6 +62,14 @@ function cookCount(state: TabaoState, id: string): number {
   return state.kitchens?.length === 1 ? state.cooks.length
     : state.cooks.filter((cook) => cook.kitchen === id).length;
 }
+/** Additional human hands can prepare a ticket in parallel. Give each new ticket
+ * 3% less time per additional human, down to 79% for eight. Existing cards keep
+ * their original clock, including after a cook leaves or a bot takes their seat. */
+function ticketPatience(state: TabaoState, kitchen: string, dish: string): number {
+  const humans = state.cooks.filter(cook => kitchenId(cook.kitchen) === kitchen &&
+    state.players.some(player => player.id === cook.id && !player.bot && !player.spectating)).length;
+  return Math.round(patience(dish) * (100 - 3 * Math.max(0, humans - 1)) / 100);
+}
 export function stars(kitchen: Kitchen): number {
   return kitchen.thresholds.filter((threshold) => kitchen.score >= threshold).length;
 }
@@ -80,7 +88,7 @@ export function ensureOrders(state: TabaoState): TabaoState {
   if (ids.length > 2) throw new Error('At most two kitchens');
   const kitchens = ids.map((id): Kitchen => {
     const rng = forkRng(state.rng, `orders:${id}`);
-    const dish = pick(rng, allowedDishes(state)), total = patience(dish);
+    const dish = pick(rng, allowedDishes(state)), total = ticketPatience(state, id, dish);
     const count = ids.length === 1 ? state.cooks.length : cookCount(state, id), scale = scaling(count, state.level.soloThresholds);
     const order: Order = { id: 0, dish, arrivalStep: state.tick, remaining: total, total, warning: false };
     return { id, cooks: count, cookSteps: 0, elapsedSteps: 0, maximum: scale.maximum,
@@ -127,7 +135,7 @@ export function arriveOrders(state: TabaoState): TabaoState {
       nextArrival: (lunchRushStart(state) !== undefined && state.tick >= (lunchRushStart(state) ?? Infinity) ? kitchen.nextArrival : state.tick) + orderInterval(state, cooks) };
     if (kitchen.orders.length >= scale.maximum) return next;
     const rng = cloneRng(kitchen.rng);
-    const dish = pick(rng, allowedDishes(state)), total = patience(dish);
+    const dish = pick(rng, allowedDishes(state)), total = ticketPatience(state, kitchen.id, dish);
     const order: Order = { id: kitchen.nextId, dish, arrivalStep: state.tick, remaining: total, total, warning: false };
     return { ...next, rng, orders: [...kitchen.orders, order], nextId: kitchen.nextId + 1 };
   });

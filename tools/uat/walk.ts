@@ -61,8 +61,7 @@ export function tutorialLeadRoutes(level: Level, start: Point, stations: readonl
   });
 }
 
-/** Park outside all routes in this lesson phase; prefer tiles unused by later phases too.
- * The tutorial has only one permanently unused floor tile, so the second spare relocates before serving. */
+/** Park outside all routes in this lesson phase; prefer tiles unused by later phases too. */
 export function floorWaitingTiles(level: Level, routes: readonly (readonly number[])[], count: number,
   laterRoutes: readonly (readonly number[])[] = []): number[] {
   const used = new Set(routes.flat()), later = new Set(laterRoutes.flat());

@@ -40,3 +40,28 @@ it('uses a bodyless acknowledgement in the HTTP LAN preview', async () => {
     method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: token,
   });
 });
+
+it('restores an unlock for the same room and discards stale or cross-room responses', async () => {
+  const { enterFestivalRoom, roomHasFestival, roomCostume, setFestivalPicking, unlockFestivalRoom } = await import('./festival-costumes');
+  const { MemoryStorage } = await import('./testing.fixture');
+  vi.stubGlobal('sessionStorage', new MemoryStorage());
+  vi.stubGlobal('isSecureContext', false);
+  const roster = Object.fromEntries(['Mei','Nur','Kavi','Jun','Sora','Rani','Yue','Mina'].map((name,i) => [name,String(i + 1).repeat(64)]));
+  let release!: (response: Response) => void;
+  const fetch = vi.fn<typeof globalThis.fetch>().mockReturnValueOnce(new Promise(resolve => { release = resolve; }))
+    .mockResolvedValueOnce(Response.json(roster));
+  vi.stubGlobal('fetch', fetch);
+  enterFestivalRoom('first');
+  setFestivalPicking(true);
+  const pending = unlockFestivalRoom('code', () => true);
+  enterFestivalRoom('second');
+  setFestivalPicking(true);
+  release(Response.json(roster));
+  expect(await pending).toBe(false);
+  expect(roomHasFestival()).toBe(false);
+  expect(await unlockFestivalRoom('code', () => true)).toBe(true);
+  enterFestivalRoom('second');
+  expect(roomCostume('jun')).toBe(roster.Jun);
+  enterFestivalRoom('third');
+  expect(roomHasFestival()).toBe(false);
+});

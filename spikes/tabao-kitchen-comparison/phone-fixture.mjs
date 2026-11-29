@@ -8,6 +8,18 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
+export async function unlockFestival(phone, passcode) {
+    await phone.getByRole('button',{name:'Unlock Festival cooks',exact:true}).click();
+    await phone.getByLabel('Festival passcode').fill(passcode);
+    await phone.getByRole('button',{name:'Unlock for everyone',exact:true}).click();
+}
+
+export async function highlightCook(phone, moves) {
+    for (const [x,y,name] of moves) {
+        await stick(phone,x,y,()=>phone.getByText(name+' · ○ to take',{exact:true}).waitFor({timeout:5000}));
+    }
+}
+
 export async function phoneShift(browser,origin,festivalPass){
     const h=new Harness(browser,origin,await mkdtemp(join(tmpdir(),'kitchen-phone-')),'mobile',1,{});
     h.nativeHostClock=true;
@@ -19,18 +31,16 @@ export async function phoneShift(browser,origin,festivalPass){
     await page.keyboard.press('KeyJ');
     await page.keyboard.press('Enter');
     const phone=(await joinPhones(h,1))[0];
-    if(festivalPass){
-        await phone.getByRole('button',{name:'Options',exact:true}).click();
-        await phone.getByText('Festival cooks',{exact:true}).click();
-        await phone.getByLabel('Festival passcode').fill(festivalPass);
-        await phone.getByRole('button',{name:'Unlock',exact:true}).click();
-        await phone.getByLabel('Wok Kaki character').selectOption({label:'Jun'});
-        await phone.getByRole('button',{name:'Options',exact:true}).click();
-    }
     await phone.locator('[data-part="console-menu-choose"] button').click();
     await page.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await tvAction(h,phone,'Select');await tvAction(h,phone,'Start');
-    await chooseLevel(h,phone,7);await readyPhones([phone],page);
+    await chooseLevel(h,phone,7);
+    if(festivalPass){
+        await unlockFestival(phone,festivalPass);
+        await page.getByText('Jun',{exact:true}).first().waitFor();
+        await highlightCook(phone,[[0,1,'Bun'],[0,1,'Mei'],[1,0,'Nur'],[1,0,'Kavi'],[1,0,'Jun']]);
+    }
+    await readyPhones([phone],page);
     const field=page.locator('[data-full-stage]'),skip=phone.getByRole('button',{name:'Skip tutorial',exact:true});
     await Promise.race([skip.waitFor(),field.waitFor()]);
     if(await skip.isVisible())await skip.click();

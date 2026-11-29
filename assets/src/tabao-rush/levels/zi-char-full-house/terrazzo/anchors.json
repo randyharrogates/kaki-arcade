@@ -243,12 +243,12 @@
     {
       "kind": "serving",
       "id": "serving-20",
-      "tile": 28,
-      "facing": 2,
+      "tile": 80,
+      "facing": 6,
       "kitchen": "coop",
       "screen": [
-        1680.0,
-        358.36
+        720.0,
+        774.04
       ]
     },
     {
@@ -265,12 +265,12 @@
     {
       "kind": "sink",
       "id": "sink-22",
-      "tile": 80,
-      "facing": 6,
+      "tile": 28,
+      "facing": 2,
       "kitchen": "coop",
       "screen": [
-        720.0,
-        774.04
+        1680.0,
+        358.36
       ]
     },
     {

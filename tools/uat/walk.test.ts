@@ -48,11 +48,11 @@ describe('U-01 TR-001 UAT walking', () => {
 
   it('TR-055 parks outside every active lead route and routes around all occupied cooks', () => {
     const level = TUTORIAL_LEVEL, start = level.spawns[0]; expect(start).toBeDefined();
-    const routes = tutorialLeadRoutes(level, start ?? origin, [9,11,43,30,11,42,41,43,41,11,41,14]);
+    const routes = tutorialLeadRoutes(level, start ?? origin, [9,11,43,30,11,42,41,43,41,11,41,45]);
     const all = new Set(routes.flat());
-    expect(level.tiles.flatMap((tile, i) => tile.kind === 'floor' && !all.has(i) ? [i] : [])).toEqual([10]);
+    expect(level.tiles.flatMap((tile, i) => tile.kind === 'floor' && !all.has(i) ? [i] : [])).toEqual([10,14,22]);
     const waiting = floorWaitingTiles(level, routes.slice(0,-1), 2, routes.slice(-1));
-    expect(waiting).toEqual([10,22]);
+    expect(waiting).toEqual([10,14]);
     const positions = level.spawns.slice(0,3).map(point => ({ ...point }));
     for (const [index, goal] of waiting.entries()) {
       const cook = positions[index+1]; expect(cook).toBeDefined();
@@ -67,16 +67,11 @@ describe('U-01 TR-001 UAT walking', () => {
       expect(routes.slice(0,-1).every(route => !route.includes(goal))).toBe(true);
       positions[index+1] = { x: goal%8+0.5, y: Math.floor(goal/8)+0.5, facing: 6 };
     }
-    const serving = tutorialLeadRoutes(level, { x: 1.5, y: 4.5 }, [14]);
-    expect(serving.flat()).toContain(22);
-    const relocated = 30+level.width;
-    expect(serving.every(route => !route.includes(relocated))).toBe(true);
-    expect(serving.every(route => !route.includes(10))).toBe(true);
-    const relocation = floorRoute(level, { x: 6.5, y: 2.5 }, relocated, new Set([10,33]));
-    expect(relocation.at(-1)).toBe(38);
-    expect(relocation.every(tile => ![10,33].includes(tile))).toBe(true);
+    const serving = tutorialLeadRoutes(level, { x: 1.5, y: 4.5 }, [45]);
+    expect(serving.flat()).toContain(37);
+    expect(waiting.every(tile => !serving.flat().includes(tile))).toBe(true);
     expect(() => floorRoute(level, { x: 2.5, y: 3.5 }, 27, new Set([27]))).toThrow('occupied');
-    expect(() => floorWaitingTiles(level, routes, 2)).toThrow('Not enough floor');
+    expect(() => floorWaitingTiles(level, routes, 4)).toThrow('Not enough floor');
   });
 
   it('allows intermediate drift while keeping the final standing point precise enough', () => {

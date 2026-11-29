@@ -89,6 +89,6 @@ it('TR-055 TR-041 exports the actual tutorial tiles and registers its kopitiam b
   expect(config.renders[0]).toMatchObject({ script: 'timber_first_shift.py', timeoutSeconds: 600, args: ['--level', 'tutorial', '--look', 'terrazzo'] });
   expect(Object.keys(config.rounds)).toEqual(['tutorial']);
   expect(source.stations).toContainEqual({ id: 'cucumber', tile: 30, kind: 'crate', ingredient: 'cucumber', facing: 2 });
-  expect(source.stations).toContainEqual({ id: 'tutorial-serving', tile: 14, kind: 'serving', facing: 2 });
+  expect(source.stations).toContainEqual({ id: 'tutorial-serving', tile: 45, kind: 'serving', facing: 6 });
   for (const arena of ARENAS) expect(config.rounds[arena.id]).toBeUndefined();
 });

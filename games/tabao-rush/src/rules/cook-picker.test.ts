@@ -198,3 +198,17 @@ it.each([3,8])('TR-053 TR-064 returning from Team size with %i cooks consumes Up
   state = drive(state, 'p1', 0, -1);
   expect(state.picks?.[0]?.cursor).toBe(0);
 });
+
+it('opens the second half of the grid for every seat and retains distinct locked characters', () => {
+  let state = pickStep(init(2), createTick({ gameData: 'festival-unlocked' }));
+  for (const id of ['p1', 'p2']) {
+    state = drive(state, id, 0, 1);
+    state = drive(state, id);
+    state = drive(state, id, 0, 1);
+    state = drive(state, id, 0, 0, circle);
+  }
+  expect(state.phase).toBe('play');
+  expect(tabaoRush.publicView(state)).toMatchObject({ heads: { p1: 'mei', p2: 'nur' } });
+  expect(moveCursor(15, 4, true, 16)).toBe(16);
+  expect(moveCursor(15, 4, false, 16)).toBe(15);
+});

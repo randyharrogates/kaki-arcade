@@ -6,7 +6,7 @@ import { advanceVersus, versusResults } from './versus';
 import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
 import { botInputs } from './bots';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
-import { HEADS, pickLayout, pickStep } from './cook-picker';
+import { ALL_HEADS, HEADS, pickLayout, pickStep } from './cook-picker';
 import { controllerImages } from '../controller-images';
 import { meta } from './meta';
 import { ageOrders, arriveOrders, ensureOrders, resizeOrders, stars } from './orders';
@@ -180,8 +180,9 @@ export const tabaoRush: GameModule<TabaoState, WokSettings> = {
       ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
+      ...(state.festivalUnlocked ? { festivalUnlocked: true } : {}),
       pickLeader: state.pickLeader ?? null,
-      heads: Object.fromEntries((state.picks ?? []).map(p => [p.player, HEADS[p.head] ?? 'cap'])),
+      heads: Object.fromEntries((state.picks ?? []).map(p => [p.player, ALL_HEADS[p.head] ?? 'cap'])),
       ...(state.trolley ? { trolley: state.trolley } : {}),
       level: state.level,
       items: items(prepared).filter((item) => !inTransit.has(item.id)),

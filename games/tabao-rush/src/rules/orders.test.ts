@@ -60,6 +60,19 @@ it.each([
   const expired = ageOrders({ ...s, kitchens: [{ ...k, score: 100, orders: k.orders.map((o) => ({ ...o, remaining: 1 })) }] });
   expect(expired.orderEvents?.[0]).toMatchObject({ penalty: Math.floor(points / 4), delta: -Math.floor(points / 4) });
 });
+it('scales fresh ticket deadlines to the human cooks in the kitchen and preserves running clocks', () => {
+  for (const humans of [1, 2, 4, 8]) {
+    const initialState = initial(8);
+    const state = ensureOrders({ ...initialState, players: initialState.players.map((p, i) => ({ ...p, bot: i >= humans })) });
+    const first = required(kitchen(state).orders[0]);
+    expect(first.total).toBe(Math.round(patience(first.dish) * (100 - 3 * (humans - 1)) / 100));
+    const solo = arriveOrders({ ...state, tick: kitchen(state).nextArrival,
+      players: state.players.map((p, i) => ({ ...p, bot: i !== 0 })) });
+    expect(kitchen(solo).orders[0]).toEqual(first);
+    const fresh = required(kitchen(solo).orders[1]);
+    expect(fresh.total).toBe(patience(fresh.dish));
+  }
+});
 it('TR-005 threshold boundaries give exactly 0, 1, 2 or 3 stars', () => {
   const k = kitchen(ensureOrders(initial()));
   for (const [score, expected] of [[0, 0], [299, 0], [300, 1], [599, 1], [600, 2], [899, 2], [900, 3]]) expect(stars({ ...k, score: required(score) })).toBe(expected);
@@ -192,12 +205,18 @@ describe('TR-001 TR-004 TR-005 TR-006 complete rounds', { timeout: 120000 }, () 
     const driver = new Journey(count);
     // Driver walks and presses only; the order is created by the actual seeded scheduler.
     const events: NonNullable<TabaoState['orderEvents']>[number][] = [];
+    const arrivals = new Map<number, number>();
     const original = driver.tick.bind(driver);
-    driver.tick = (mask, x, y) => { original(mask, x, y); events.push(...(driver.state.orderEvents ?? [])); };
+    driver.tick = (mask, x, y) => {
+      original(mask, x, y);
+      for (const order of kitchen(driver.state).orders) arrivals.set(order.id, order.arrivalStep);
+      events.push(...(driver.state.orderEvents ?? []));
+    };
     driver.dish('chicken-rice'); driver.serve();
     const served = required(events.find((e) => e.type === 'served'));
     expect(served).toMatchObject({ dish: 'chicken-rice', points: 100 });
-    expect(served.tip).toBe(Math.floor(100 * 0.2 * (3600 - served.step) / 3600));
+    const total = Math.round(3600 * (100 - 3 * (count - 1)) / 100);
+    expect(served.tip).toBe(Math.floor(100 * 0.2 * (total - (served.step - required(arrivals.get(served.order)))) / total));
     while (!tabaoRush.isOver(driver.state)) driver.tick();
     expect(driver.state.tick).toBe(12600);
     expect(kitchen(driver.state).score).toBe(events.reduce((sum, e) => sum + ('delta' in e ? e.delta : 0), 0));

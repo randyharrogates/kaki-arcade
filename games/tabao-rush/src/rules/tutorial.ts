@@ -10,7 +10,8 @@ import type { Level, TabaoState, Tile } from './state';
 import { targetTile } from './target';
 
 export interface Tutorial { readonly step: number }
-export const TUTORIAL_TARGETS = [9, 11, 43, 30, 11, 42, 41, 41, 14] as const;
+export const TUTORIAL_SERVING_TILE = 45;
+export const TUTORIAL_TARGETS = [9, 11, 43, 30, 11, 42, 41, 41, TUTORIAL_SERVING_TILE] as const;
 export const TUTORIAL_CHECKLIST = ['Pick up and chop satay', 'Grill satay', 'Pick up and chop cucumber', 'Plate', 'Serve'] as const;
 export const TUTORIAL_STEPS = [
   { title: 'Pick up', group: 0, instruction: 'Pick up satay at Satay with ✕.', control: 'cross' },
@@ -35,7 +36,7 @@ export const TUTORIAL_LEVEL: Level = {
     if (tile === 43) return { kind: 'station', stationId: 'tutorial-grill', stationType: 'grill' };
     if (tile === 30) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber', facing: 2, isolatedCrateLabel: true };
     if ([11, 12, 13].includes(tile)) return { kind: 'station', stationId: `chop-${String(tile)}`, stationType: 'chop' };
-    if (tile === 14) return { kind: 'station', stationId: 'tutorial-serving', stationType: 'serving' };
+    if (tile === TUTORIAL_SERVING_TILE) return { kind: 'station', stationId: 'tutorial-serving', stationType: 'serving', facing: 6 };
     return { kind: tile < 8 || tile >= 40 || tile % 8 === 0 || tile % 8 === 7 ? 'wall' : 'floor' };
   }),
   spawns: Array.from({ length: 8 }, (_, index) => ({ x: 1.5 + index % 4, y: 3.5 + Math.floor(index / 4), facing: 6 as const })),

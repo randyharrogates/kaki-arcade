@@ -28,11 +28,14 @@ const kitchen = { id: 'coop', orders: [order], score: 0, tips: 0, stars: 0, comp
 const initial: View = { ...view, tick: 100, items: [], stations: [station], kitchens: [kitchen], orderEvents: [] };
 const cases: [Cue, Partial<View>, Partial<View>][] = [
   ['pickup', {}, { items: [item] }],
+  ['handoff', { items: [item] }, { items: [{ ...item, place: { kind: 'held', cook: 'b' } }] }],
+  ['simmer', { stations: [{ ...station, type: 'pot', progress: 59 }] }, { stations: [{ ...station, type: 'pot', progress: 60 }] }],
+  ['brew', { stations: [{ ...station, type: 'drinks', progress: 59 }] }, { stations: [{ ...station, type: 'drinks', progress: 60 }] }],
   ['putdown', { items: [item] }, { items: [{ ...item, place: { kind: 'counter', tile: 0 } }] }],
   ['throw', { items: [item] }, { items: [{ ...item, place: { kind: 'flight', start: { x: 0, y: 0 }, end: { x: 1, y: 0 }, rest: { kind: 'floor', tile: 1 }, startStep: 100, duration: 20, thrower: 'a' } }] }],
   ['dash', { cooks: [{ ...cook, dashReadyAt: 0 }] }, { cooks: [{ ...cook, dashReadyAt: 160 }] }],
   ...(['chop', 'wash', 'cooking', 'chopped', 'cooked', 'plate', 'warning', 'fire', 'fireOut', 'extinguish', 'burnt', 'wrong'] as const).map((cue): [Cue, Partial<View>, Partial<View>] => {
-    const old = { ...station, type: cue === 'chop' || cue === 'chopped' ? 'chop' as const : cue === 'wash' ? 'sink' as const : cue === 'plate' ? 'plating' as const : 'wok' as const, progress: 0, status: 'working', fire: cue === 'fireOut', extinguish: 0, warning: false, rejection: null };
+    const old = { ...station, total: WORK_STEPS, type: cue === 'chop' || cue === 'chopped' ? 'chop' as const : cue === 'wash' ? 'sink' as const : cue === 'plate' ? 'plating' as const : 'wok' as const, progress: 0, status: 'working', fire: cue === 'fireOut', extinguish: 0, warning: false, rejection: null };
     const next = { ...old, progress: 0.4 * STEPS_PER_SECOND, status: ['chopped', 'cooked', 'plate'].includes(cue) ? 'done' : cue === 'burnt' ? 'burnt' : 'working', fire: cue === 'fire', extinguish: cue === 'extinguish' ? 0.4 * STEPS_PER_SECOND : 0, warning: cue === 'warning', rejection: cue === 'wrong' ? { code: 'nothing-to-serve' as const } : null };
     return [cue, { stations: [old] }, { stations: [next], ...(cue === 'wrong' ? { serviceEvents: [{ type: 'rejected' as const, reason: { code: 'nothing-to-serve' as const }, cook: 'a', seat: 1, counter: station.tile, step: 100 }] } : {}) }];
   }),
@@ -107,11 +110,17 @@ it('TR-063 held Circle for a full chop uses work beats and finishes once', () =>
   expect(heard.filter(c => c === 'chop').length).toBeLessThanOrEqual(WORK_STEPS / (0.4 * STEPS_PER_SECOND) + 1);
   expect(heard.filter(c => c === 'chopped')).toHaveLength(1);
 });
+it('plays the board strike when the animated blade lands, including a skipped publication', () => {
+  const cutting = (tick: number) => ({ ...initial, tick, stations: [{ ...station, type: 'chop' as const, progress: tick, total: WORK_STEPS }] });
+  expect(cuesFor(cutting(1), cutting(16))).not.toContain('chop');
+  expect(cuesFor(cutting(16), cutting(18))).toContain('chop');
+  expect(cuesFor(cutting(18), cutting(21))).not.toContain('chop');
+});
 it.each(['chop', 'sink', 'plating'] as const)('TR-063 %s work and extinguishing only cue at beat crossings', type => {
-  let previous = { ...initial, stations: [{ ...station, type, progress: 0, extinguish: 0 }] };
+  let previous = { ...initial, stations: [{ ...station, total: WORK_STEPS, type, progress: 0, extinguish: 0 }] };
   const heard: Cue[] = [];
   for (let i = 1; i <= EXTINGUISH_STEPS; i++) {
-    const next = { ...previous, tick: initial.tick + i, stations: [{ ...station, type, progress: i, extinguish: i }] };
+    const next = { ...previous, tick: initial.tick + i, stations: [{ ...station, total: WORK_STEPS, type, progress: i, extinguish: i }] };
     heard.push(...cuesFor(previous, next)); previous = next;
   }
   expect(heard.filter(c => c === 'extinguish')).toHaveLength(2);
@@ -151,4 +160,22 @@ it('TR-063 trolley warns once at visual warning before real moves, including blo
   for (const trolley of [{ index: 0, tile: 65, blockedSince: 901 }, { index: 0, tile: 65, direction: -1 }]) {
     expect(cuesFor(previous, { ...previous, tick: 1020, trolley })).not.toContain('trolley');
   }
+});
+
+it.each(['chop', 'cooking', 'simmer', 'brew'] as const)('renders and reuses the %s action sample on the TV effects bus', cue => {
+  const source = { connect: vi.fn(), start: vi.fn(), addEventListener: vi.fn(), disconnect: vi.fn() };
+  let samples = new Float32Array(0);
+  const createBuffer = vi.fn((_channels: number, frames: number) => {
+    samples = new Float32Array(frames);
+    return { getChannelData: () => samples };
+  });
+  const context = { createBuffer, createBufferSource: () => ({ ...source }) } as unknown as SoundContext;
+  const output = { connect: vi.fn(), disconnect: vi.fn() };
+  const play = scheduleCue(cue);
+  play(context, 10, output);
+  play(context, 11, output);
+  expect(createBuffer).toHaveBeenCalledOnce();
+  expect(samples.some(value => Math.abs(value) > 0.05)).toBe(true);
+  expect(source.start.mock.calls).toEqual([[10], [11]]);
+  expect(source.connect).toHaveBeenCalledWith(output);
 });

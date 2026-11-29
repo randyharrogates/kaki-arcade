@@ -451,3 +451,6 @@
 @media (prefers-reduced-motion:no-preference) {
   .phone-game-page .ka-controller-player:has(.ka-controller-badge[aria-label$=" · Back"]) .ka-controller-seat { animation:phone-confirm var(--ka-duration-slow) var(--ka-ease-out) 2; }
 }
+
+.festival-code-dialog { max-width: min(90vw, var(--ka-space-377)); padding: var(--ka-space-21); }
+.festival-code-dialog input { display: block; width: 100%; box-sizing: border-box; }

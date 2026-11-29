@@ -5,7 +5,7 @@ import { createSelectorScreen } from '../../../games/tabao-rush/host/level-selec
 import type { View } from '../../../games/tabao-rush/host/model';
 import type { Options } from '../../../games/tabao-rush/host/screen';
 import { stage } from '../../../spikes/tabao-kitchen-comparison/stage.js';
-import { festivalCostumes } from './festival-costumes';
+import { festivalCostumes, roomCostume, setFestivalPicking } from './festival-costumes';
 import '../../../spikes/tabao-kitchen-comparison/stage.css';
 
 const portraits = new Map(Object.entries(import.meta.glob<string>('../../../assets/src/models/portraits/*.webp', {
@@ -16,10 +16,10 @@ function preparationKey(value: unknown) {
   const view = value as View;
   if (view.phase !== 'play' && view.phase !== 'tutorial') return undefined;
   const models = view.cooks.map(cook => {
-    const owner = view.players.find(player => player.id === cook.id);
-    return (owner && festivalCostumes.get(owner.seat)) ?? view.heads?.[cook.id] ?? 'cap';
+    const head = view.heads?.[cook.id] ?? 'cap';
+    return [cook.id, view.players.find(p => p.id === cook.id)?.seat, roomCostume(head) ?? head];
   });
-  return JSON.stringify([view.level.id, ...new Set(models.sort())]);
+  return JSON.stringify([view.level.id, models]);
 }
 
 export const KitchenScreen = {
@@ -38,6 +38,7 @@ export const KitchenScreen = {
     let status: HTMLElement | undefined;
     function clear() {
       generation++;
+      setFestivalPicking(false);
       selector?.destroy();
       picker?.destroy();
       world?.destroy();
@@ -64,6 +65,7 @@ export const KitchenScreen = {
             selector?.update(latest);
           });
         } else if (page === 'pick') {
+          setFestivalPicking(true);
           picker = createCookPicker(root, portraits);
           ready = Promise.all([...root.querySelectorAll<HTMLImageElement>('.tr-cook-picker img')].map(img => img.decode())).then(() => undefined);
         } else {
@@ -89,6 +91,11 @@ export const KitchenScreen = {
         const key = preparationKey(view) ?? '';
         if (key !== roster) {
           roster = key;
+          festivalCostumes.clear();
+          for (const player of view.players) {
+            const capability = roomCostume(view.heads?.[player.id] ?? '');
+            if (capability) festivalCostumes.set(player.seat, capability);
+          }
           const active = world;
           status ??= document.createElement('p');
           status.className = 'shift-loading';

@@ -279,15 +279,13 @@ export function classifiedBundleSizes(output, manifest) {
   // contains all URLs, but the renderer fetches only the selected models.
   /** @type {Set<string>} */
   const kitchenModels = new Set();
-  /** @type {Set<string>} */
-  const controllerOnly = new Set();
   if (manifest['src/kitchen-screen.ts']) {
     const wok = group(games, 'tabao-rush');
     for (const [key, entry] of Object.entries(manifest)) {
       if (/^\.\.\/\.\.\/assets\/src\/models\/kitchen\/[^/]+\.gz$/.test(key) && wok.has(entry.file)) kitchenModels.add(entry.file);
     }
     const checks = 'festival/checks.json';
-    add(shell, checks);
+    add(wok, checks);
     const digests = /** @type {unknown} */ (JSON.parse(readFileSync(resolve(output, checks), 'utf8')));
     if (!Array.isArray(digests) || !digests.length || !digests.every(digest => typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest)) || new Set(digests).size !== digests.length) throw new Error('Invalid festival model index');
     for (const digest of /** @type {string[]} */ (digests)) {
@@ -296,11 +294,11 @@ export function classifiedBundleSizes(output, manifest) {
       add(wok, file);
       kitchenModels.add(file);
     }
-    add(controllerOnly, 'festival/catalog.bin');
+    add(wok, 'festival/catalog.bin');
     if (!deployed.files.includes('festival/catalog.bin')) throw new Error('Missing festival catalogue');
   }
   const onDemand = deployed.files.filter(file => file === 'rabakz/questions.json');
-  const classified = new Set([...shell, ...menu, ...controllerOnly, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(rounds).flatMap(game => Object.values(game).flatMap(files => [...files])), ...Object.values(pages).flatMap(files => [...files])]);
+  const classified = new Set([...shell, ...menu, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(rounds).flatMap(game => Object.values(game).flatMap(files => [...files])), ...Object.values(pages).flatMap(files => [...files])]);
   for (const file of deployed.files) if (!classified.has(file)) throw new Error(`Unclassified deployed file: ${file}`);
   /** @param {Iterable<string>} files */
   const gzip = files => [...files].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
@@ -380,9 +378,6 @@ export function controllerBundleSize(output, manifest) {
     for (const imported of [...(entry.imports ?? []), ...(phone ? entry.dynamicImports ?? [] : [])]) visit(imported, phone);
   }
   visit('index.html');
-  // Optional private roster unlock is a controller transfer even though its
-  // encrypted catalogue is fetched by public URL rather than a static import.
-  if (existsSync(resolve(output, 'festival/catalog.bin'))) add('festival/catalog.bin');
   // PhonePage is currently static. If split into a lazy route, include its static graph too.
   for (const key of Object.keys(manifest)) if (/(?:^|\/)phone-route\.tsx$/.test(key)) visit(key, true);
   let raw = 0; let gzip = 0;

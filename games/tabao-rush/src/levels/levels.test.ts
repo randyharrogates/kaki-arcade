@@ -42,6 +42,7 @@ const cases: [string, () => unknown, string][] = [
   ['spawn blocked', () => ({ ...FULL_KITCHEN, spawns: FULL_KITCHEN.spawns.map(s => ({ ...s, tile: 1 })) }), 'walkable'],
   ['disconnect', () => ({ ...FULL_KITCHEN, collision: FULL_KITCHEN.collision.map((t, i) => i % FULL_KITCHEN.width === 8 ? 'wall' : t) }), 'Every floor tile'],
   ['unreachable', () => ({ ...FULL_KITCHEN, collision: FULL_KITCHEN.collision.map((t, i) => i >= 15 && i < 30 ? 'wall' : t) }), 'reachable on foot'],
+  ['window outside bottom row', () => ({ ...FULL_KITCHEN, stations: FULL_KITCHEN.stations.map(a => a.kind === 'serving' ? { ...a, tile: 1 } : a) }), 'bottom row'],
   ['needed station', () => without('rice'), 'needs a rice'],
   ['return', () => without('return-counter'), 'return counter'],
   ['sink', () => without('sink'), 'needs a sink'],
@@ -79,7 +80,7 @@ it.each(LEVELS)('TR-050 $id JSON round-trip, initial equipment and deterministic
   expect(prepareStations(result.state)).toBe(result.state);
 });
 it('TR-006 two kitchens assign cooks before order scaling', () => {
-  const positions = [...Array.from({ length: 13 }, (_, i) => i + 1), 76, 77, 78];
+  const positions = [1, 2, 3, 76, 4, 5, 6, 7, 8, 9, 10, 77, 11, 12, 13, 78];
   const stations = ['coop', 'other'].flatMap((kitchen, k) =>
     (['crate', 'drinks', 'plating', 'serving', 'sink', 'bin', 'dish-rack', 'return-counter'] as const).map((kind, i) => ({
       id: `${kitchen}-${kind}`, kitchen, kind, tile: positions[k * 8 + i] ?? -1, facing: ((positions[k * 8 + i] ?? 0) >= 75 ? 6 as const : 2 as const),

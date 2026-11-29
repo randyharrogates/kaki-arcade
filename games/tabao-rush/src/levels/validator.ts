@@ -45,6 +45,7 @@ export function validateLevel(input: unknown): string[] {
   if (occupied.size !== d.stations.length) problems.push('Stations must use distinct tiles.');
   for (const a of d.stations) {
     if (!inside(a.tile) || d.collision[a.tile] !== 'floor') problems.push(`Station ${a.id} must be on an unblocked floor tile.`);
+    if (a.kind === 'serving' && Math.floor(a.tile / d.width) !== d.height - 1) problems.push(`Serving station ${a.id} must be on the bottom row.`);
     if (!d.kitchens.includes(a.kitchen)) problems.push(`Station ${a.id} names an unknown kitchen.`);
     if (a.kind === 'crate' ? !a.ingredient || a.ingredient === 'drink' || !RECIPES.some(r => d.allowedDishes.includes(r.id) && r.ingredients.some(p => p.ingredient === a.ingredient || p.ingredient === 'drink' && ['kopi', 'teh'].includes(a.ingredient ?? ''))) : a.ingredient !== undefined) problems.push(`Station ${a.id} must have an ingredient only when it is a known ingredient crate.`);
     if (a.kind === 'dish-rack' && (!['plate', 'bowl', 'cup'].includes(a.container ?? '') || a.stock !== undefined && (!Number.isInteger(a.stock) || a.stock < 0 || a.stock > (a.container === 'plate' ? 4 : 2)))) problems.push(`Rack ${a.id} needs a container kind and stock from zero to its capacity (4 plates or 2 bowls/cups).`);

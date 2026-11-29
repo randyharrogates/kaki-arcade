@@ -2,6 +2,8 @@
 import { STEPS_PER_SECOND } from '@kaki/platform';
 import type { Sound, SoundCue } from '@kaki/platform';
 import type { View } from './model';
+import { boardContactPhase, chopCycles } from './chop-timing';
+import { playKitchenFoley } from './kitchen-foley';
 import { lunchRushStep } from './view-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 
@@ -15,11 +17,13 @@ export const RECIPES = {
   trolley: [460, 0, 3], blocked: [190, -1, 2], rush: [580, 1, 4],
   countdown: [420, 0, 1], finished: [390, -1, 5], stars: [660, 1, 6],
   // Additional state transitions requested in T-15; reuse the closest board voices.
+  simmer: [280, 1, 2], brew: [830, -1, 2], handoff: [490, 1, 2],
   start: [580, 1, 4], burnt: [240, -1, 2], fireOut: [660, -1, 2],
 } as const;
 export type Cue = keyof typeof RECIPES;
 export function scheduleCue(cue: Cue): SoundCue {
   return (context, time, output) => {
+    if ((cue === 'chop' || cue === 'cooking' || cue === 'simmer' || cue === 'brew') && playKitchenFoley(cue, context, time, output)) return;
     const [base, contour, count] = RECIPES[cue];
     const long = cue === 'finished' || cue === 'stars';
     const gap = long ? 0.144 : 0.070, decay = 0.13 * (long ? 1.618 : 1);
@@ -101,7 +105,7 @@ export function cuesFor(previous: View | null, next: View): CueBatch {
     if (!item) continue;
     const old = itemsBefore.get(item.id);
     if (item.place.kind === 'flight' && old?.place.kind !== 'flight') addCue('throw');
-    else if (item.place.kind === 'held' && (old?.place.kind !== 'held' || old.place.cook !== item.place.cook)) addCue(old?.place.kind === 'flight' ? 'catch' : 'pickup');
+    else if (item.place.kind === 'held' && (old?.place.kind !== 'held' || old.place.cook !== item.place.cook)) addCue(old?.place.kind === 'flight' ? 'catch' : old?.place.kind === 'held' ? 'handoff' : 'pickup');
     else if (old?.place.kind === 'held' && item.place.kind !== 'held') addCue('putdown');
     if (old && item.kind === 'dish' && old.kind !== 'dish') addCue('plate');
   }
@@ -121,10 +125,14 @@ export function cuesFor(previous: View | null, next: View): CueBatch {
     if (station.warning && !old.warning) addCue('warning');
     if (station.status === 'burnt' && old.status !== 'burnt') addCue('burnt');
     if (station.progress > old.progress) {
-      if (station.type === 'chop' && beatRises(old.progress, station.progress)) addCue('chop');
+      if (station.type === 'chop' && station.total > 0 && Math.floor(chopCycles(station.progress, station.total) - boardContactPhase) > Math.floor(chopCycles(old.progress, station.total) - boardContactPhase)) addCue('chop');
       else if (station.type === 'sink' && beatRises(old.progress, station.progress)) addCue('wash');
       else if (station.type === 'plating' && beatRises(old.progress, station.progress)) addCue('plate');
-      else if (old.progress === 0 && station.type !== 'plating' && station.type !== 'chop' && station.type !== 'sink') addCue('cooking');
+      else if (old.progress === 0 || Math.floor(station.progress / STEPS_PER_SECOND) > Math.floor(old.progress / STEPS_PER_SECOND)) {
+        if (station.type === 'wok' || station.type === 'grill') addCue('cooking');
+        else if (station.type === 'rice' || station.type === 'pot') addCue('simmer');
+        else if (station.type === 'drinks') addCue('brew');
+      }
     }
     if (station.status === 'done' && old.status !== 'done') addCue(station.type === 'chop' ? 'chopped' : station.type === 'plating' ? 'plate' : 'cooked');
     if (station.type === 'plating' && station.contents && old.contents && station.contents !== old.contents && (station.contents.contents?.length ?? 0) > (old.contents.contents?.length ?? 0)) addCue('plate');

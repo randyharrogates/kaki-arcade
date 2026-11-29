@@ -250,8 +250,8 @@
     {
       "kind": "serving",
       "id": "serving-20",
-      "tile": 28,
-      "facing": 2,
+      "tile": 80,
+      "facing": 6,
       "kitchen": "coop"
     },
     {
@@ -264,8 +264,8 @@
     {
       "kind": "sink",
       "id": "sink-22",
-      "tile": 80,
-      "facing": 6,
+      "tile": 28,
+      "facing": 2,
       "kitchen": "coop"
     },
     {

@@ -86,8 +86,18 @@ function shift(ordinal: number, id: string, name: string, venue: LevelDefinition
   entries.forEach((entry, index) => { if (!['crate', 'serving', 'return-counter', 'dish-rack'].includes(entry.kind)) assign(index, tile => (tile < width || tile >= width * (height - 1)) && (entry.kind !== 'plating' || Math.floor(tile / width) > (ordinal === 5 ? 3 : 2))); });
   entries.forEach((entry, index) => { if (entry.kind === 'crate' && ordinal % 2 === 0) assign(index, () => true); });
   entries.forEach((_, index) => { if (!assigned.has(index)) assign(index, () => true); });
+  const tiles = entries.map((_, i) => ordinal === 2 ? positions[i] : assigned.get(i));
+  // These shifts otherwise put service on a side aisle. Exchange only the two
+  // station positions so existing prep lines, islands and trolley routes survive.
+  const frontWindow = ({ 2: 76, 6: 87, 8: 80 } as Record<number, number>)[ordinal];
+  if (frontWindow !== undefined) {
+    const serving = entries.findIndex(entry => entry.kind === 'serving');
+    const displaced = tiles.indexOf(frontWindow);
+    if (displaced !== -1) tiles[displaced] = tiles[serving];
+    tiles[serving] = frontWindow;
+  }
   const stations = entries.map<Anchor>((entry, i) => {
-    const tile = ordinal === 2 ? positions[i] : assigned.get(i);
+    const tile = tiles[i];
     if (tile === undefined) throw new Error('Kitchen station missing');
     return { ...entry, id: `${entry.kind}-${String(i)}`, tile, facing: access(tile), kitchen: 'coop' };
   });

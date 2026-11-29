@@ -100,13 +100,12 @@ export default async function tutorial(h) {
     await tutorialUp.waitFor();
     const state = await view(h.host), level = state.level;
     const lead = state.cooks.find(c => c.id === 'seat-1'); assert.ok(lead);
-    const routes = tutorialLeadRoutes(level, lead, [9,11,43,30,11,42,41,43,41,11,41,14]);
+    const routes = tutorialLeadRoutes(level, lead, [9,11,43,30,11,42,41,43,41,11,41,45]);
     const waiting = floorWaitingTiles(level, routes.slice(0,-1), phones.length-1, routes.slice(-1));
     // Move seat 2 into the alcove first; occupied tiles include cooks still at spawn.
     for (let index=1;index<phones.length;index++) {
       const goal=waiting[index-1];assert.ok(goal!==undefined);
-      // Cook 3 waits in the open middle, clear of the Serve and Chop symbols.
-      await park(index, index === 2 ? 28 : goal);
+      await park(index, goal);
     }
   }
   /** @param {number} index @param {number} goal */
@@ -121,7 +120,6 @@ export default async function tutorial(h) {
   }
   /** @param {number} step */
   async function stills(step) {
-    if (step === 5) await park(2, 28);
     await h.host.locator(`.tr-tutorial[data-step="${String(step)}"]:not([hidden])`).waitFor();
     await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
     const signs=await h.host.evaluate(()=>{
@@ -186,9 +184,6 @@ export default async function tutorial(h) {
   }
   /** @param {number} tile */
   async function face(tile) {
-    // The cucumber diagonal crosses 28: move the spare only during this trip,
-    // then return it before the next still. No waiting cook covers Serve.
-    if (tile === 30) await park(2, 22);
     await counter(h,leader,'seat-1',tile%8+0.5,tile>=40,tile===30); }
   /** @param {number} tile @param {boolean} held @param {string} action */
   async function transfer(tile,held,action) { await face(tile);await crossUntil(h,leader,'seat-1',held,action); }
@@ -209,15 +204,8 @@ export default async function tutorial(h) {
   await h.step('Combine cooked satay and chopped cucumber, then serve',async()=>{
     await transfer(43,true,'take satay');await transfer(41,false,'add satay');await lessonAdvanced(7);await stills(8);
     await transfer(11,true,'take cucumber');await transfer(41,false,'add cucumber');await lessonAdvanced(8);await stills(9);
-    await crossUntil(h,leader,'seat-1',true,'take complete dish');// Tile 22 is needed only for serving. Its spare moves to the now finished cucumber approach.
-    const state=await view(h.host),lead=state.cooks.find(c=>c.id==='seat-1');assert.ok(lead);
-    const remaining=tutorialLeadRoutes(state.level,lead,[14]);
-    const crate=state.level.tiles.findIndex(tile=>tile.kind==='station'&&tile.ingredient==='cucumber');
-    assert.ok(crate>=0);
-    const goal=crate+state.level.width;
-    assert.equal(state.level.tiles[goal]?.kind,'floor');
-    assert.ok(remaining.every(route=>!route.includes(goal)), 'Relocated spare avoids every remaining lead route');
-    await park(2,goal);await face(14);
+    await crossUntil(h,leader,'seat-1',true,'take complete dish');
+    await face(45);
     await crossUntil(h,leader,'seat-1',false,'serve satay',async()=>(await view(h.host)).phase==='play');
     await lessonAdvanced(9);await h.shot('tv-first-real-round');
   },120000);
