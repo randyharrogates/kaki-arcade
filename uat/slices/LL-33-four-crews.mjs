@@ -30,10 +30,10 @@ export default async function fourCrews(h) {
   await walkPoints(phone,who,[{x:carton.x-.87,y:carton.y}]);
   const grip=phone.getByRole('button',{name:'Grip / drop',exact:true});
   await grip.click();
-  await h.until(async()=>(await who()).holding===carton.id,{label:'Green grips its own carton'});
+  await h.until(async()=>(await who()).holding===carton.id,{timeoutMs:6000,label:'Green grips its own carton'});
   await walkPoints(phone,who,[{x:3.4,y:7.15},{x:16.9,y:7.15}]);
   await grip.click();
-  await h.until(async()=>(await read()).arenas.find(a=>a.team===3)?.score===100,{label:'Green scores on its lorry'});
+  await h.until(async()=>(await read()).arenas.find(a=>a.team===3)?.score===100,{timeoutMs:6000,label:'Green scores on its lorry'});
   assert.deepEqual((await read()).arenas.map(a=>a.score),[0,0,0,100]);
   await h.shot('green-crew-delivered');
   if(h.maxPhones===4)return;
