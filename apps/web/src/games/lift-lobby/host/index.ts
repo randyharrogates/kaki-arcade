@@ -228,7 +228,7 @@ export const LiftScreen: MountedHostScreen = {
             .map(e=>a.items.find(item=>item.id===e.item)).filter(item=>item!==undefined);
           p.lastLoad.hidden=!delivered.length;
           if(delivered.length) setText(p.lastLoad,delivered.map(item=>cargoName(item,v.stage)).join(' · ')+'  ✓ Loaded');
-          p.detail.textContent = 'Delivered ' + String(a.delivered) + ' of ' + String(a.total);
+          p.detail.textContent = ['Delivered ' + String(a.delivered) + ' of ' + String(a.total), a.skillStamp, a.secretFound && 'Secret relic recovered'].filter(Boolean).join(' · ');
           const elapsed = a.finishTick ?? v.tick;
           p.report.dataset.medal = a.medal ?? '';
           p.hero.alt = a.finishTick === null ? 'The job floor at the end of the shift' : 'The crew and their loaded lorry';

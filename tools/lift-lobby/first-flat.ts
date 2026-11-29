@@ -94,13 +94,14 @@ export function rehearsal({initLift,advanceLift}:Simulation,split=false,
   hold(15,[[-1,0],[-1,0]],'Back away');
   hold(49,[[0,1],[0,1]],'Line up the doorway');
   hold(9,[[0,0,0,press.turn],[0,0,0,press.turn]],'Pivot through the doorway');
+  wait(114,'Let the laundry trolley cross');
   hold(111,[[1,0],[1,0]],'Carry through the doorway');
   const load=required(required(state.arenas[0]).items.find(i=>i.id===sofa));
   if(load.x<10.5)throw Error('Sofa did not clear doorway: '+JSON.stringify([load.x,load.y,load.angle]));
   if (selectedCrew) {
-    // Clear the jamb before rotating a long object. The cutaway angle stays fixed.
+    // Move both handles beyond the moving trolley lane before making the full turn.
     const firstSofa=()=>required(required(state.arenas[0]).items.find(item=>item.id===sofa));
-    while (firstSofa().x < 13.15) {
+    while (firstSofa().x < 16.2) {
       const before=firstSofa().x;
       record('Carry into the open loading bay',[[1,0],[1,0]]);
       if (firstSofa().x<=before) throw Error('Could not reach the loading bay');

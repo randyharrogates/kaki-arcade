@@ -60,7 +60,8 @@ export async function prepareArt(stage:number) {
   ]);
   const meshes=new Map(entries);
   prepareVenueMeshes(job.id,meshes);
-  meshes.set('round',roundedMesh()); meshes.set('block',blockMesh());
+  const cube=blockMesh();
+  meshes.set('round',roundedMesh()); meshes.set('block',cube); meshes.set('route-block',cube);
   return {meshes,receipt,furniture,venueCargo};
 }
 export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;

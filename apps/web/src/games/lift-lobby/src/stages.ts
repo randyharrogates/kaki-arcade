@@ -1,3 +1,4 @@
+import { secretDoor } from './secret-rooms';
 import jobs from './stages.json' with { type: 'json' };
 import furniture from './furniture.json' with { type: 'json' };
 
@@ -23,7 +24,10 @@ export interface Stage {
   wet?: Rect;
   lift?: { entry: Rect; exit: Rect };
 }
-export const STAGES = jobs as Stage[];
+export const STAGES = (jobs as Stage[]).map(stage=>{
+  const passage=secretDoor(stage);
+  return passage ? {...stage,rooms:[...stage.rooms.slice(0,-1),passage.room,...stage.rooms.slice(-1)]} : stage;
+});
 export const FURNITURE = furniture;
 export function getStage(id: number): Stage {
   const stage = STAGES.find(job => job.id === id) ?? STAGES[0];
