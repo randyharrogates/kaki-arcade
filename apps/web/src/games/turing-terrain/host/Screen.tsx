@@ -115,15 +115,15 @@ function Card({ clue, index, target }: { clue: Clue; index: number; target: numb
   const qualified = clue.score !== null && clue.score >= target;
   return <div class="tt-card" data-hit={qualified || undefined}>
     <small>Clue {index + 1}</small><b>{clue.text}</b>
-    <strong aria-label={clue.score === null ? 'Scoring' : `Similarity ${String(clue.score)}`}>{clue.score ?? '…'}</strong>
+    <strong aria-label={clue.score === null ? 'Scoring' : `Clue score ${String(clue.score)}`}>{clue.score ?? '…'}</strong>
   </div>;
 }
 
 function Similarity({ clue, target }: { clue: Clue; target: number }) {
   const description = clue.score === null ? `Scoring clue. Target ${String(target)}.`
-    : `Clue similarity ${String(clue.score)} out of 100. Target ${String(target)}.`;
+    : `Clue score ${String(clue.score)} out of 100. Target ${String(target)}.`;
   return <div class="tt-similarity" role="img" aria-label={description}>
-    <span>Similarity <b>{clue.score ?? '…'}</b> / 100 · Target <b>{target}</b></span>
+    <span>Clue score <b>{clue.score ?? '…'}</b> / 100 · Target <b>{target}</b></span>
     <div class="tt-scale" aria-hidden="true">
       {clue.score !== null && <i key={clue.tick} style={{ transform: `translateX(${String(clue.score)}%)` }}/>}
       <b style={{ left: `${String(target)}%` }}/>
@@ -184,7 +184,7 @@ export function TerrainScreen({ view, width, height, sound, soundHistory, conten
     list.scrollTop = (page % Math.max(1, pageCount)) * list.clientHeight;
   }, [page, archive.length, width, height]);
   const latestClue = view.clues.at(-1);
-  let summary = view.phase === 'clue' ? `Target similarity · ${String(view.target)}` : '';
+  let summary = view.phase === 'clue' ? `Target score · ${String(view.target)}` : '';
   if (view.phase === 'guess') summary = `${String(view.players.filter(p => p.locked && p.id !== view.setterId).length)} of ${String(Math.max(0,view.players.length-1))} guesses locked in`;
   if (view.phase === 'forfeit') summary = 'Target missed · Guessing skipped';
   if (view.phase === 'clue' && latestClue && latestClue.score !== null && latestClue.score < view.target) summary = 'Below target · Try another clue';

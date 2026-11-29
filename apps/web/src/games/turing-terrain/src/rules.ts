@@ -63,7 +63,7 @@ export function initTerrain(seed: number, players: readonly PlayerInfo[], settin
   const previousWords = validWordHistory(saved) ? saved.filter(word => vocabulary.has(word)) : [];
   const seen = new Set(previousWords);
   const recent = new Set(previousWords.slice(-80));
-  const random = shuffled(createRng(seed), bank);
+  const random = shuffled(createRng(seed), bank.filter(entry => entry.maxTarget >= settings.target));
   // Finish the current cycle first. At rollover, favour words from older matches.
   const deck = [...random.filter(entry => !seen.has(entry.word)),
     ...random.filter(entry => seen.has(entry.word) && !recent.has(entry.word)),

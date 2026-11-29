@@ -66,6 +66,14 @@ describe('Turing Terrain', () => {
     expect(history).toEqual(played.slice(bank.length));
   });
 
+  it('deals only verified words through a target-100 rollover, including older saved histories', () => {
+    const eligible = new Set(bank.filter(entry => entry.maxTarget >= 100).map(entry => entry.word));
+    const state = initTerrain(321, players, { target: 100, turns: 10 }, bank.map(entry => entry.word));
+    expect(state.turns).toHaveLength(80);
+    expect(new Set(state.turns.map(t => t.word)).size).toBe(80);
+    expect(state.turns.every(t => eligible.has(t.word))).toBe(true);
+  });
+
   it('shows the word only to the setter, rejects forbidden and repeated clues privately, accepts names', () => {
     let state = start();
     const observer = game.privateView(state, 'Jo');

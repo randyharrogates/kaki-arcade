@@ -47,16 +47,17 @@ class Scorer:
         self.torch = torch
         self.tokenizer = BertTokenizerFast(vocab_file=str(directory / "vocab.txt"), do_lower_case=True)
         self.model = BertModel.from_pretrained(str(directory), local_files_only=True).eval()
-        self.secrets = {}
         entries = json.loads(Path(bank).read_text())
         words = list(dict.fromkeys(w for entry in entries for w in [entry["word"], *entry["anchors"]]))
         vectors = {}
         for start in range(0, len(words), 32):
             batch = words[start:start + 32]
             vectors.update(zip(batch, self.encode(batch)))
-        for entry in entries:
-            word = entry["word"]
-            self.secrets[word] = torch.stack([vectors[w] for w in [word, *entry["anchors"]]])
+        self.bank_vectors = torch.stack([
+            torch.stack([vectors[word] for word in [entry["word"], *entry["anchors"]]])
+            for entry in entries
+        ])
+        self.word_indexes = {entry["word"]: index for index, entry in enumerate(entries)}
 
     def encode(self, phrases):
         with self.torch.inference_mode():
@@ -66,11 +67,22 @@ class Scorer:
             return self.torch.nn.functional.normalize((hidden * mask).sum(1) / mask.sum(1), dim=1)
 
     def score(self, secret, clue):
-        # Each noun has several sense examples. Use both the noun and the nearest
-        # example to score short clues and proper names on the same game scale.
-        similarities = self.secrets[secret] @ self.encode([clue])[0]
-        evidence = max(similarities[0].item(), 0.82 * similarities[1:].max().item())
-        return max(0, min(100, round(100 * (evidence - 0.12) / 0.72)))
+        similarities = self.bank_vectors @ self.encode([clue])[0]
+        evidence = self.torch.maximum(similarities[:, 0], 0.82 * similarities[:, 1:].amax(dim=1))
+        value = evidence[self.word_indexes[secret]]
+        rank = 1 + int((evidence > value).sum())
+        strength = max(0, min(100, round(100 * (value.item() - 0.12) / 0.72)))
+        return clue_points(rank, strength)
+
+
+def clue_points(rank, strength):
+    if rank == 1 and strength >= 95:
+        return 100
+    if rank <= 2 and strength >= 60:
+        return max(95, min(99, strength))
+    if rank <= 5 and strength >= 50:
+        return max(90, min(94, strength))
+    return min(89, strength)
 
 
 def respond(data):
