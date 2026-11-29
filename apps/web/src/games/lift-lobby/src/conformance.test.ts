@@ -4,7 +4,7 @@ import { conformanceTimeout, createTick, formatReport, runConformance } from '@k
 import { liftLobby } from './index';
 import { advanceLift } from './rules';
 
-it('conforms for solo, full co-op and two versus crews through the closing seconds', () => {
+it('conforms for solo, full co-op and two- and four-crew races through the closing seconds', () => {
   const module: typeof liftLobby = {
     ...liftLobby,
     init(...args) {
@@ -14,7 +14,7 @@ it('conforms for solo, full co-op and two versus crews through the closing secon
     },
   };
   const report = runConformance(module, [
-    {name:'solo',players:1},{name:'full crew',players:8},{name:'versus',players:8,teams:true},
+    {name:'solo',players:1},{name:'full crew',players:8},{name:'two crews',players:4,teams:true},{name:'four crews',players:8,teams:true},
   ].map(s => ({...s,settings:{stage:1},steps:150})),{sources: ['index.ts','rules.ts','geometry.ts','stages.ts','meta.ts','crew.ts'].map(path=>({path,text:readFileSync(new URL(path,import.meta.url),'utf8')}))});
   expect(report.ok,formatReport(report)).toBe(true);
 },conformanceTimeout(20_000));

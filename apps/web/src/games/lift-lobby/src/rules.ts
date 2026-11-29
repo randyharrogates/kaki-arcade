@@ -3,7 +3,7 @@ import type { CrewPick } from './crew';
 import { carryMode, eventsOf, gripPoint, gripPoint3D, impactPoint, signal } from './feedback';
 import type { GripEnd, LiftEvent } from './feedback';
 import { BUTTON } from '@kaki/platform';
-import type { PlayerInfo, StepInputs } from '@kaki/platform';
+import type { PlayerInfo, StepInputs, TeamId } from '@kaki/platform';
 import { bodyOf, distanceToBody, inside, overlaps, pointInside } from './geometry';
 import type { Body } from './geometry';
 import { collisionParts, descentContact, groundAt, insideField, insideStage, intersects, nearestSurface, obstacles, offPlanContact, verticalSpan } from './volume';
@@ -44,7 +44,7 @@ export interface Load extends Body {
 }
 export interface Arena {
   events: LiftEvent[];
-  team: 0 | 1;
+  team: TeamId;
   movers: Mover[];
   items: Load[];
   delivered: number;
@@ -86,12 +86,15 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(coop|versus[34]?):[1-8]$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-const courseKey = (stage:number,mode:string,crew:number,version:1|2) => (version===2?'v2:':'')+[stage,mode,crew].join(':');
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2,arenaCount:number) {
+  const format=mode==='versus' && arenaCount>2 ? mode+String(arenaCount) : mode;
+  return (version===2?'v2:':'')+[stage,format,crew].join(':');
+}
 const RADIUS = .27;
 const WALK = 4.5 / 60;
 const still: Point = { x: 0, y: 0 };
@@ -154,7 +157,7 @@ function axis(inputs: StepInputs, mover: Mover): Point {
 function makeMover(player: PlayerInfo, stage: Stage, index: number, joinedMidGame: boolean): Mover {
   return { ...player, ...(stage.spawns[index % stage.spawns.length] ?? { x: 1, y: 7 }), angle: 0, holding: null, connected: true, hint: "Grip a load · deliver to the lorry", hintRevision: 0, joinedMidGame };
 }
-function makeArena(team: 0 | 1, players: readonly PlayerInfo[], stage: Stage, crewScale: number, spawnOffset: number): Arena {
+function makeArena(team: TeamId, players: readonly PlayerInfo[], stage: Stage, crewScale: number, spawnOffset: number): Arena {
   const items = stage.items.slice(0, Math.min(8, 3 + Math.floor(crewScale / 2) + (stage.id >= 5 ? 1 : 0))).concat(stage.wingCargo).map((load, id) => {
     const { w, h } = FURNITURE[load.kind];
     return { ...load, id, w, h, z: 0, vx: 0, vy: 0, vz: 0, delivered: false, holders: [] };
@@ -163,15 +166,17 @@ function makeArena(team: 0 | 1, players: readonly PlayerInfo[], stage: Stage, cr
 }
 export function initLift(players: readonly PlayerInfo[], settings: LiftSettings, teams: boolean, previous: unknown, seed = 0): LiftState {
   const stage = getStage(settings.stage);
-  const sides = [players.filter(p => p.team === 0), players.filter(p => p.team === 1)];
-  const versus = teams && sides.every(side => side.length > 0);
+  const sides = ([0,1,2,3] as const).map(team=>({team,roster:players.filter(p=>p.team===team)}))
+    .filter(side=>side.roster.length>0);
+  const versus = teams && sides.length>=2 && players.every(p=>p.team!==undefined);
   const offset = (seed >>> 0) % stage.spawns.length;
-  const arenas = versus ? ([0, 1] as const).map(team => makeArena(team, sides[team] ?? [], stage, Math.max(...sides.map(s => s.length)), offset))
+  const largestCrew = Math.max(0,...sides.map(side=>side.roster.length));
+  const arenas = versus ? sides.map(side=>makeArena(side.team,side.roster,stage,largestCrew,offset))
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
   for (const arena of arenas) {
-    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,2)]?.ticks ?? null;
+    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,2,arenas.length)]?.ticks ?? null;
   }
   return { courseVersion:2, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
 }
@@ -670,7 +675,7 @@ export function advanceLift(state: LiftState, inputs: StepInputs): LiftState {
   const stage = getStage(state.stage), tick = state.tick + 1;
   const arenas = state.arenas.map(a => stepArena(a, stage, inputs, tick));
   const remaining = Math.max(0, stage.seconds - Math.floor(tick / 60));
-  // Give both teams the full finishing tick. Teams crossing together share first place.
+  // Give every team the full finishing tick. Teams crossing together share first place.
   const over = remaining === 0 || arenas.some(a => a.finishTick !== null);
   return { ...state, tick, remaining, arenas, over };
 }
@@ -695,18 +700,20 @@ export function leaveLift(state: LiftState, id: string): LiftState {
 export function joinLift(state: LiftState, player: PlayerInfo): LiftState {
   if (state.arenas.some(a => a.movers.some(m => m.id === player.id)))
     return state;
-  const mover = makeMover(player, getStage(state.stage), state.arenas.find(a=>state.mode==='coop' || a.team===(player.team ?? 0))?.movers.length ?? 0, state.tick > 0);
+  const destination=state.arenas.find(a=>state.mode==='coop' || a.team===(player.team??0));
+  if (!destination) return state;
+  const mover = makeMover(player, getStage(state.stage), destination.movers.length, state.tick > 0);
   const taken = state.arenas.flatMap(a=>a.movers.map(m=>m.characterIndex ?? m.seat-1));
   mover.characterIndex = taken.includes(player.seat-1) ? CREW.findIndex((_,i)=>!taken.includes(i)) : player.seat-1;
   return { ...state, ...(state.crew ? {crew:[...state.crew,makePick(mover)].sort((a,b)=>a.seat-b.seat)} : {}),
-    arenas: state.arenas.map(a => (state.mode === 'coop' || a.team === (player.team ?? 0)) ? { ...a, movers: [...a.movers, mover] } : a) };
+    arenas: state.arenas.map(a => a===destination ? { ...a, movers: [...a.movers, mover] } : a) };
 }
 export function liftProgress(state: LiftState): LiftRecord {
   let record = state.previous;
   for (const a of state.arenas) {
     if (a.finishTick === null || !a.medal)
       continue;
-    const key = courseKey(state.stage,state.mode,a.startingCrew,state.courseVersion??1), old = record[key];
+    const key = courseKey(state.stage,state.mode,a.startingCrew,state.courseVersion??1,state.arenas.length), old = record[key];
     const best = old && old.ticks <= a.finishTick ? old : { ticks: a.finishTick, medal: a.medal, challenge: false };
     const challenge = (old?.challenge ?? false) || a.challengeMet;
     if (best !== old || best.challenge !== challenge)
