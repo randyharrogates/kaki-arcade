@@ -1,3 +1,4 @@
+import { skipTutorial } from './tutorial-test-helpers';
 import { expect, it } from 'vitest';
 import { BUTTON, TEAM_COLOURS, TEAM_LABELS, createTick } from '@kaki/platform';
 import type { PlayerInfo } from '@kaki/platform';
@@ -35,7 +36,7 @@ it('reserves a disconnected fourth-crew mover and returns it to the same charact
   const state=liftLobby.init(3,roster,{stage:1},{data:{},saved:null,teams:true});
   const picked=advanceLift(state,createTick({actions:roster.map(p=>({control:'crew-pick',player:p.id,revision:0,value:8-p.seat}))}));
   expect(picked.crew).toBeUndefined();
-  const dropped=advanceLift(picked,createTick({disconnected:['p2','p8']}));
+  const dropped=advanceLift(skipTutorial(picked),createTick({disconnected:['p2','p8']}));
   const back=advanceLift(dropped,createTick());
   expect(back.arenas[3]?.movers[1]).toMatchObject({id:'p8',team:3,characterIndex:0,connected:true});
   expect(back.arenas[0]?.movers[1]).toMatchObject({id:'p2',team:0,characterIndex:6,connected:true});

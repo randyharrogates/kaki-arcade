@@ -1,3 +1,4 @@
+import { tutorialBoard } from './tutorial-board';
 import { crewName,crewColour,raceHeadline } from './race-layout';
 import { cargoState, nextRaceCargo, receiptCargo } from './manifest';
 import { CREW } from '../src/crew';
@@ -9,7 +10,7 @@ import { medalTimes } from '../src/rules';
 import { moverHazardMessage } from '../src/hazard-feedback';
 import { cargoName } from '../src/venue-cargo';
 import { getStage, STAGES } from '../src/stages';
-import type { Arena, LiftView } from '../src/types';
+import type { Arena, LiftView, Mover } from '../src/types';
 import { playLiftAudio } from './audio';
 import { art, prepareArt } from './artwork';
 import { makeScene } from './scene';
@@ -50,13 +51,15 @@ export const LiftScreen: MountedHostScreen = {
     timeBadge.append(node('span','ll-watch'),timer);
     header.append(job,timeBadge);
     const picker = crewBoard();
-    screen.append(header,boards,brief,picker.el);
+    const tutorial=tutorialBoard();
+    screen.append(header,boards,brief,picker.el,tutorial.el);
     root.append(screen);
     let current = initial;
     let previous: LiftView | null = initial.soundHistory?.previous as LiftView | null ?? null;
     let version = 0;
     let layout = '';
     let played = false;
+    let savedClaims:Mover[]=[];
     let contactTime: number | null = null;
     let contactFrame = 0;
     function resetContact() {
@@ -68,7 +71,7 @@ export const LiftScreen: MountedHostScreen = {
     let panels: ReturnType<typeof buildPanel>[] = [];
     function registerChrome() {
       current.contentBounds?.(() => {
-        const elements = !picker.el.hidden ? [picker.el.querySelector('ol') ?? picker.el] : [job,timeBadge,brief,...panels.flatMap(p =>
+        const elements = !tutorial.el.hidden ? Array.from(tutorial.el.children) : !picker.el.hidden ? [picker.el.querySelector('ol') ?? picker.el] : [job,timeBadge,brief,...panels.flatMap(p =>
           [p.tally,p.manifest,p.challenge,p.report,...(panels.length > 1 ? [p.canvas] : [])])];
         return elements.map(el => el.getBoundingClientRect())
           .filter(rect => rect.width > 0 && rect.height > 0)
@@ -135,15 +138,24 @@ export const LiftScreen: MountedHostScreen = {
     }
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
-      const finalClaims=picker.paint(v,opts.localLeader === true);
+      if (import.meta.env.DEV) Reflect.set(screen,'__liftView',v);
+      const claimed=picker.paint(v,opts.localLeader === true);
+      if(claimed.length) savedClaims=claimed;
+      if(v.crew) savedClaims=[];
+      const teaching=Boolean(v.tutorial);
+      const tutorialChanged=screen.dataset.tutorial!==String(teaching);
+      if (tutorialChanged) screen.dataset.tutorial=String(teaching);
+      tutorial.paint(v,opts.localSeat,opts.localDevice);
       const selecting=String(Boolean(v.crew));
       const pickerChanged=screen.dataset.selectingCrew!==selecting;
       if(pickerChanged) screen.dataset.selectingCrew=selecting;
-      if(v.crew) {
+      if(v.crew || teaching) {
         if(screen.dataset.finished==='true') screen.dataset.finished='false';
-        if(pickerChanged && panels[0]?.draw) registerChrome();
+        if((pickerChanged || tutorialChanged) && panels[0]?.draw) registerChrome();
         return;
       }
+      const finalClaims=savedClaims;
+      savedClaims=[];
       const stage = getStage(v.stage);
       const split = v.mode === 'versus';
       // Simulation stops on the final placement. Give the hands and load their remaining
@@ -162,7 +174,6 @@ export const LiftScreen: MountedHostScreen = {
       });
       const presentationChanged = screen.dataset.finished !== String(showReport);
       if(presentationChanged) screen.dataset.finished = String(showReport);
-      if (import.meta.env.DEV) Reflect.set(screen,'__liftView',v);
       setText(timer,clock(v.over ? Math.floor(v.tick/60) : v.remaining));
       const timeLabel=(v.over ? 'Elapsed ' : 'Remaining ') + timer.textContent;
       if(timer.getAttribute('aria-label')!==timeLabel) timer.setAttribute('aria-label',timeLabel);
@@ -251,7 +262,7 @@ export const LiftScreen: MountedHostScreen = {
           p.rows.forEach((row,index) => { row.textContent = values[index] ?? ''; });
         }
       }
-      if ((presentationChanged || pickerChanged) && panels[0]?.draw) registerChrome();
+      if ((presentationChanged || pickerChanged || tutorialChanged) && panels[0]?.draw) registerChrome();
       if (opts.sound) playLiftAudio(previous,v,opts.sound);
       previous = v;
       if (opts.soundHistory) opts.soundHistory.previous = v;
@@ -283,7 +294,7 @@ export const LiftScreen: MountedHostScreen = {
         // Prepare the actual playing context, including its first shadow and lit pass,
         // behind the portrait picker. The last claim reveals these same canvases.
         const arena=v.arenas[i];
-        if(v.crew && arena) p.draw(arena,v.tick);
+        if((v.crew || v.tutorial) && arena) p.draw(arena,v.tick);
       }
       paint(current);
       registerChrome();

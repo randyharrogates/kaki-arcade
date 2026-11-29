@@ -40,7 +40,14 @@ export async function browseLiftCrew(h: Harness, phone: Page, seat: number, targ
 export const confirmLiftCrew = (phone: Page) =>
   phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="take"] button').click();
 
-export async function selectLiftCrew(h: Harness, phones: Page[], photograph = false) {
+export async function skipLiftTutorial(h: Harness, phones: Page[]) {
+  const guide = h.host.locator('[data-lift-tutorial]:visible');
+  await guide.waitFor();
+  await Promise.all(phones.map(phone=>phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="tutorial-skip"] button').click()));
+  await guide.waitFor({state:'hidden'});
+}
+
+export async function selectLiftCrew(h: Harness, phones: Page[], photograph = false, readTutorial = false) {
   const picker = h.host.locator('[data-lift-crew-picker]:visible');
   await picker.waitFor();
   await h.until(() => picker.locator('img').evaluateAll(images =>
@@ -56,4 +63,5 @@ export async function selectLiftCrew(h: Harness, phones: Page[], photograph = fa
     await confirmLiftCrew(phone);
   }));
   await picker.waitFor({ state: 'hidden' });
+  if (!readTutorial) await skipLiftTutorial(h, phones);
 }

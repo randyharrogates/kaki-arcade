@@ -1,3 +1,4 @@
+import { tutorialSeat } from './tutorial';
 import { BUTTON } from '@kaki/platform';
 import type { ControllerLayout, StepInputs } from '@kaki/platform';
 import type { LiftState, Mover } from './rules';
@@ -78,7 +79,7 @@ export function selectCrew(state: LiftState, before: CrewPick[], inputs: StepInp
     }));
     const playing = { ...state };
     delete playing.crew;
-    return { ...playing, arenas: state.arenas.map(a => ({ ...a, movers: a.movers.map(m => ({
+    return { ...playing, tutorial:picks.map(p=>tutorialSeat(p.id,p.seat,p.online)), arenas: state.arenas.map(a => ({ ...a, movers: a.movers.map(m => ({
       ...m, characterIndex: characters.get(m.id) ?? m.seat-1, connected: !inputs.disconnected.includes(m.id),
       controlRevision: 1,
     })) })) };

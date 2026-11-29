@@ -11,6 +11,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- LL-001/002/004/006. Each job now has a skippable tutorial on the TV and phones before its timer starts. [Tutorials](docs/slices/LL-49-stage-tutorial.md)
+
 - LL-003/004/005/006/009. Added the shophouse stock hoist, retractable wedding stage wing, maisonette balcony pass and separate washer stairs. [Route comparison](design-gate/lift-lobby/art/crew-shortcuts.webp)
 
 - LL-003–006, LL-009. Ten active hazard lanes, five recoverable openings and two third-storey service jobs are available in every crew format. The TV renderer and its automatic detail benchmark account for the physical pixels in each pane. [Course and HDMI checks](docs/slices/LL-45-weather-courses.md)

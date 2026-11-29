@@ -14,7 +14,7 @@ import type { ComponentType } from 'preact';
 // The registry erases the individual module's state/settings types at this boundary only.
 export type AppSessionEvent = SessionEvent & { returnToSetup?: boolean; roundStarted?: boolean };
 export type LoadedGame = GameModule<unknown, object>;
-export interface ScreenProps extends ContentBoundsProps { clockResync?: { droppedMs: number; sequence: number } | undefined; localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
+export interface ScreenProps extends ContentBoundsProps { clockResync?: { droppedMs: number; sequence: number } | undefined; localLeader?: boolean; localSeat?: number | undefined; localDevice?: 'keyboard' | 'controller'; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
 export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown> {
   preparationKey?: (view: unknown) => string | undefined;
   mount(root: HTMLElement, options: ScreenProps): { ready: Promise<void>; update(options: ScreenProps): void; pause?(): void; destroy(): void };
