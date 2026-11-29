@@ -2202,7 +2202,7 @@
     "brief": "Throw light cargo through the striped window for a shortcut. Use to vault the opening.",
     "seconds": 270,
     "challenge": "Deliver the cabinet without a hard knock.",
-    "window": { "x": 11.425, "y": 3.7, "w": 0.45, "h": 2.6, "angle": 0, "height": 1.65 },
+    "breakawayPane": { "x": 11.425, "y": 3.7, "w": 0.45, "h": 2.6, "angle": 0, "height": 1.65 },
     "walls": [
       {
         "x": 11.2,

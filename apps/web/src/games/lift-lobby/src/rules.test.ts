@@ -35,7 +35,7 @@ function hold(arena:Arena, index:number, player=0) {
 describe('Lift Lobby moving jobs',()=>{
   it('opens only the racing crew’s office window with a thrown carton, then vaults the loading shortcut',()=>{
     let state=arenaAt(5,2,true);
-    const office=STAGES.find(job=>job.id===5),window=office?.window;
+    const office=STAGES.find(job=>job.id===5),window=office?.breakawayPane;
     if(!window) throw Error('Missing office glass');
     const arena=first(state.arenas),m=first(arena.movers),carton=arena.items.find(i=>i.kind==='box');
     if(!carton) throw Error('Missing office carton');

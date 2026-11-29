@@ -121,7 +121,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       add(labels,'round',rod(a,b,r*1.7),dark,true);
       add(labels,'round',rod(a,b,r),gold,true);
     };
-    const pane=job.window;
+    const pane=job.breakawayPane;
     if(pane) {
       const {x,y,h,height}=pane;
       const age=arena.glassBrokenAt===undefined ? -1 : tick-arena.glassBrokenAt;

@@ -126,7 +126,7 @@ const WALK = 4.5 / 60;
 const still: Point = { x: 0, y: 0 };
 function blocker(body: Solid, stage: Stage, arena: Arena, except: number) {
   return offPlanContact(body,stage) ?? obstacles(stage).find(w=>intersects(body,w))
-    ?? (stage.window && arena.glassBrokenAt===undefined && intersects(body,stage.window) ? stage.window : undefined)
+    ?? (stage.breakawayPane && arena.glassBrokenAt===undefined && intersects(body,stage.breakawayPane) ? stage.breakawayPane : undefined)
     ?? trafficSolids(stage,arena).find(w=>intersects(body,w))
     ?? (stage.fold && !arena.folded && intersects(body,{...bodyOf(stage.fold),height:.96}) ? bodyOf(stage.fold) : undefined)
     ?? arena.items.find(i=>i.id!==except && !i.delivered && !i.fall && intersects(body,i));
@@ -151,7 +151,7 @@ function support(item:Load,stage:Stage,arena:Arena) {
     }
   };
   for(const fixed of obstacles(stage)) consider(fixed);
-  if(stage.window && arena.glassBrokenAt===undefined) consider(stage.window);
+  if(stage.breakawayPane && arena.glassBrokenAt===undefined) consider(stage.breakawayPane);
   for(const cart of trafficSolids(stage,arena)) consider(cart);
   if(stage.fold&&!arena.folded) consider({...bodyOf(stage.fold),height:.96});
   for(const other of arena.items) if(other.id!==item.id&&!other.delivered&&!other.fall) consider(other);
@@ -206,7 +206,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
-  const courseVersion = stage.window ? 6 : fallHazard(stage) ? 5 : 4;
+  const courseVersion = stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
   for (const arena of arenas) {
     arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }
@@ -415,7 +415,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     if (arena.relayStampTick === undefined && arena.movers.some(m => m.id !== mover.id && m.connected)) {
       item.pass = {from:mover.id,tick};
     }
-    if(stage.id===1 || stage.id===4 || stage.window) item.thrown=true;
+    if(stage.id===1 || stage.id===4 || stage.breakawayPane) item.thrown=true;
     item.z = Math.max(item.z,(mover.z??0)+.51);
     signal(arena,tick,'throw',item,mover.id,item.id);
     if (stage.id === 3)
@@ -439,9 +439,9 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
       }
       return;
     }
-    if (arena.glassBrokenAt!==undefined && atWindow(stage,mover) && stage.window) {
-      const side=mover.x<stage.window.x ? -1 : 1;
-      const target=stage.window.x-side*.88;
+    if (arena.glassBrokenAt!==undefined && atWindow(stage,mover) && stage.breakawayPane) {
+      const side=mover.x<stage.breakawayPane.x ? -1 : 1;
+      const target=stage.breakawayPane.x-side*.88;
       if(clear(person({x:target,y:mover.y}),stage,arena)) {
         mover.vault={from:mover.x,to:target,start:tick};
         mover.angle=side<0 ? 0 : Math.PI;
@@ -461,7 +461,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
   }
 }
 function atWindow(stage:Stage,p:Point) {
-  const pane=stage.window;
+  const pane=stage.breakawayPane;
   return pane && Math.abs(p.x-pane.x)<1.05 && Math.abs(p.y-pane.y)<pane.h/2-.32;
 }
 // A catch can place a mover partly inside a load's footprint. After release, allow an
@@ -469,7 +469,7 @@ function atWindow(stage:Stage,p:Point) {
 function walkClear(from: Point, to: Point, stage: Stage, arena: Arena) {
   if (crossesStairEdge(from,to,stage)) return false;
   const next = person({...to,z:floorHeight(to,stage)});
-  if (!insideStage(next,stage) || stage.window && arena.glassBrokenAt===undefined && intersects(next,stage.window) || obstacles(stage).some(w=>intersects(next,w)) || trafficSolids(stage,arena).some(w=>intersects(next,w))
+  if (!insideStage(next,stage) || stage.breakawayPane && arena.glassBrokenAt===undefined && intersects(next,stage.breakawayPane) || obstacles(stage).some(w=>intersects(next,w)) || trafficSolids(stage,arena).some(w=>intersects(next,w))
     || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
   const prior=person({...from,z:floorHeight(from,stage)});
   return arena.items.every(item=>{
@@ -665,10 +665,10 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
     const airborne=item.vz!==0 || bottom>resting.top+.0001;
     if((item.pitch || item.roll) && !airborne) lowerToSupport(item,stage,arena);
     const next = { ...item, x: item.x + item.vx, y: item.y + item.vy };
-    if (stage.window && arena.glassBrokenAt===undefined && airborne && item.thrown &&
-        !FURNITURE[item.kind].heavy && blocker(next,stage,arena,item.id)===stage.window) {
+    if (stage.breakawayPane && arena.glassBrokenAt===undefined && airborne && item.thrown &&
+        !FURNITURE[item.kind].heavy && blocker(next,stage,arena,item.id)===stage.breakawayPane) {
       arena.glassBrokenAt=tick;
-      signal(arena,tick,'shatter',stage.window,null,item.id);
+      signal(arena,tick,'shatter',stage.breakawayPane,null,item.id);
     }
     if (airborne) {
       // Spin is physical while airborne. Preserve bottom clearance as the box rotates.
@@ -697,7 +697,7 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
       if (item.vz<=0 && before.lo+item.vz<=base.top+.0001) {
         delete item.pass;
         const fallSpeed=-item.vz;
-        if(stage.window) delete item.thrown;
+        if(stage.breakawayPane) delete item.thrown;
         lowerToSupport(item,stage,arena);
         if(!FURNITURE[item.kind].rolls) { item.vx*=.22;item.vy*=.22; }
         signal(arena,tick,'land',item,null,item.id,0,undefined,verticalSpan(item).lo,{fallSpeed});
