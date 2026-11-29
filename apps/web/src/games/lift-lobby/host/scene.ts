@@ -121,6 +121,32 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       add(labels,'round',rod(a,b,r*1.7),dark,true);
       add(labels,'round',rod(a,b,r),gold,true);
     };
+    const pane=job.window;
+    if(pane) {
+      const {x,y,h,height}=pane;
+      const age=arena.glassBrokenAt===undefined ? -1 : tick-arena.glassBrokenAt;
+      if(age<0) {
+        add(solid,'block',pose({x,y,z:height/2},0,0,0,.045,h/2,height/2),[.40,.78,.80]);
+        for(const side of [-1,1]) {
+          const face=x+side*.055;
+          line({x:face,y:y-h*.5,z:height},{x:face,y:y+h*.5,z:height},.034,blue);
+          for(let i=-1;i<=1;i++) {
+            line({x:face,y:y+i*.56-.15,z:.60},{x:face,y:y+i*.56+.15,z:1.02},.055,gold);
+            line({x:face,y:y+i*.56-.15,z:1.17},{x:face,y:y+i*.56+.07,z:1.47},.023,paper);
+          }
+        }
+      } else {
+        // Frosted fragments tumble out, then settle outside the walkable opening.
+        const time=reduced ? 1 : Math.max(0,Math.min(1,age/28));
+        for(let i=0;i<10;i++) {
+          const side=i%2 ? 1 : -1;
+          const fraction=(i+.5)/10;
+          const z=.035+(1-time)*(.35+fraction)+Math.sin(time*Math.PI)*(.25+fraction*.32);
+          add(effects,'block',pose({x:x+side*time*(.30+.6*fraction),y:y+(fraction-.5)*h,z},
+            i*.9+time,0,1.3*(1-time),.038,.08,.023),[.44,.77,.76]);
+        }
+      }
+    }
     const events=eventsOf(arena);
     if(job.fold) {
       const phase=foldPhase(arena,tick,reduced);

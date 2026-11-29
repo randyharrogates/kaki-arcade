@@ -133,7 +133,7 @@ export function liftMusicBeat(stage: number, beat: number): SoundCue {
   };
 }
 
-export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'tile-step' | 'corridor-step' | 'wet-wheel' | 'blocked';
+export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'tile-step' | 'corridor-step' | 'wet-wheel' | 'blocked' | 'glass';
 const resonance: Partial<Record<Kind,number>> = {
   box:.72, crate:.82, sofa:.58, bed:.76, chiller:1.6, washer:1.45, trolley:1.8, fan:1.3, piano:.9,
 };
@@ -174,6 +174,11 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
         strike(0,332,440,.14,.16); strike(.11,554,660,.19,.13); break;
       case 'fold':
         strike(0,230,107,.12,.16,'triangle'); strike(.12,1250,414,.055,.08); break;
+      case 'glass':
+        strike(0,2480,1490,.09,.17,'triangle');
+        strike(.028,1750,890,.13,.14,'triangle');
+        strike(.066,3070,1280,.08,.09,'sine');
+        break;
       case 'unlock':
         strike(0,440,440,.15,.14); strike(.07,554,554,.20,.14); break;
       case 'grip':
@@ -213,11 +218,11 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
 }
 
 const eventCues: Partial<Record<LiftEventKind, LiftCue>> = {
-  grip:'grip', lift:'lift', throw:'throw', land:'land', impact:'bump',
+  grip:'grip', lift:'lift', throw:'throw', land:'land', impact:'bump', shatter:'glass',
   delivery:'delivery', transfer:'gate', blocked:'blocked', miss:'help', fold:'fold', unlock:'unlock', catch:'catch',
 };
 const priority: readonly LiftCue[] = [
-  'step','wheel','help','grip','set-down','lift','throw','land','bump','scrape','catch','blocked','gate','fold','delivery','unlock',
+  'step','wheel','help','grip','set-down','lift','throw','land','bump','scrape','catch','blocked','gate','fold','glass','delivery','unlock',
 ];
 /** The public simulation clock owns the beat. Frozen or repeated views never retrigger audio. */
 export function playLiftAudio(previous: LiftView | null, next: LiftView, sound: Sound): void {

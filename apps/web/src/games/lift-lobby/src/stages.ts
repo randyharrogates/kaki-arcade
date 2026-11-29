@@ -20,6 +20,7 @@ export interface Stage {
   truck: Rect;
   items: { kind: Kind; x: number; y: number; angle: number }[];
   spawns: Point[];
+  window?: Point & { w: number; h: number; angle: number; height: number };
   fold?: Rect;
   wet?: Rect;
   lift?: { entry: Rect; exit: Rect };

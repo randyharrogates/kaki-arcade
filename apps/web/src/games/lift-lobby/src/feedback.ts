@@ -5,7 +5,7 @@ import { FURNITURE } from './stages';
 import type { Point, Rect } from './stages';
 
 export type LiftEventKind = 'reach' | 'grip' | 'miss' | 'lift' | 'release' | 'land' |
-  'impact' | 'transfer' | 'blocked' | 'fold' | 'unlock' | 'delivery' | 'throw' | 'catch';
+  'impact' | 'transfer' | 'blocked' | 'fold' | 'unlock' | 'delivery' | 'throw' | 'catch' | 'shatter';
 export type GripEnd = -1 | 0 | 1;
 export interface LiftEvent extends Point {
   seq: number;
