@@ -135,8 +135,14 @@
 .ll-race-seats { display:none; }
 .ll-game[data-lift-mode=versus] .ll-arena[data-team],
 .ll-game[data-lift-mode=versus] .ll-arena[data-team] .ll-tally { border-color:var(--ll-team); }
+.ll-game[data-quad=true] .ll-header {
+  justify-content:center; align-items:center; gap:1.1cqw; inset:2.5% 19% auto;
+}
+.ll-game[data-quad=true] .ll-job { margin:0; }
+.ll-game[data-quad=true] .ll-time-badge { position:static; flex:none; }
+/* The shell's compact 301 × 89 room code occupies the top safe corner on a 1920 × 1080 board. */
 .ll-game[data-quad=true] .ll-boards {
-  display:grid; inset:11% 1% 6%; grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap:.65cqh .6cqw;
+  display:grid; inset:14.5% 1% 6%; grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap:.65cqh .6cqw;
 }
 .ll-game[data-quad=true] .ll-arena[data-team] {
   display:grid; grid-template:min-content minmax(0,1fr) / minmax(0,1fr) minmax(0,5.1fr);
