@@ -1050,7 +1050,7 @@
     "id": 3,
     "name": "Lift Lobby Jam",
     "location": "Lift landing",
-    "brief": "Leave furniture fully inside the lift. Use the lift button while standing on either landing.",
+    "brief": "Collect the postal tote upstairs in the sorting gallery. Place loads inside the lift, then use it to follow them.",
     "seconds": 235,
     "challenge": "Send every item through the lift without throwing one.",
     "walls": [
@@ -3988,7 +3988,7 @@
     "id": 8,
     "name": "The Last Lorry",
     "location": "Mixed-use block",
-    "brief": "Clear the landing, send the loads down and bring the grand sofa out last.",
+    "brief": "Fetch the Wayang gong upstairs in the fly gallery. Send the loads down the lift and save the grand sofa for last.",
     "seconds": 270,
     "challenge": "Deliver the long sofa last without a hard knock.",
     "walls": [

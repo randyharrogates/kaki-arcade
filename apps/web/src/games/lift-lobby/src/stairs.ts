@@ -1,3 +1,4 @@
+import { galleryFloor } from './upper-storey';
 import type { Point, Stage } from './stages';
 
 export interface Staircase extends Point {
@@ -24,9 +25,9 @@ export function staircase(stage: Stage): Staircase | undefined {
 
 // Follow the pitch line through the tread noses for stable foot and dolly
 // contacts. The high sides and rear of the landing have no floor-level entry.
-export function stairHeight(point: Point, stage: Stage): number {
+export function stairHeight(point: Point & {z?:number}, stage: Stage, fromZ=point.z??0): number {
   const flight = staircase(stage);
-  if (!flight) return 0;
+  if (!flight) return galleryFloor(point,stage,fromZ);
   const x = point.x - flight.x, y = point.y - flight.y;
   const along = x * flight.dx + y * flight.dy;
   const across = y * flight.dx - x * flight.dy;
@@ -35,6 +36,6 @@ export function stairHeight(point: Point, stage: Stage): number {
 }
 
 /** The largest legal ground-to-ground step in a single movement sample. */
-export function crossesStairEdge(from: Point, to: Point, stage: Stage) {
-  return Math.abs(stairHeight(to,stage) - stairHeight(from,stage)) > .16;
+export function crossesStairEdge(from: Point & {z?:number}, to: Point, stage: Stage) {
+  return Math.abs(stairHeight(to,stage,from.z??0) - stairHeight(from,stage)) > .16;
 }

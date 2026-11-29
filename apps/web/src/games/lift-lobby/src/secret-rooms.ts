@@ -26,7 +26,8 @@ const secrets:Record<number,SecretRoom>={
 };
 export function secretDoor(stage:Pick<Stage,'id'>) {return secrets[stage.id];}
 
-export function secretAction(place:SecretRoom,mover:Point,found:boolean) {
+export function secretAction(place:SecretRoom,mover:Point & {z?:number},found:boolean) {
+  if(Math.abs(mover.z??0)>.45) return;
   const near=(p:Point)=>Math.hypot(mover.x-p.x,mover.y-p.y)<=1.05;
   if(near(place.approach)) return 'enter';
   if(near(place.exit)) return 'exit';
