@@ -136,9 +136,11 @@ export const LiftScreen: MountedHostScreen = {
       const v = opts.view as LiftView;
       const finalClaims=picker.paint(v,opts.localLeader === true);
       const selecting=String(Boolean(v.crew));
-      if(screen.dataset.selectingCrew!==selecting) screen.dataset.selectingCrew=selecting;
+      const pickerChanged=screen.dataset.selectingCrew!==selecting;
+      if(pickerChanged) screen.dataset.selectingCrew=selecting;
       if(v.crew) {
         if(screen.dataset.finished==='true') screen.dataset.finished='false';
+        if(pickerChanged && panels[0]?.draw) registerChrome();
         return;
       }
       const stage = getStage(v.stage);
@@ -237,7 +239,7 @@ export const LiftScreen: MountedHostScreen = {
           p.rows.forEach((row,index) => { row.textContent = values[index] ?? ''; });
         }
       }
-      if (presentationChanged && panels[0]?.draw) registerChrome();
+      if ((presentationChanged || pickerChanged) && panels[0]?.draw) registerChrome();
       if (opts.sound) playLiftAudio(previous,v,opts.sound);
       previous = v;
       if (opts.soundHistory) opts.soundHistory.previous = v;
