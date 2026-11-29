@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Each Lift Lobby job has a skippable tutorial on the TV and phones. The two-controller playtest selected all ten jobs and confirmed that one player can skip while the other reads, with the clock stopped until both are ready. [Tutorial screens](../uat/evidence/LL-49-stage-tutorial/tutorial.webp)
+
 Two paired browser controllers sent the kopi tins between floors in Shophouse Shuffle and caught the family chest in Keys to the Flat. A solo wedding mover loaded both banquet tables, opened the wing and took the piano through on the dolly. All 299 integrated Lift Lobby and replay tests passed. [Shophouse handoff](../uat/evidence/LL-46-kopi-hoist/shop-crew/REPORT.md) · [Wedding piano](../uat/evidence/LL-47-wedding-passage/clear-wing/REPORT.md) · [Balcony catch](../uat/evidence/LL-48-balcony-receiver/downstairs-catch/REPORT.md)
 
 Lift Lobby Jam and The Last Lorry have working upper and lower floors. First Flat and Last Orders at the Mall have timed shortcuts with independent crew crossings. A paired browser controller carried the postal tote down the gallery and a carton through the laundry grille. [Gallery playtest](../uat/evidence/LL-43-dispatch-gallery/tote-downstairs/REPORT.md) · [Grille playtest](../uat/evidence/LL-44-laundry-grille/carton-through-grille/REPORT.md)

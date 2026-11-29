@@ -1,0 +1,3961 @@
+[
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:25.395Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 8,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 7,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:27.997Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 10,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 10,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:30.511Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 13,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 18
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 12,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 17
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:33.079Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 15,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 14,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 15,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 15,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:35.662Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 18,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 14,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 15,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 17,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 18,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 18,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:38.093Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 20,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 14,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 15,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 17,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 18,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 19,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 20,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 20,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 7
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 17
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:40.677Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 23,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 14,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 15,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 17,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 18,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 19,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 20,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 21,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 21,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 22,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 22,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 23,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 25
+          },
+          {
+            "second": 23,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 23,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 7
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 21,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 22,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 23,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:43.128Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 25,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 14,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 15,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 17,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 18,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 19,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 20,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 21,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 21,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 22,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 22,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 23,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 25
+          },
+          {
+            "second": 23,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 24,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 24,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 25,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 18
+          },
+          {
+            "second": 25,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 25,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 7
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 21,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 22,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 23,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 7
+          },
+          {
+            "second": 24,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 25,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 16
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  },
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-29T15:15:45.695Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 28,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          },
+          {
+            "second": 1,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 4
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 47
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 8,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 10,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 11,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 12,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 13,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 14,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 15,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 16,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 17,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 18,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 19,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 23
+          },
+          {
+            "second": 20,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 21,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 21,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 22,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 22,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 23,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 25
+          },
+          {
+            "second": 23,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 24,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 4
+          },
+          {
+            "second": 24,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 25,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 25,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          },
+          {
+            "second": 26,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 2
+          },
+          {
+            "second": 26,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 27,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 1
+          },
+          {
+            "second": 27,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 28,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 24
+          },
+          {
+            "second": 28,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://192.168.0.8:5150/play?code=WQM4V5RR",
+        "second": 28,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 26
+          },
+          {
+            "second": 5,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 22
+          },
+          {
+            "second": 6,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 35
+          },
+          {
+            "second": 7,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 11
+          },
+          {
+            "second": 8,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 9,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 10,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 11,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 12,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 19
+          },
+          {
+            "second": 13,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 3
+          },
+          {
+            "second": 14,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 15,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 16,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 17,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 18,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 7
+          },
+          {
+            "second": 19,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 20,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 21,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 22,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 15
+          },
+          {
+            "second": 23,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 7
+          },
+          {
+            "second": 24,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 25,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 21
+          },
+          {
+            "second": 26,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 27,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 13
+          },
+          {
+            "second": 28,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 8
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 5,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 47,
+        "ratePerSecond": 47
+      },
+      {
+        "phone": 2,
+        "second": 6,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 35,
+        "ratePerSecond": 35
+      },
+      {
+        "phone": 1,
+        "second": 2,
+        "channel": "kaki-control",
+        "t": "action",
+        "control": "console-menu",
+        "count": 5,
+        "ratePerSecond": 5
+      }
+    ]
+  }
+]
