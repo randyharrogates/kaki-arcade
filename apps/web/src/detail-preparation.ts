@@ -23,8 +23,10 @@ const schema: HostRecordSchema<Measurement> = {
       && [display.width, display.height, display.devicePixelRatio].every(n => typeof n === 'number' && Number.isFinite(n) && n > 0);
   },
 };
+// Lift Lobby v4 measures each detached four-crew race pane at its actual display size.
+const benchmarkName = (id:string) => `detail-benchmark-${id}-v${id === 'lift-lobby' ? '4' : '3'}`;
 function record(storage: DetailStorage, id: string) {
-  return createHostDeviceStore({ backend: () => storage }).open({ platform: true }, `detail-benchmark-${id}-v3`, schema);
+  return createHostDeviceStore({ backend: () => storage }).open({ platform: true }, benchmarkName(id), schema);
 }
 export interface DetailEnvironment { userAgent: string; screen: DetailScreen }
 function environment(): DetailEnvironment {
@@ -49,7 +51,7 @@ export function setDetailSetting(storage: DetailStorage, mode: DetailSetting): v
     settingsRecord(storage).save({ ...previous, detailMode: mode });
   } catch { /* Blocked storage must not prevent Start. */ }
 }
-export function detailKey(id: string): string { return `${prefix}${id}-v3`; }
+export function detailKey(id: string): string { return `kaki.host-device.platform.${benchmarkName(id)}`; }
 export async function chooseDetail(id: string, mode: DetailSetting, storage: DetailStorage,
   measure?: () => Promise<DetailDecision | Detail | null>, env?: DetailEnvironment, signal?: AbortSignal, cadence?: IdleCadence | null): Promise<Detail> {
   cancelled(signal);

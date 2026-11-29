@@ -57,7 +57,7 @@ export function requiredJobMeshes(job:Stage) {
   return names;
 }
 
-// Detail changes framebuffer and shadow resolution. Both modes use the same solid models.
+// Detail changes shadow resolution and filtering. Both modes use the same solid models.
 export async function prepareArt(stage:number) {
   const job=getStage(stage),names=requiredJobMeshes(job);
   for(const key of meshCache.keys()) if(!names.has(key)) meshCache.delete(key);

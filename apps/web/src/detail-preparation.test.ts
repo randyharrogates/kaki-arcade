@@ -64,6 +64,19 @@ describe('PERF-002 Start detail', () => {
   });
 });
 
+it('rechecks the old Lift Lobby race measurement once in Auto and preserves manual detail', async () => {
+  const storage = memory();
+  await chooseDetail('other', 'auto', storage, () => Promise.resolve('lower'), env);
+  const old = storage.getItem(detailKey('other'));
+  if (!old) throw Error('Missing measurement');
+  storage.setItem('kaki.host-device.platform.detail-benchmark-lift-lobby-v3', old);
+  const measure = vi.fn(() => Promise.resolve('full' as const));
+  expect(await chooseDetail('lift-lobby', 'lower', storage, measure, env)).toBe('lower');
+  expect(measure).not.toHaveBeenCalled();
+  expect(await chooseDetail('lift-lobby', 'auto', storage, measure, env)).toBe('full');
+  expect(await chooseDetail('lift-lobby', 'auto', storage, measure, env)).toBe('full');
+  expect(measure).toHaveBeenCalledTimes(1);
+});
 it('PERF-002 reuses only matching UA, dimensions and DPR; ignores raw strings', async () => {
   const storage = memory(), measure = vi.fn(() => Promise.resolve('full' as const));
   storage.setItem(detailKey('one'), 'lower');

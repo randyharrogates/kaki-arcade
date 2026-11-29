@@ -1,0 +1,486 @@
+{
+  "before": [
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 1,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            1920,
+            1080
+          ],
+          "buffer": [
+            960,
+            540
+          ],
+          "samples": 0,
+          "aa": false
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 1,
+      "lower": false,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            1920,
+            1080
+          ],
+          "buffer": [
+            1920,
+            1080
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "count": 1,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            3840,
+            2160
+          ],
+          "buffer": [
+            1920,
+            1080
+          ],
+          "samples": 0,
+          "aa": false
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "count": 1,
+      "lower": false,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            1920,
+            1080
+          ],
+          "buffer": [
+            3840,
+            2160
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 2,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            931.40625,
+            523.90625
+          ],
+          "buffer": [
+            800,
+            450
+          ],
+          "samples": 0,
+          "aa": false
+        },
+        {
+          "css": [
+            931.40625,
+            523.90625
+          ],
+          "buffer": [
+            800,
+            450
+          ],
+          "samples": 0,
+          "aa": false
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 4,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            781.765625,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 0,
+          "aa": false
+        },
+        {
+          "css": [
+            781.78125,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 0,
+          "aa": false
+        },
+        {
+          "css": [
+            781.765625,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 0,
+          "aa": false
+        },
+        {
+          "css": [
+            781.78125,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 0,
+          "aa": false
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 2,
+      "lower": false,
+      "bench": true,
+      "panes": [
+        [
+          1920,
+          1080
+        ],
+        [
+          1920,
+          1080
+        ]
+      ]
+    },
+    {
+      "viewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "count": 2,
+      "lower": false,
+      "bench": true,
+      "panes": [
+        [
+          1920,
+          1080
+        ],
+        [
+          1920,
+          1080
+        ]
+      ]
+    }
+  ],
+  "after": [
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 1,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            1920,
+            1080
+          ],
+          "buffer": [
+            1920,
+            1080
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 1,
+      "lower": false,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            1920,
+            1080
+          ],
+          "buffer": [
+            1920,
+            1080
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "count": 1,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            3840,
+            2160
+          ],
+          "buffer": [
+            3840,
+            2160
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "count": 1,
+      "lower": false,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            1920,
+            1080
+          ],
+          "buffer": [
+            3840,
+            2160
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 2,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            931.40625,
+            523.90625
+          ],
+          "buffer": [
+            944,
+            531
+          ],
+          "samples": 4,
+          "aa": true
+        },
+        {
+          "css": [
+            931.40625,
+            523.90625
+          ],
+          "buffer": [
+            944,
+            531
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 4,
+      "lower": true,
+      "bench": false,
+      "panes": [
+        {
+          "css": [
+            781.765625,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 4,
+          "aa": true
+        },
+        {
+          "css": [
+            781.78125,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 4,
+          "aa": true
+        },
+        {
+          "css": [
+            781.765625,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 4,
+          "aa": true
+        },
+        {
+          "css": [
+            781.78125,
+            425.796875
+          ],
+          "buffer": [
+            768,
+            432
+          ],
+          "samples": 4,
+          "aa": true
+        }
+      ]
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "count": 4,
+      "lower": false,
+      "bench": true,
+      "panes": [
+        [
+          960,
+          540
+        ],
+        [
+          960,
+          540
+        ],
+        [
+          960,
+          540
+        ],
+        [
+          960,
+          540
+        ]
+      ]
+    },
+    {
+      "viewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "count": 4,
+      "lower": false,
+      "bench": true,
+      "panes": [
+        [
+          1920,
+          1080
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1920,
+          1080
+        ]
+      ]
+    }
+  ]
+}

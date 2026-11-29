@@ -1,3 +1,4 @@
+import { onRoofFlight, roofFlight, roofControl } from './stairs';
 import { pointInside } from './geometry';
 import type { Arena, Load } from './rules';
 import type { Point, Stage } from './stages';
@@ -11,7 +12,18 @@ export function equipmentActive(arena: Arena, tick: number): boolean {
   return tick < (arena.equipmentUntil ?? 0);
 }
 
+function rooftopControl(stage:Stage,mover:Point & {z?:number}) {
+  const roof=roofFlight(stage);
+  if(!roof) return;
+  const pad=roofControl(roof);
+  if(Math.abs((mover.z??0)-pad.z)<.16 && Math.hypot(mover.x-pad.x,mover.y-pad.y)<.90) return roof;
+  return undefined;
+}
+
 export function equipmentHint(stage: Stage, mover: Point, arena: Arena, tick: number) {
+  const roof=rooftopControl(stage,mover);
+  if(roof) return tick < (arena.forceReliefUntil??0) ? roof.stamp+' · hazard paused' : 'Use to '+roof.task;
+  if(onRoofFlight(mover,stage)) return 'Climb to level 3 · pause the hazard for 20s';
   const control=stage.id===5 ? printControl : stage.id===7 ? drainControl : undefined;
   if (!control || Math.hypot(mover.x-control.x,mover.y-control.y)>1.15) return;
   if (stage.id===5) return equipmentActive(arena,tick) ? 'Dispatch rollers running' : 'Use to send parcels on the rollers';
@@ -19,7 +31,13 @@ export function equipmentHint(stage: Stage, mover: Point, arena: Arena, tick: nu
 }
 
 export function runEquipment(stage: Stage, mover: Point, arena: Arena, tick: number) {
-  if (!equipmentHint(stage,mover,arena,tick)) return false;
+  const roof=rooftopControl(stage,mover);
+  if(roof) {
+    arena.skillStamp=roof.stamp;
+    if(tick >= (arena.forceReliefUntil??0)) arena.forceReliefUntil=tick+20*60;
+    return true;
+  }
+  if ((stage.id!==5 && stage.id!==7) || !equipmentHint(stage,mover,arena,tick)) return false;
   if (!equipmentActive(arena,tick)) arena.equipmentUntil=tick+(stage.id===5 ? 8 : 12)*60;
   return true;
 }

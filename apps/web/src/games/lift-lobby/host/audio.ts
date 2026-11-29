@@ -1,3 +1,4 @@
+import { exposedToForce, forcePhase, venueForce, venueForceMuted } from '../src/venue-forces';
 import { equipmentActive } from '../src/service-equipment';
 import { floorHeight } from '../src/volume';
 import { pointInside } from '../src/geometry';
@@ -133,7 +134,7 @@ export function liftMusicBeat(stage: number, beat: number): SoundCue {
   };
 }
 
-export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'tile-step' | 'corridor-step' | 'wet-wheel' | 'blocked' | 'glass';
+export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'tile-step' | 'corridor-step' | 'wet-wheel' | 'blocked' | 'glass' | 'hazard-bell' | 'gust' | 'thunder' | 'machinery';
 const resonance: Partial<Record<Kind,number>> = {
   box:.72, crate:.82, sofa:.58, bed:.76, chiller:1.6, washer:1.45, trolley:1.8, fan:1.3, piano:.9,
 };
@@ -174,6 +175,14 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
         strike(0,332,440,.14,.16); strike(.11,554,660,.19,.13); break;
       case 'fold':
         strike(0,230,107,.12,.16,'triangle'); strike(.12,1250,414,.055,.08); break;
+      case 'hazard-bell':
+        strike(0,740,700,.11,.10); strike(.17,990,920,.16,.10); break;
+      case 'thunder':
+        strike(0,172,46,.32,.17,'triangle'); strike(.095,81,35,.38,.12); break;
+      case 'gust':
+        strike(0,280,640,.26,.045,'triangle'); strike(.17,510,185,.34,.065,'triangle'); break;
+      case 'machinery':
+        strike(0,190,105,.13,.095,'triangle'); strike(.11,230,135,.16,.07,'triangle'); break;
       case 'glass':
         strike(0,2480,1490,.09,.17,'triangle');
         strike(.028,1750,890,.13,.14,'triangle');
@@ -268,6 +277,20 @@ export function crewEffect(before: Arena, arena: Arena, previousTick: number, ne
     material=event.item===null ? undefined : arena.items.find(i=>i.id===event.item)?.kind;
   }
   if (cue) return {cue,...(material ? {material} : {}),...(afterLower ? {afterLower} : {}),...(contactPan===undefined ? {} : {contactPan})};
+
+  if (!next.over && arena.finishTick===null && !venueForceMuted(arena,next.tick) && next.tick-previousTick<8) {
+    const site=venueForce({id:next.stage});
+    if (arena.movers.some(m=>m.connected && !m.fall && exposedToForce(site,m))) {
+      const {state}=forcePhase(site,next.tick);
+      if (state!==forcePhase(site,previousTick).state) {
+        if (state==='warning') return {cue:'hazard-bell'};
+        if (state==='active') {
+          if (site.kind==='lightning') return {cue:'thunder'};
+          return {cue:site.kind==='gust' ? 'gust' : 'machinery'};
+        }
+      }
+    }
+  }
 
   // Do not backfill motion sounds after a gap between renders.
   if (next.over || next.tick-previousTick>=8 || Math.floor(next.tick/18)===Math.floor(previousTick/18)) return;

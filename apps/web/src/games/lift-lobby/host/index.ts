@@ -6,6 +6,7 @@ import { clientRectToBoard } from '@kaki/ui';
 import type { MountedHostScreen, ScreenProps } from '../../../session-adapter';
 import { eventsOf } from '../src/feedback';
 import { medalTimes } from '../src/rules';
+import { moverHazardMessage } from '../src/hazard-feedback';
 import { cargoName } from '../src/venue-cargo';
 import { getStage, STAGES } from '../src/stages';
 import type { Arena, LiftView } from '../src/types';
@@ -172,7 +173,18 @@ export const LiftScreen: MountedHostScreen = {
       if (v.over && split) {
         caption=raceHeadline(v.arenas);
       }
-      setText(brief,v.over ? caption : caption+' · Gold corners mark cargo');
+      let danger: string | undefined;
+      if (!v.over) {
+        for (const arena of v.arenas) {
+          if (arena.finishTick !== null) continue;
+          for (const mover of arena.movers) {
+            danger = moverHazardMessage(stage,mover,v.tick,arena);
+            if (danger) break;
+          }
+          if (danger) break;
+        }
+      }
+      setText(brief,danger ?? (v.over ? caption : caption+' · Gold corners mark cargo'));
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;

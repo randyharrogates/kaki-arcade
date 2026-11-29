@@ -24,7 +24,7 @@ void main() {
   surface=vec4(vertexColour*tint.rgb,tint.a);
   shadowCoord=(sunProjection*world).xyz*.5+.5;
 }`;
-const fragment = `#version 300 es
+const fragment = (lower:boolean) => `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 uniform sampler2DShadow shadows;
@@ -46,11 +46,11 @@ void main() {
     // Depth changes across a filter footprint on a sloped receiver. Compare each tap
     // at its own depth to keep large floors clean without moving shadows off feet.
     vec2 slope=shadowSlope*vec2(dot(normal,vec3(.6,.8,0.)),dot(normal,vec3(-.64,.48,-.60)))/max(diffuse,.12);
-    float depth=shadowCoord.z-.00014-.65*texel*(abs(slope.x)+abs(slope.y));
-    visibility=0.;
+    float depth=shadowCoord.z-.00014-1.05*texel*(abs(slope.x)+abs(slope.y));
+    ${lower ? 'visibility=texture(shadows,vec3(shadowCoord.xy,depth));' : `visibility=0.;
     for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) {
       visibility+=texture(shadows,vec3(shadowCoord.xy+vec2(x,y)*texel,depth+dot(slope,vec2(x,y)*texel)))/9.;
-    }
+    }`}
   }
   vec3 sky=mix(vec3(.32,.33,.36),vec3(.78,.83,.89),normal.z*.5+.5);
   vec3 irradiance=sky+vec3(.82,.74,.62)*diffuse*visibility;
@@ -115,7 +115,7 @@ export function add(queue:Queue,key:string,matrix:Matrix,colour:Vector=white,unl
 export const white:Vector=[1,1,1];
 
 export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower:boolean, sunView:ReturnType<typeof stageSun>) {
-  const material=program(gl,vertex,fragment), depth=program(gl,depthVertex,depthFragment);
+  const material=program(gl,vertex,fragment(lower)), depth=program(gl,depthVertex,depthFragment);
   const projection=gl.getUniformLocation(material,'projection');
   const size=lower?512:1024, staticShadow=depthTarget(gl,size), shadows=depthTarget(gl,size);
   const resources=new Map<string,{vao:WebGLVertexArrayObject; vertices:WebGLBuffer;indices:WebGLBuffer;instances:WebGLBuffer;count:number;capacity:number}>();

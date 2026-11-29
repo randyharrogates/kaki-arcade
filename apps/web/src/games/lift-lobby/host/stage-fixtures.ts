@@ -2,7 +2,7 @@ import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../
 import { fallHazard } from '../src/falls';
 import { secretDoor } from '../src/secret-rooms';
 import { upperStorey } from '../src/upper-storey';
-import { staircase } from '../src/stairs';
+import { roofControl, roofFlight, staircase } from '../src/stairs';
 import type { Stage } from '../src/stages';
 import type { Arena } from '../src/types';
 import { add, type Queue } from './gpu';
@@ -105,7 +105,20 @@ function addDrop(q:Queue,job:Stage) {
       surface.box(0,sign*(hy-.025),-depth*level,hx-.065,.045,.042,ink);
     }
   }
-  for(let i=0;i<7;i++) surface.box((i-3)*hx*.24,0,-depth+.03,.031,hy*.66,.035,zinc);
+  if(job.id===2) {
+    // Copper-lined bean hopper narrows toward its discharge throat.
+    for(const side of [-1,1]) for(const y of [-hy*.62,0,hy*.62])
+      surface.bar(side*hx,y,-.35,side*hx*.24,y*.55,-depth+.12,.072,rust);
+    surface.box(0,0,-depth+.06,hx*.3,hy*.4,.05,ink);
+  } else if(job.id===5) {
+    // Cable bundles run down both sides to the service trough.
+    for(const sign of [-1,1]) for(const y of [-hy*.55,hy*.55])
+      surface.bar(sign*(hx-.11),y,-.18,sign*(hx-.11),y,-depth+.15,.074,plum);
+    surface.box(0,0,-depth+.08,hx*.8,hy*.23,.08,ink);
+  } else if(job.id===9) {
+    for(let i=0;i<5;i++) surface.bar(-hx*.78,hy*(i-2)*.33,-depth+.30,hx*.78,hy*(i-2)*.33,-depth+.30,.060,zinc);
+    surface.box(0,hy-.08,-depth*.5,hx*.58,.06,.18,paint);
+  } else for(let i=0;i<7;i++) surface.box((i-3)*hx*.24,0,-depth+.03,.031,hy*.66,.035,zinc);
   surface.bar(-hx+.12,-hy+.12,-.32,-hx+.12,-hy+.12,-depth+.18,.083,rust);
 }
 
@@ -120,16 +133,59 @@ function addStaircase(q:Queue,job:Stage) {
   }
   f.box(s.run+s.landing/2,0,s.rise/2,s.landing/2,half,s.rise/2,paint);
   f.box(s.run+s.landing/2,0,s.rise-.025,s.landing/2,half+.013,.028,zinc);
-  const rear=s.run+s.landing,edge=half-.042;
+  const rear=s.run+s.landing,edge=half-.042,roof=roofFlight(job);
   for(const sign of [-1,1]) {
     const b=edge*sign;
     // One continuous banister over the flight and landing. Leave the low entrance clear.
     f.bar(depth,b,height+.72,s.run,b,s.rise+.72,.032,wood);
-    f.bar(s.run,b,s.rise+.72,rear,b,s.rise+.72,.032,wood);
+    if (s.dx*sign!==roof?.dy) f.bar(s.run,b,s.rise+.72,rear,b,s.rise+.72,.032,wood);
     for(const [a,z] of [[depth,height],[s.run/2,s.rise/2],[s.run,s.rise],[rear,s.rise]] as const)
       f.box(a,b,z+.355,.026,.026,.355,ink);
   }
   f.bar(rear,-edge,s.rise+.72,rear,edge,s.rise+.72,.032,wood);
+}
+
+function addRoofFlight(scenery:Queue,solid:Queue,job:Stage) {
+  const s=roofFlight(job);
+  if(!s) return;
+  const f=frame(scenery,fixed,s.x,s.y,s.dx,s.dy,s.base);
+  const half=s.width/2,step=s.run/s.steps,end=s.run+s.landing;
+  const colour=job.id===2?rust:paint, deck=job.id===2?wood:zinc;
+  for(let i=0;i<s.steps;i++){
+    const top=s.rise*(i+1)/s.steps;
+    f.box(step*(i+.5),0,top-.035,step/2,half,.035,deck);
+    if(i%3===0) f.box(step*i+.012,0,top+.013,.018,half,.012,cream);
+  }
+  for(let i=0;i<5;i++)
+    f.box(s.run+s.landing*(i+.5)/5,0,s.rise-.055,s.landing*.093,half,.055,deck);
+  for(const side of [-1,1]){
+    const b=side*half;
+    f.bar(0,b,-.03,s.run,b,s.rise-.03,.061,colour);
+    f.bar(0,b,.79,s.run,b,s.rise+.79,.043,colour);
+    f.bar(s.run,b,s.rise+.79,end,b,s.rise+.79,.043,colour);
+    for(const fraction of [0,.5,1])
+      f.box(fraction*s.run,b,fraction*s.rise+.37,.032,.032,.39,ink);
+    f.box(end,b,s.rise+.36,.035,.035,.42,ink);
+  }
+  f.bar(end,-half,s.rise+.79,end,half,s.rise+.79,.043,colour);
+  const pad=roofControl(s);
+  const panel=frame(scenery,fixed,pad.x,pad.y,s.dx,s.dy,pad.z);
+  panel.box(.15,.64,.45,.095,.16,.45,colour);
+  if(job.id===2) {
+    // Exhaust hood and copper flue behind the inspection switch.
+    panel.box(.22,-.42,.33,.16,.19,.31,ink);
+    panel.box(.22,-.42,.84,.095,.11,.23,zinc);
+    panel.box(.22,-.42,1.11,.18,.18,.044,wood);
+  } else {
+    // Pipework and pressure dial on the roof water pump.
+    panel.box(.22,-.35,.23,.17,.22,.20,paint);
+    panel.bar(.22,-.34,.40,.22,-.34,.81,.078,zinc);
+    panel.bar(.22,-.34,.81,.22,-.03,.81,.078,zinc);
+  }
+  return (arena:Arena,tick:number)=>{
+    const light=frame(solid,'block',pad.x,pad.y,s.dx,s.dy,pad.z);
+    light.box(.04,.64,.76,.026,.095,.093,tick<(arena.forceReliefUntil??0)?green:amber);
+  };
 }
 
 /** Open-grate upper working floors above the sorting hall and rehearsal stage.
@@ -357,6 +413,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   const routes=trafficRoutes(job);
   for(const route of routes) addLane(scenery,route);
   addStaircase(scenery,job);
+  const roof=addRoofFlight(scenery,solid,job);
   addDrop(scenery,job);
   const reveal=secretPassage(job,solid);
   const crossing=makeTimedCrossing(scenery,solid,job);
@@ -367,6 +424,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
     crossing?.(trafficClock(arena,routes.length,arena.finishTick??tick),reduced);
     reveal?.(arena,tick,reduced);
     upper?.(arena);
+    roof?.(arena,tick);
     equipment(arena,tick,reduced);
   };
 }
