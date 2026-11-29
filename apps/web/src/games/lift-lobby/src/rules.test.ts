@@ -171,3 +171,26 @@ it.each([9,10])('tracks the signature delivery order for job %i and saves its re
     expect(saved['v2:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
   }
 });
+
+it.each([9,10])('rejects tied deliveries in either manifest order for job %i',stageId=>{
+  const stage=first(STAGES.filter(job=>job.id===stageId));
+  for(const signatureFirst of [true,false]) {
+    const state=arenaAt(stageId),arena=first(state.arenas);
+    const signature=first(arena.items.filter(load=>load.signature));
+    const other=first(arena.items.filter(load=>stageId===9 ? load.kind==='chiller' : !load.signature));
+    const pair=signatureFirst ? [signature,other] : [other,signature];
+    arena.items=[...pair,...arena.items.filter(load=>!pair.includes(load))];
+    for(const [index,load] of arena.items.entries()) {
+      load.id=index;
+      load.delivered=index>=2;
+      if(!load.delivered) {
+        load.x=stage.truck.x+stage.truck.w/2;
+        load.y=stage.truck.y+stage.truck.h/2+(index===0 ? -1.2 : 1.2);
+      }
+    }
+    arena.delivered=arena.total-2;
+    const complete=step(state);
+    expect(complete.over).toBe(true);
+    expect(first(complete.arenas).challengeMet).toBe(false);
+  }
+});

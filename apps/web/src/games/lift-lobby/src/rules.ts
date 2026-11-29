@@ -233,9 +233,6 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
       arena.challengeMet = false;
     if (stage.id === 8 && item.kind === 'sofa' && arena.delivered < arena.total)
       arena.challengeMet = false;
-    if (item.signature && ((stage.id === 9 && arena.items.some(load => load.kind === 'chiller' && !load.delivered))
-      || (stage.id === 10 && arena.delivered < arena.total)))
-      arena.challengeMet = false;
     if (arena.delivered === arena.total) {
       arena.finishTick = tick;
       arena.medal = setMedal(tick, stage, arena);
@@ -627,6 +624,15 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       loose(item, arena, stage, tick);
     if (stage.wet && FURNITURE[item.kind].rolls && pointInside(item, stage.wet))
       arena.challengeMet = false;
+  }
+  if ((stage.id===9 || stage.id===10) && arena.challengeMet && arena.delivered>old.delivered) {
+    const signature=arena.items.find(load=>load.signature);
+    if (signature?.delivered && !old.items[signature.id]?.delivered) {
+      // A prerequisite must already be aboard at the beginning of this tick.
+      arena.challengeMet=stage.id===9
+        ? old.items.every(load=>load.kind!=='chiller' || load.delivered)
+        : old.delivered===old.total-1;
+    }
   }
   for (const mover of arena.movers) {
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
