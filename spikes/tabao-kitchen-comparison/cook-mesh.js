@@ -140,7 +140,7 @@ export function cookMeshes(gl){
     if(model.jun)transforms.pelvis=hips;
     const torso=model.jun?compose(
         rotateAt(rest.spine_01,'x',pose.working?.52-.18*pose.lift:pose.drive*.38-pose.brake*.11+pose.gaitLift*.045+pose.beat*.009),
-        rotateAt(rest.spine_01,'y',pose.working?.10-.18*pose.lift:pose.throwing?.37*Math.sin(2*Math.PI*pose.release):pose.passing?.12:pose.stride*(pose.holding?.045:.12))
+        rotateAt(rest.spine_01,'y',pose.working?.10-.18*pose.lift:pose.throwing?.37*Math.sin(2*Math.PI*pose.release):pose.passing?.12:pose.armSwing*(pose.holding?.035:.065))
     ):identity;
     if(model.jun){
         transforms.spine_01=torso;
@@ -161,6 +161,32 @@ export function cookMeshes(gl){
             ['thigh','calf','foot',endpoints.foot,[0,0,1]]]){
             const shoulder=root==='upperarm',origin=rest[root+suffix],b=rest[mid+suffix],d=rest[tip+suffix];
             const a=position(shoulder?torso:hips,origin);
+            if(model.jun && shoulder && endpoints.relaxed){
+                // Swing the humerus from the shoulder and let the elbow hang.
+                // A free wrist follows the forearm instead of reaching for an IK goal.
+                const swing=-side*pose.armSwing*(pose.holding?.23:.35);
+                const delayed=-side*pose.forearmSwing*(pose.holding?.23:.35);
+                const forearm=delayed+.24+.14*Math.max(0,-side*pose.armSwing);
+                const direction=(angle,lateral)=>unit([-side*lateral,-Math.cos(angle),Math.sin(angle)]);
+                const extend=(start,dir,length)=>start.map((value,i)=>value+dir[i]*length);
+                const elbow=extend(a,direction(swing-.10,.12),Math.hypot(...subtract(b,origin)));
+                const wrist=extend(elbow,direction(forearm,.025),Math.hypot(...subtract(d,b)));
+                transforms[root+suffix]=segment(origin,b,a,elbow);
+                transforms[mid+suffix]=segment(b,d,elbow,wrist);
+                const knuckle=rest['middle_01'+suffix];
+                const fingers=extend(wrist,direction(forearm-.09,0),Math.hypot(...subtract(knuckle,d)));
+                const hand=segment(d,knuckle,wrist,fingers);
+                transforms[tip+suffix]=hand;
+                for(const finger of ['index','middle','ring','pinky']){
+                    let parent=hand;
+                    for(const number of ['01','02','03']){
+                        const name=finger+'_'+number+suffix;
+                        parent=compose(parent,rotateAt(rest[name],'x',-.085));
+                        transforms[name]=parent;
+                    }
+                }
+                continue;
+            }
             const to=shoulder?subtract(local(target),palm):local(target);
             const dir=unit(subtract(to,a)),l1=Math.hypot(...subtract(b,origin)),l2=Math.hypot(...subtract(d,b));
             const reach=Math.max(Math.abs(l1-l2)+.0001,Math.min(l1+l2-.0001,Math.hypot(...subtract(to,a))));

@@ -148,7 +148,7 @@ export function kitchen(canvas) {
                 (.18+.13*t)*alpha,.085*alpha,.11*alpha,n%2?'e6c89a':'f4dfb8',launch.angle);
         }
         const style=view.heads?.[c.id]??'cap';
-        const model=scene.cook(style,festivalCostumes.get(seat),{x:c.x,z:c.y,c:dx,s:dz,bob,lean:crouch*.80+drive*.32-brake*.08+(chopping?.34-.13*lift:station?.22:0),airborne,gaitFeet:gait.feet,stride:gait.wave,weight:gait.weight,gaitLift:gait.lift,brake,drive,release,throwing,passing,working:!!station,chopping,lift,beat:reduced.matches?0:Math.sin(phase*.28),holding:!!held,serving:!!(service||placed||pour)});
+        const model=scene.cook(style,festivalCostumes.get(seat),{x:c.x,z:c.y,c:dx,s:dz,bob,lean:crouch*.80+drive*.32-brake*.08+(chopping?.34-.13*lift:station?.22:0),airborne,armSwing:gait.armSwing,forearmSwing:gait.forearmSwing,gaitFeet:gait.feet,stride:gait.wave,weight:gait.weight,gaitLift:gait.lift,brake,drive,release,throwing,passing,working:!!station,chopping,lift,beat:reduced.matches?0:Math.sin(phase*.28),holding:!!held,serving:!!(service||placed||pour)});
         const limbs=[];
         for(const side of [-1,1]){
             const swing=(model?.jun?gait.wave:stride)*side, foot=model?.jun?gait.feet[(side+1)/2]:point(.15*swing+side*(drive*.43+brake*.22),side*.13,.082+.085*Math.max(0,swing)+(side<0?.12*drive:.035*brake));
@@ -262,7 +262,11 @@ export function kitchen(canvas) {
             const elbow=station
                 ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
                 : point(.06-swing*.09,side*.28,.445+bob);
-            if(model){limbs.push([side,{hand,foot,pitch:gait.pitches[(side+1)/2]}]);continue;}
+            if(model){
+                const freeHand=!held || (side<0 && !held.container && !['plate','dish','dirty-plate','extinguisher'].includes(held.kind) && !pickup?.meet);
+                const relaxed=freeHand&&pose!=='serve'&&!station&&!dash&&!throwing&&!passing&&!placed&&!service&&!pour;
+                limbs.push([side,{hand,foot,relaxed,pitch:gait.pitches[(side+1)/2]}]);continue;
+            }
             link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,throwing?.065:.13,.13,skin,angle);
             if(throwing)for(let n=-1;n<2;n++)
                 part('oval',hand[0]+dx*.07-dz*n*.039,hand[1],hand[2]+dz*.07+dx*n*.039,.11,.035,.031,skin,angle);

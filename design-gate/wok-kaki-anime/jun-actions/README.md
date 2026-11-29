@@ -1,6 +1,6 @@
 # Jun’s kitchen actions
 
-[Movement and handoffs](movement-review.mp4) · [Phone-controller movement](live-movement.mp4) · [All 33 actions](all-actions.mp4)
+[Compare the walking arm swing](walking-hands.mp4) · [Movement and handoffs](movement-review.mp4) · [Phone-controller movement](live-movement.mp4) · [All 33 actions](all-actions.mp4)
 
 [Face comparison](expression.jpg) · [Controller-driven chop close-up](live-chop-close.mp4) · [Full kitchen recording](live-chop.webm) · [Side view of the stroke](chop-side.webp)
 

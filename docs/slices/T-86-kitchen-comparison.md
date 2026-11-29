@@ -145,3 +145,9 @@ Jun plants her support ankle in world space and plans the next landing from the 
 The paired renderer checks planted ankle positions through full-speed walking and stopping against their world-space targets (maximum permitted error 0.035 tiles). The phone-controller shift exercised pickup, carry, work, collect, throw and dash. The handoff and receiving poses in the close-up reel come from controlled paired-room snapshots. [Movement close-ups](../../design-gate/wok-kaki-anime/jun-actions/movement-review.mp4) · [Controller recording](../../design-gate/wok-kaki-anime/jun-actions/live-movement.mp4)
 
 Review: clean on the walking reach, dish transition and dash-reset findings.
+
+### Walking arm swing
+
+Jun's free arms swing from the shoulders, following opposite-foot placement through the stance phase. The forearm trails the upper arm, the wrist follows its direction and the fingers have a slight resting curl. Holding a loose item leaves one free arm. Grips, passing and service retain their action targets. The [side-by-side recording](../../design-gate/wok-kaki-anime/jun-actions/walking-hands.mp4) uses the same controlled kitchen views for both versions. The paired Teams renderer capture passed; the separate controller recording ran out of temporary disk space before writing the new video.
+
+Review: clean. Reduced-motion service retains its forward reach.

@@ -7,7 +7,7 @@ export function footwork(){
         const stance=side=>[c.x-forward[1]*side*.101,c.y+forward[0]*side*.101];
         let state=cooks.get(c.id);
         if(!state||state.level!==view.level.id||view.tick<state.tick||view.tick-state.tick>30||quiet){
-            state={level:view.level.id,tick:view.tick,x:c.x,z:c.y,feet:[stance(-1),stance(1)],next:0,swing:null,weight:0};
+            state={level:view.level.id,tick:view.tick,x:c.x,z:c.y,feet:[stance(-1),stance(1)],next:0,swing:null,weight:0,armSwing:0,forearmSwing:0};
             cooks.set(c.id,state);
         }
         const dt=view.tick-state.tick,travel=Math.hypot(c.x-state.x,c.y-state.z);
@@ -45,6 +45,12 @@ export function footwork(){
         }
         state.x=c.x;state.z=c.y;state.tick=view.tick;
         state.weight+=(wave-state.weight)*(1-Math.pow(.72,dt));
-        return {feet,wave,weight:state.weight,lift,pitches:feet.map(f=>f[1]>.083?pitch:0)};
+        // A foot is farthest forward at contact. Shoulder swing follows the
+        // opposing foot's fore/aft position, through the full stance phase.
+        const separation=(feet[1][0]-feet[0][0])*forward[0]+(feet[1][2]-feet[0][2])*forward[1];
+        const armTarget=speed>.002?Math.max(-1,Math.min(1,separation/.42)):0;
+        state.armSwing+=(armTarget-state.armSwing)*(1-Math.pow(.66,dt));
+        state.forearmSwing+=(state.armSwing-state.forearmSwing)*(1-Math.pow(.64,dt));
+        return {feet,armSwing:state.armSwing,forearmSwing:state.forearmSwing,wave,weight:state.weight,lift,pitches:feet.map(f=>f[1]>.083?pitch:0)};
     };
 }
