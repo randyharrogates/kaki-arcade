@@ -12,11 +12,15 @@ Eight articulated movers have distinct headwear, workwear and role tools, repeat
 
 [Movers before and after](../../design-gate/lift-lobby/art/neighbourhood-crew.webp) · [Furniture, loads and displays](../../design-gate/lift-lobby/art/shift-house-furnishings.webp) · [Venue lighting](../../uat/evidence/LL-50-shift-house/venues.webp) · [All ten workshops](../../design-gate/lift-lobby/art/expanded-workshops.webp) · [Hear the ten arrangements and physical cues](../../design-gate/lift-lobby/audio/index.html)
 
-The ten-stage build measured 7,489,728 bytes gzip (limit 8,000,000). The live WebGL drawing buffer measured 3840 × 2160 at both detail settings. This is a browser measurement. Physical TV viewing distance and speaker playback require a living-room check. [Buffer measurements](../../uat/evidence/LL-50-shift-house/render-buffers.json)
+The ten-stage build measured 7,489,730 bytes gzip (limit 8,000,000). The live WebGL drawing buffer measured 3840 × 2160 at both detail settings. This is a browser measurement. Physical TV viewing distance and speaker playback require a living-room check. [Buffer measurements](../../uat/evidence/LL-50-shift-house/render-buffers.json)
+
+On local main, 325 game and replay tests passed. Four paired browser controllers selected characters, raced, and delivered one carton. Only the delivering team earned 100 points. Both the landing page and picker showed Shift House. [Playtest report](../../uat/evidence/LL-50-shift-house/four-crew/REPORT.md) · [Delivery capture](../../uat/evidence/LL-50-shift-house/four-crew/04-host-green-crew-delivered.jpg)
 
 Review: clean
 
 The independent reviewer checked the art boards, all 44 audio sources, ten loop boundaries, production channel mutes, and the updated Auto-detail cache.
+
+Changed-file ESLint, TypeScript and design lint passed. The workspace-wide verify stopped in ESLint at its Node heap limit. Rerunning ESLint with a larger heap found the existing untracked semantic-game `table-audio.js` outside its TypeScript project.
 
 ## Requests
 

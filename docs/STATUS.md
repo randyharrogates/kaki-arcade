@@ -4,7 +4,9 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-Each Lift Lobby job has a skippable tutorial on the TV and phones. The two-controller playtest selected all ten jobs and confirmed that one player can skip while the other reads, with the clock stopped until both are ready. [Tutorial screens](../uat/evidence/LL-49-stage-tutorial/tutorial.webp)
+Shift House now uses the revised mover and freight models in solo and team play. A local-main playtest confirmed the title in the landing page and picker, displayed all eight movers, and delivered a carton in a four-crew race. [Four-controller playtest](../uat/evidence/LL-50-shift-house/four-crew/REPORT.md) · [Hear a delivery](../design-gate/lift-lobby/audio/lift-delivery.flac)
+
+Each Shift House job has a skippable tutorial on the TV and phones. The two-controller playtest selected all ten jobs and confirmed that one player can skip while the other reads, with the clock stopped until both are ready. [Tutorial screens](../uat/evidence/LL-49-stage-tutorial/tutorial.webp)
 
 Two paired browser controllers sent the kopi tins between floors in Shophouse Shuffle and caught the family chest in Keys to the Flat. A solo wedding mover loaded both banquet tables, opened the wing and took the piano through on the dolly. All 299 integrated Lift Lobby and replay tests passed. [Shophouse handoff](../uat/evidence/LL-46-kopi-hoist/shop-crew/REPORT.md) · [Wedding piano](../uat/evidence/LL-47-wedding-passage/clear-wing/REPORT.md) · [Balcony catch](../uat/evidence/LL-48-balcony-receiver/downstairs-catch/REPORT.md)
 
