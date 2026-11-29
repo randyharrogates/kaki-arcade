@@ -127,3 +127,26 @@ it('pans the two views in opposite directions while retaining all four movers in
   expect(delta(shifts[0])).toBeGreaterThan(.4);
   expect(delta(shifts[1])).toBeLessThan(-.4);
 });
+
+it('fits a whole expanded job in its opening and tracks work on either side of the old room',()=>{
+  const field={x:-17,y:-8,w:37,h:31},arena=room(4);
+  const camera=followCrew(false,field),wide=followCrew(true,field)(arena,0);
+  expect(camera(arena,0)).toEqual(wide);
+  for(const x of [field.x,field.x+field.w]) for(const y of [field.y,field.y+field.h]) {
+    for(const z of [0,3.5]) {
+      const [u,v]=screen(wide,x,y,z);expect(Math.abs(u)).toBeLessThan(.94);expect(Math.abs(v)).toBeLessThan(.94);
+    }
+  }
+  for(const mover of arena.movers) {mover.x=-15;mover.y=-6;}
+  const close=settle(camera,arena,1,450);
+  expect(close[0]).toBeGreaterThan(2*(wide[0]??0));
+  expect(Math.abs(screen(close,-15,-6,1.5)[0])).toBeLessThan(.20);
+  const last=arena.movers.at(-1);
+  if(!last) throw Error('Missing carrier');
+  last.x=19;last.y=22;last.connected=false;
+  const far=camera(arena,451);
+  for(const mover of arena.movers) {
+    const [u,v]=screen(far,mover.x,mover.y,2.4);
+    expect(Math.abs(u)).toBeLessThan(.90);expect(Math.abs(v)).toBeLessThan(.88);
+  }
+});

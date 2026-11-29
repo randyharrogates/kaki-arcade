@@ -37,4 +37,15 @@ export function roomCamera(azimuth=Math.PI/9,elevation=40*Math.PI/180) {
 }
 export const gameCamera=roomCamera();
 export const sun:Vector=[-.48,.36,.8];
-export const light=clipMatrix([.6,.8,0],[-.64,.48,-.60],sun,{x:10,y:7,z:1},19,17,44);
+export interface CameraField {x:number;y:number;w:number;h:number}
+export const originalField:CameraField={x:0,y:0,w:20,h:14};
+/** Fit the shadow frustum to the playable floor plus its architecture, independently of the crew's pan. */
+export function stageSun(field:CameraField) {
+  const right:Vector=[.6,.8,0],up:Vector=[-.64,.48,-.60];
+  const halfHeight=3;
+  const extent=(axis:Vector)=>Math.abs(axis[0])*field.w/2+Math.abs(axis[1])*field.h/2+
+    Math.abs(axis[2])*halfHeight+2;
+  const width=extent(right),height=extent(up),depth=extent(sun);
+  const focus={x:field.x+field.w/2,y:field.y+field.h/2,z:halfHeight};
+  return {matrix:clipMatrix(right,up,sun,focus,width,height,depth),slopeX:width/depth,slopeY:height/depth};
+}

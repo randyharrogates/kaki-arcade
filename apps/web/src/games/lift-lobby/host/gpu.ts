@@ -1,5 +1,5 @@
 import type { Mesh } from './live-mesh';
-import { gameCamera, light } from './transforms';
+import { gameCamera, type stageSun } from './transforms';
 import type { Matrix, Vector } from './transforms';
 
 const attributes = `
@@ -29,6 +29,7 @@ precision highp float;
 precision highp sampler2DShadow;
 uniform sampler2DShadow shadows;
 uniform float texel;
+uniform vec2 shadowSlope;
 in vec4 surface;
 in vec3 n;
 in vec3 shadowCoord;
@@ -44,7 +45,7 @@ void main() {
   if(diffuse>0. && all(greaterThan(shadowCoord,vec3(0.))) && all(lessThan(shadowCoord,vec3(1.)))) {
     // Depth changes across a filter footprint on a sloped receiver. Compare each tap
     // at its own depth to keep large floors clean without moving shadows off feet.
-    vec2 slope=vec2(19./44.*dot(normal,vec3(.6,.8,0.)),17./44.*dot(normal,vec3(-.64,.48,-.60)))/max(diffuse,.12);
+    vec2 slope=shadowSlope*vec2(dot(normal,vec3(.6,.8,0.)),dot(normal,vec3(-.64,.48,-.60)))/max(diffuse,.12);
     float depth=shadowCoord.z-.00014-.65*texel*(abs(slope.x)+abs(slope.y));
     visibility=0.;
     for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) {
@@ -113,7 +114,7 @@ export function add(queue:Queue,key:string,matrix:Matrix,colour:Vector=white,unl
 }
 export const white:Vector=[1,1,1];
 
-export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower:boolean) {
+export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower:boolean, sunView:ReturnType<typeof stageSun>) {
   const material=program(gl,vertex,fragment), depth=program(gl,depthVertex,depthFragment);
   const projection=gl.getUniformLocation(material,'projection');
   const size=lower?512:1024, staticShadow=depthTarget(gl,size), shadows=depthTarget(gl,size);
@@ -137,7 +138,8 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
   gl.useProgram(material);
   gl.uniform1i(gl.getUniformLocation(material,'shadows'),0);
   gl.uniform1f(gl.getUniformLocation(material,'texel'),1/size);
-  gl.uniformMatrix4fv(gl.getUniformLocation(material,'sunProjection'),false,light);
+  gl.uniform2f(gl.getUniformLocation(material,'shadowSlope'),sunView.slopeX,sunView.slopeY);
+  gl.uniformMatrix4fv(gl.getUniformLocation(material,'sunProjection'),false,sunView.matrix);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   let staticReady=false;
   function upload(queue:Queue) {
@@ -167,7 +169,7 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
   return {
     render(stage:Queue,solid:Queue,labels:Queue,view=gameCamera.matrix,effects?:Queue) {
       gl.useProgram(depth);
-      gl.uniformMatrix4fv(shadowProjection,false,light);
+      gl.uniformMatrix4fv(shadowProjection,false,sunView.matrix);
       gl.viewport(0,0,size,size);
       gl.bindTexture(gl.TEXTURE_2D,null);
       if (!staticReady) {

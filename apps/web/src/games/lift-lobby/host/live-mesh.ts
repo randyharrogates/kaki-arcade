@@ -24,7 +24,7 @@ type Vertex = readonly [V3,V3];
 
 // A rounded unit capsule for sleeves and legs, a disc for markers and a cube for tape,
 // all lit and depth-tested by the same pipeline as the authored geometry.
-function primitive(vertices: Vertex[], triangles: number[]): Mesh {
+export function primitive(vertices: Vertex[], triangles: number[]): Mesh {
   const data = new Uint8Array(vertices.length * 12);
   const view = new DataView(data.buffer);
   vertices.forEach(([point,normal], i) => {

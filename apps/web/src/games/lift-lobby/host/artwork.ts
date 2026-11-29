@@ -1,3 +1,4 @@
+import { prepareVenueMeshes } from './venue-mesh';
 import { gameCamera } from './transforms';
 import manifest from './art/manifest.json';
 import { movingParts } from './prop-motion';
@@ -53,6 +54,7 @@ export async function prepareArt(stage:number) {
     image('lorry-receipt'),image('furniture-half'),image('claim-poses'),
   ]);
   const meshes=new Map(entries);
+  prepareVenueMeshes(job.id,meshes);
   meshes.set('round',roundedMesh()); meshes.set('block',blockMesh());
   return {meshes,receipt,furniture};
 }
