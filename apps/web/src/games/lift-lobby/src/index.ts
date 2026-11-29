@@ -1,5 +1,6 @@
 import { TEAM_COLOURS, TEAM_LABELS } from '@kaki/platform';
 import type { ControllerLayout, GameModule, PrivateView, Results } from '@kaki/platform';
+import { tutorialLayout, tutorialPrivateView } from './tutorial';
 import { seatReturning } from './feedback';
 import { CREW, crewLayout, makePick } from './crew';
 import { meta } from './meta';
@@ -19,7 +20,7 @@ const controls: ControllerLayout = {
     { kind: 'button', id: 'turn', button: 'face-left', label: 'Turn left' },
   ],
 };
-const playingControls: ControllerLayout = { ...controls, revision: 1 };
+const playingControls: ControllerLayout = { ...controls, revision: 2 };
 const waitingControls: ControllerLayout = { revision: 1, controls: [] };
 function results(state: LiftState): Results {
   const teams = state.arenas.map(a => ({
@@ -65,12 +66,23 @@ export const liftLobby: GameModule<LiftState, LiftSettings, LiftView> = {
   },
   step: advanceLift, join: joinLift, leave: leaveLift,
   publicView: state => ({
-    ...(state.crew ? { crew:state.crew } : {}), stage: state.stage, mode: state.mode, tick: state.tick, remaining: state.remaining, over: state.over, arenas: state.arenas,
+    ...(state.crew ? { crew:state.crew } : {}), ...(state.tutorial ? {tutorial:state.tutorial} : {}), stage: state.stage, mode: state.mode, tick: state.tick, remaining: state.remaining, over: state.over, arenas: state.arenas,
   }),
-  privateView: (state,id) => state.crew ? null : privateView(state,id),
+  privateView: (state,id) => {
+    if(state.crew) return null;
+    if(state.tutorial) {
+      const reader=state.tutorial.find(r=>r.id===id);
+      return reader ? tutorialPrivateView(reader,state) : null;
+    }
+    return privateView(state,id);
+  },
   controllerLayout: (state,id) => {
     const pick = state.crew?.find(p=>p.id===id);
     if (pick && state.crew) return crewLayout(state.crew,pick);
+    if(state.tutorial) {
+      const reader=state.tutorial.find(r=>r.id===id);
+      return reader ? tutorialLayout(reader,state) : waitingControls;
+    }
     for (const a of state.arenas) {
       const mover = a.movers.find(m=>m.id===id);
       if (mover) return mover.controlRevision ? playingControls : controls;

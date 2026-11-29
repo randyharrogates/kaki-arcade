@@ -50,7 +50,7 @@ function MountedScreen({ Screen, ready, phaseReady, starting, ...options }: Scre
     let active = true;
     void current.screen.ready.then(() => { if (active) phaseReady(); }, (error: unknown) => { if (active) phaseReady(error); });
     return () => { active = false; };
-  }, [phaseReady, options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
+  }, [phaseReady, options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.localSeat, options.localDevice, options.contentBounds]);
   const attach = useCallback((element: HTMLDivElement | null): void => {
     if (element && root.parentNode !== element) element.appendChild(root);
   }, [root]);

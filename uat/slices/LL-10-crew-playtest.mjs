@@ -1,4 +1,4 @@
-import { browseLiftCrew, confirmLiftCrew } from '../../tools/uat/lift-crew.js';
+import { browseLiftCrew, confirmLiftCrew, skipLiftTutorial } from '../../tools/uat/lift-crew.js';
 import assert from 'node:assert/strict';
 import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
 import { pickGame, tvAction } from '../../tools/uat/tv-select.js';
@@ -57,6 +57,7 @@ export default async function crewPlaytest(h) {
     await confirmLiftCrew(phone);
   }
   await picker.waitFor({ state: 'hidden' });
+  await skipLiftTutorial(h,phones);
   const view = h.host.locator('.ll-game:visible').last();
   await h.until(async () => view.evaluate(root => {
     const state = /** @type {HTMLElement & {__liftView?: import('../../apps/web/src/games/lift-lobby/src/index.ts').LiftView}} */ (root).__liftView;

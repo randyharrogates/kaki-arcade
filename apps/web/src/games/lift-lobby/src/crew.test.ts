@@ -1,3 +1,4 @@
+import { skipTutorial } from './tutorial-test-helpers';
 import { describe, expect, it } from 'vitest';
 import { BUTTON, checkLayout, createTick, packPhone } from '@kaki/platform';
 import type { JsonValue, PlayerInfo } from '@kaki/platform';
@@ -34,8 +35,9 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     expect(next.crew).toBeUndefined();
     const all=next.arenas.flatMap(a=>a.movers).sort((a,b)=>a.seat-b.seat);
     expect(all.map(m=>m.characterIndex)).toEqual([4,2,7,0,1,3,6,5]);
-    expect(advanceLift(next,createTick()).tick).toBe(1);
-    expect(liftLobby.controllerLayout(next,'p1').controls[0]?.kind).toBe('stick');
+    const playing=skipTutorial(next);
+    expect(advanceLift(playing,createTick()).tick).toBe(1);
+    expect(liftLobby.controllerLayout(playing,'p1').controls[0]?.kind).toBe('stick');
     const save=liftLobby.save?.(next) ?? null;
     expect(validCrewSave(save)).toBe(true);
     expect(setup(8,teams,save).crew?.map(p=>p.cursor)).toEqual([4,2,7,0,1,3,6,5]);
@@ -47,7 +49,7 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     const next=choose(state,[['p2',0]],['p1','p3']);
     expect(next.crew).toBeUndefined();
     expect(next.arenas[0]?.movers.map(m=>m.characterIndex)).toEqual([2,0,1]);
-    const back=advanceLift(serialise(next),createTick());
+    const back=skipTutorial(serialise(next));
     expect(back.arenas[0]?.movers.map(m=>[m.connected,m.characterIndex])).toEqual([[true,2],[true,0],[true,1]]);
   });
   it('frees previous and departed claims while allowing anyone to confirm from a local pad',()=>{

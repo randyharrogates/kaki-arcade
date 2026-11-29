@@ -27,8 +27,8 @@ export async function startLastLorry(h,versus,photograph) {
   return startMovingJob(h,versus,photograph,8,2);
 }
 
-/** @param {import('../../tools/uat/harness.ts').Harness} h @param {boolean} versus @param {boolean} photograph @param {number} stage @param {2|4} crewCount */
-export async function startMovingJob(h,versus,photograph,stage,crewCount) {
+/** @param {import('../../tools/uat/harness.ts').Harness} h @param {boolean} versus @param {boolean} photograph @param {number} stage @param {2|4} crewCount @param {boolean} [readTutorial] */
+export async function startMovingJob(h,versus,photograph,stage,crewCount,readTutorial=false) {
   const phones = [];
   for (const name of ['Mei','Ben','Jia','Sal','Ali','Rui','Kai','Tim'].slice(0,h.maxPhones))
     phones.push((await h.joinPhone(name)).page);
@@ -53,6 +53,6 @@ export async function startMovingJob(h,versus,photograph,stage,crewCount) {
     }
     await remotePress(h,phone,'Circle',async () => !(await teams.isVisible()),'Start job',{expect:'group'});
   }
-  await selectLiftCrew(h, phones, photograph);
+  await selectLiftCrew(h, phones, photograph, readTutorial);
   return phones;
 }

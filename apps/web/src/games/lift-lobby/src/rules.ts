@@ -10,6 +10,7 @@ import { openWing, tablesCleared, wingHint, wingLatch } from './wedding-wing';
 import { dispatching, equipmentActive, equipmentHint, runEquipment } from './service-equipment';
 import { onGallery, upperStorey } from './upper-storey';
 import { crossesStairEdge, stairHeight } from './stairs';
+import { advanceTutorial, resolveTutorial, tutorialSeat, type TutorialSeat } from './tutorial';
 import { CREW, makePick, selectCrew } from './crew';
 import type { CrewPick } from './crew';
 import { carryMode, eventsOf, gripPoint, gripPoint3D, impactPoint, signal } from './feedback';
@@ -93,6 +94,7 @@ export interface Arena {
 }
 export interface LiftView {
   crew?: CrewPick[];
+  tutorial?: TutorialSeat[];
   stage: number;
   mode: 'coop' | 'versus';
   remaining: number;
@@ -938,6 +940,7 @@ export function advanceLift(state: LiftState, inputs: StepInputs): LiftState {
   if (state.over)
     return state;
   if (state.crew) return selectCrew(state,state.crew,inputs);
+  if (state.tutorial) return advanceTutorial(state,state.tutorial,inputs);
   const stage = getStage(state.stage), tick = state.tick + 1;
   const arenas = state.arenas.map(a => stepArena(a, stage, inputs, tick));
   const remaining = Math.max(0, stage.seconds - Math.floor(tick / 60));
@@ -946,7 +949,7 @@ export function advanceLift(state: LiftState, inputs: StepInputs): LiftState {
   return { ...state, tick, remaining, arenas, over };
 }
 export function leaveLift(state: LiftState, id: string): LiftState {
-  return {...state,...(state.crew ? {crew:state.crew.filter(p=>p.id!==id)} : {}),arenas:state.arenas.map(old=>{
+  const next={...state,...(state.crew ? {crew:state.crew.filter(p=>p.id!==id)} : {}),arenas:state.arenas.map(old=>{
     const leaving=old.movers.find(m=>m.id===id);
     if (!leaving) return old;
     const arena={...old,trafficTick:state.tick,movers:old.movers.filter(m=>m.id!==id),items:[...old.items]};
@@ -962,6 +965,7 @@ export function leaveLift(state: LiftState, id: string): LiftState {
     }
     return arena;
   })};
+  return state.tutorial ? resolveTutorial(next,state.tutorial.filter(r=>r.id!==id)) : next;
 }
 export function joinLift(state: LiftState, player: PlayerInfo): LiftState {
   if (state.arenas.some(a => a.movers.some(m => m.id === player.id)))
@@ -972,6 +976,7 @@ export function joinLift(state: LiftState, player: PlayerInfo): LiftState {
   const taken = state.arenas.flatMap(a=>a.movers.map(m=>m.characterIndex ?? m.seat-1));
   mover.characterIndex = taken.includes(player.seat-1) ? CREW.findIndex((_,i)=>!taken.includes(i)) : player.seat-1;
   return { ...state, ...(state.crew ? {crew:[...state.crew,makePick(mover)].sort((a,b)=>a.seat-b.seat)} : {}),
+    ...(state.tutorial ? {tutorial:[...state.tutorial,tutorialSeat(player.id,player.seat,true)].sort((a,b)=>a.seat-b.seat)} : {}),
     arenas: state.arenas.map(a => a===destination ? { ...a, movers: [...a.movers, mover] } : a) };
 }
 export function liftProgress(state: LiftState): LiftRecord {

@@ -175,3 +175,23 @@
 .ll-game[data-quad=true] .ll-metrics { margin:.35cqh 0 0; font-size:clamp(12px,1.02cqw,23px); }
 .ll-game[data-quad=true] :is(.ll-key,.ll-value) { padding:.15cqh 0; }
 .ll-game[data-quad=true] :is(.ll-detail,.ll-receipt-cargo) { font-size:clamp(11px,.98cqw,22px); }
+
+.ll-game[data-tutorial=true] > :is(.ll-header,.ll-brief) { display:none; }
+.ll-game[data-tutorial=true] > .ll-boards { visibility:hidden; pointer-events:none; }
+.ll-tutorial { position:absolute; inset:4% 4.6%; display:grid; grid-template-rows:auto 1fr auto; row-gap:2.6cqh; }
+.ll-tutorial[hidden] { display:none; }
+.ll-guide-head { align-self:start; max-width:78%; }
+.ll-guide-head p,.ll-guide-head h1,.ll-guide-card p,.ll-guide-card h2,.ll-guide-foot p { margin:0; }
+.ll-guide-head .ll-location { color:var(--ka-panel-secondary); font-size:1.1cqw; }
+.ll-guide-title { font:normal 3.7cqw/1.12 var(--ka-font-display); }
+.ll-guide-card { align-self:center; display:grid; grid-template-columns:minmax(0,1.618fr) minmax(0,1fr); align-items:center; gap:2.85cqw; padding:2.85cqw; border:.16cqw solid var(--ka-panel-edge-colour); border-inline-start:.42cqw solid var(--ka-accent); border-radius:.68cqw; background:var(--ka-panel-treatment),var(--ka-panel-from); box-shadow:0 .42cqh 0 var(--ka-panel-edge-colour); }
+.ll-guide-chapter { color:var(--ka-accent); text-transform:uppercase; letter-spacing:.075em; font:700 1.24cqw/1.35 var(--ka-font-mono); }
+.ll-guide-card .ll-guide-heading { margin:.7cqw 0 1.1cqw; font:normal 3.05cqw/1.08 var(--ka-font-display); text-wrap:balance; }
+.ll-guide-body { white-space:pre-line; font:500 1.78cqw/1.38 var(--ka-font-body); }
+.ll-guide-photo { width:100%; aspect-ratio:16/9; object-fit:cover; border:.16cqw solid var(--ka-panel-edge-colour); box-sizing:border-box; border-radius:.42cqw; }
+.ll-guide-foot { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1.2cqh 1.1cqw; align-items:center; }
+.ll-guide-roster-title { font:700 1.24cqw/1.35 var(--ka-font-body); }
+.ll-guide-roster { list-style:none; display:flex; gap:.42cqw; padding:0; margin:0; flex-wrap:wrap; }
+.ll-guide-seat { padding:.35cqh .55cqw; border-inline-start:.24cqw solid var(--ll-seat); font:600 1.04cqw/1.4 var(--ka-font-mono); }
+.ll-guide-seat[data-focused=true] { background:var(--ka-panel-treatment),var(--ka-panel-from); box-shadow:0 .16cqh 0 var(--ka-panel-edge-colour); }
+.ll-guide-controls { grid-column:1/-1; padding-top:1.1cqh; border-top:.16cqw solid var(--ka-panel-edge-colour); font:600 1.32cqw/1.4 var(--ka-font-body); }

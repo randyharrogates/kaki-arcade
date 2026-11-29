@@ -84,3 +84,5 @@ Verify that a mover below the gallery can pass beneath required freight, climb t
 ## Alternative routes for crews
 
 Prove the hoist transfers real cargo, the banquet latch clears a loaded piano and the balcony can pass a carton to a waiting mover. Check the normal route in solo play and preserve the roof controls and turn-by-turn campaign clears. [Stock hoist](../slices/LL-46-stock-hoist.md) · [Stage wing](../slices/LL-47-wedding-wing.md) · [Balcony](../slices/LL-48-balcony-handoff.md)
+
+[LL-49](../slices/LL-49-stage-tutorial.md) covers the skippable controller-led guide for each job.
