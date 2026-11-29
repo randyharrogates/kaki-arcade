@@ -27,9 +27,13 @@ The two rooftop stations pause the hazard for 20 seconds in the servicing crew�
 
 ## Close-out
 
+On integrated main, all 297 Lift Lobby, replay and automatic-detail checks passed. Four paired browser controllers entered separate racing arenas in Rain at the Depot. One mover walked into the lane and released its stick. The discharge pushed that mover into the pit, followed by rescue, while the other three crews stayed in place. The Lift Lobby production payload measured 7,333,017 gzip bytes against an 8,000,000-byte allowance. [Four-controller playtest](../../uat/evidence/LL-45-weather-courses/storm-race/REPORT.md)
+
 The course boards show each warning and active phase, and both rooftop routes. [Jobs 1–5](../../uat/evidence/LL-45-weather-courses/jobs-1-5.webp) · [Jobs 6–10](../../uat/evidence/LL-45-weather-courses/jobs-6-10.webp) · [Third storeys](../../uat/evidence/LL-45-weather-courses/third-storeys.webp)
 
 The Beyond TV reported 3840 × 2160 at 30 Hz. The Chrome window provided a 1920 × 1050 CSS viewport at double density. The Lower co-op framebuffer increased from 1872 × 1053 to 3744 × 2106, and each four-crew pane increased from 800 × 450 to 1472 × 828. Lower went from zero multisamples to four. The revised Lower median presentation interval was 33.3 ms in both modes, with p95 of 34.8 and 34.7 ms respectively. [HDMI test and captures](../../uat/evidence/LL-45-weather-courses/tv/REPORT.md)
+
+The workspace check and full TypeScript build passed. Workspace-wide verification stopped during ESLint because the separate semantic word game prototype `design-gate/semantic-word-game/table-audio.js` is outside the configured TypeScript project.
 
 ## Requests
 

@@ -1,0 +1,303 @@
+{
+  "slice": "LL-45-storm-crews",
+  "status": "passed",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    }
+  },
+  "command": "Paired local main · four controllers · LL-45-storm-crews",
+  "commit": "e6db02d307fb2373329d2fc50192c3299ee5f62f",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 998.6,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 451.4537499999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 265.61645899999985,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 283.2854580000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 279.35883300000023,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 150.41800000000012,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 167.4887920000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 165.07783299999983,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 162.86349999999993,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 167.1934580000002,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 196.7097920000001,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 155.23162500000035,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 181.18183399999998,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 176.99612499999967,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 165.97049999999945,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 183.66220799999974,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 176.8739999999998,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 174.3417500000005,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 151.16620799999964,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Crew count",
+      "ms": 162.75304199999937,
+      "status": "completed",
+      "notes": {
+        "Focus Crew count presses": 1
+      }
+    },
+    {
+      "name": "Change Crew count to 4 crews",
+      "ms": 179.79712500000005,
+      "status": "completed",
+      "notes": {
+        "Change Crew count to 4 crews presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 170.1663750000007,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 175.72329100000024,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 179.68533299999945,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start job",
+      "ms": 308.6852079999999,
+      "status": "completed",
+      "notes": {
+        "Start job presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 232.36574999999993
+    },
+    {
+      "name": "Ben",
+      "ms": 111.31295799999998
+    },
+    {
+      "name": "Jia",
+      "ms": 124.992209
+    },
+    {
+      "name": "Sal",
+      "ms": 121.99341700000014
+    }
+  ],
+  "errors": [
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone1",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone2",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone3",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone4",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    }
+  ],
+  "shotStates": [
+    {
+      "file": "01-host-lightning-push.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-crew-rescue.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-lightning-push.jpg",
+    "02-host-crew-rescue.jpg"
+  ],
+  "files": [
+    {
+      "file": "01-host-lightning-push.jpg",
+      "bytes": 326434
+    },
+    {
+      "file": "02-host-crew-rescue.jpg",
+      "bytes": 321891
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3900
+    },
+    {
+      "file": "run.json",
+      "bytes": 6860
+    }
+  ],
+  "totalBytes": 659085,
+  "maxBytes": 12582912
+}
