@@ -172,7 +172,7 @@ export const LiftScreen: MountedHostScreen = {
       if (v.over && split) {
         caption=raceHeadline(v.arenas);
       }
-      setText(brief,caption);
+      setText(brief,v.over ? caption : caption+' · Gold corners mark cargo');
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;

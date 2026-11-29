@@ -5,7 +5,7 @@ import { groundAt, transformPoint } from '../src/volume';
 import { eventsOf } from '../src/feedback';
 import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
-import { dollyOffset,openEnd,returningSeatScale } from './carry-cues';
+import { cargoCorners,dollyOffset,openEnd,returningSeatScale } from './carry-cues';
 import { foldPhase, makePropMotion } from './prop-motion';
 import { makeFootwork } from './footwork';
 import { crewIndex } from './crew-motion';
@@ -44,9 +44,9 @@ function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean,camera:type
   });
 }
 
-/** Fit a native-pixel 16:9 room inside object-fit:contain, bounded by the existing art quality cap. */
+/** Fit a native-pixel 16:9 room inside object-fit:contain, bounded independently of the baked artwork dimensions. */
 export function roomRasterWidth(width:number,height:number,dpr:number,lower:boolean) {
-  const cap=lower ? 800 : 1600;
+  const cap=lower ? 800 : 1920;
   if(width<=0 || height<=0) return cap;
   const displayed=Math.min(width,height*16/9)*dpr;
   return Math.min(cap,Math.max(16,Math.ceil(displayed/16)*16));
@@ -54,7 +54,7 @@ export function roomRasterWidth(width:number,height:number,dpr:number,lower:bool
 
 export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean|'quadrant',inspectionCamera?:typeof gameCamera) {
   const camera=inspectionCamera??gameCamera;
-  canvas.width=lower ? 800 : 1600; canvas.height=lower ? 450 : 900;
+  canvas.width=roomRasterWidth(0,0,1,lower); canvas.height=canvas.width*9/16;
   function resize() {
     const bounds=canvas.getBoundingClientRect();
     if(bounds.width<=0 || bounds.height<=0) return false;
@@ -125,6 +125,21 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       const model=item.signature ? 'venue-cargo-'+String(job.id) : 'furniture-'+item.kind;
       add(solid,model,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
+      const locked=job.id===6 && item.kind==='piano' && arena.items.some(i=>i.kind==='table'&&!i.delivered);
+      if(cargoCorners(item,locked)) {
+        // Keep the floor marks below the furniture. The dark backing holds their shape
+        // on pale venue floors and all four corners read from either side of the room.
+        for(const sx of [-1,1]) for(const sy of [-1,1]) {
+          const x=sx*(item.w/2+.12),y=sy*(item.h/2+.12);
+          const length=Math.min(item.w,item.h)*.34;
+          for(const backing of [true,false]) {
+            const z=backing ? .032 : .065,edge=backing ? .080 : .048;
+            const ink=backing ? dark : gold;
+            add(effects,'block',pose(at(x-sx*length/2,y,z),item.angle,0,0,length/2+edge,edge,.012),ink,true);
+            add(effects,'block',pose(at(x,y-sy*length/2,z),item.angle,0,0,edge,length/2+edge,.012),ink,true);
+          }
+        }
+      }
       if(!item.signature) props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
       if(mode==='dolly') {
         const offset=dollyOffset(arena,item,tick,reduced);
@@ -136,7 +151,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         for(const x of [-1,1]) for(const y of [-1,1])
           add(solid,'round',pose(dolly(x*item.w*.29,y*item.h*.54,.085),item.angle,0,0,.085,.055,.085),dark);
       }
-      if(!item.delivered && FURNITURE[item.kind].heavy && !(job.id===6 && item.kind==='piano' && arena.items.some(i=>i.kind==='table'&&!i.delivered))) for(const end of [-1,1]) {
+      if(!item.delivered && FURNITURE[item.kind].heavy && !locked) for(const end of [-1,1]) {
         const x=end*item.w/2;
         line(at(x,-.16,.52),at(x,.16,.52),.040,dark);
         line(at(x+end*.025,-.115,.532),at(x+end*.025,.115,.532),.022,paper);

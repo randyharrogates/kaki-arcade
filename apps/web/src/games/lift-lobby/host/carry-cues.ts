@@ -1,6 +1,10 @@
 import { eventsOf,gripPoint } from '../src/feedback';
 import type { Arena,Load } from '../src/types';
 
+export function cargoCorners(item:Load,locked:boolean) {
+  return !locked && !item.delivered && !item.lowering && !item.holders.length && item.vz===0;
+}
+
 export function dollyOffset(arena:Arena,item:Load,tick:number,reduced:boolean) {
   if(reduced)return 0;
   const arrival=eventsOf(arena).findLast(e=>e.kind==='lift' && e.item===item.id);
