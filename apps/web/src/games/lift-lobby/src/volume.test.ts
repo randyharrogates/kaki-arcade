@@ -160,3 +160,11 @@ it('lands a parcel on the sorting belt and stops a throw against the theatre bac
   const contact=state.arenas[0]?.events.find(e=>e.kind==='impact');
   expect(contact?.y).toBeCloseTo(theatre.landmark.y-.42+.037,2);
 });
+
+it.each([[9,1.66],[10,1.86]])('gives the machine on job %i its full vertical clearance', (id,top)=>{
+  const stage=getStage(id);
+  const probe={x:stage.landmark.x,y:stage.landmark.y-.21,w:.12,h:.12,height:.12,angle:0};
+  const masses=obstacles(stage);
+  expect(masses.some(solid=>intersects({...probe,z:top-.04},solid))).toBe(true);
+  expect(masses.some(solid=>intersects({...probe,z:top+.04},solid))).toBe(false);
+});

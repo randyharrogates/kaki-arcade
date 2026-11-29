@@ -14,15 +14,17 @@ function replay(route: typeof recordings[number], versus: boolean) {
   let state = initLift(workers,{stage:route.stage},versus,{});
   let remoteHeavyCarried=false;
   const job=getStage(route.stage);
+  const checkHeavy = [5,8,9,10].includes(route.stage);
   for(const frames of recordedFrames(route)) {
     state=advanceLift(state,createTick({frames}));
-    if(!remoteHeavyCarried && (route.stage===5 || route.stage===8)) {
-      const annexLoad=state.arenas[0]?.items.at(-1);
+    if(!remoteHeavyCarried && checkHeavy) {
+      const annexLoad=route.stage===10 ? state.arenas[0]?.items.find(item=>item.kind==='washer') : state.arenas[0]?.items.at(-1);
       remoteHeavyCarried=!!annexLoad && annexLoad.holders.length===2 && job.rooms.slice(0,-1)
         .some(r=>r.x<annexLoad.x && annexLoad.x<r.x+r.w && r.y<annexLoad.y && annexLoad.y<r.y+r.h);
     }
   }
-  if(route.stage===5 || route.stage===8)expect(remoteHeavyCarried).toBe(true);
+  if(checkHeavy)expect(remoteHeavyCarried).toBe(true);
+  if(route.stage>=9)expect(state.arenas[0]?.challengeMet).toBe(true);
   return state;
 }
 

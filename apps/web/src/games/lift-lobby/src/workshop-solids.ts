@@ -25,6 +25,10 @@ const structures:readonly (readonly Component[])[]=[
   // Wayang stage uprights, lintel and painted backboard.
   [[-1.04,-.09,.148,.168,0,1.76],[1.04,-.09,.148,.168,0,1.76],
     [0,-.09,2.24,.20,1.695,1.805],[0,-.21,1.62,.074,.16,1.48]],
+  // Dish return conveyor and its taller stainless wash hood.
+  [[0,0,2.20,.70,0,.38],[0,0,1.04,.70,.38,1.08]],
+  // Service-yard machine cabinet with a raised front porthole.
+  [[0,0,1.36,.76,0,1.28],[0,.38,.58,.08,.31,.89]],
 ];
 export function workshopSolids(stage:Stage):Solid[] {
   const anchor=stage.landmark;

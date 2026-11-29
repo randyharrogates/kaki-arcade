@@ -32,7 +32,7 @@ function hold(arena:Arena, index:number, player=0) {
   return {mover,item};
 }
 describe('Lift Lobby moving jobs',()=>{
-  it('starts all eight manifests and crews clear of walls, furniture and folding stalls',()=>{
+  it('starts all job manifests and crews clear of walls, furniture and folding stalls',()=>{
     for(const stage of STAGES) {
       const a=first(arenaAt(stage.id,8).arenas);
       const fixed=[...stage.walls,...(stage.fold?[stage.fold]:[])].map(bodyOf);
@@ -145,5 +145,29 @@ it('only counts fruit crates toward the Pasar loading-order challenge',()=>{
     const next=first(step(state).arenas);
     expect(next.items[chiller.id]?.delivered).toBe(true);
     expect(next.challengeMet).toBe(!fruitRemaining);
+  }
+});
+
+it.each([9,10])('tracks the signature delivery order for job %i and saves its result',stageId=>{
+  const stage=STAGES.find(job=>job.id===stageId);
+  if(!stage) throw Error('Missing job');
+  for(const signatureFirst of [true,false]) {
+    let state=arenaAt(stageId);
+    const arena=first(state.arenas);
+    const required=first(arena.items.filter(load=>stageId===9 ? load.kind==='chiller' : !load.signature));
+    const signature=first(arena.items.filter(load=>load.signature));
+    for(const load of arena.items)load.delivered=load!==signature && load!==required;
+    arena.delivered=arena.total-2;
+    for(const id of (signatureFirst?[signature.id,required.id]:[required.id,signature.id])) {
+      const load=first(state.arenas).items[id];
+      if(!load)throw Error('Missing load');
+      load.x=stage.truck.x+stage.truck.w/2;
+      load.y=stage.truck.y+stage.truck.h/2;
+      state=step(state,[['p1',frame(1,0)]]);
+    }
+    expect(state.over).toBe(true);
+    const saved=liftProgress(state);
+    expect(validLiftRecord(saved)).toBe(true);
+    expect(saved['v2:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
   }
 });

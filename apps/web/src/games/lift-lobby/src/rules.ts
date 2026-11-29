@@ -86,7 +86,7 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?[1-8]:(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
@@ -232,6 +232,9 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
     if (stage.id === 4 && item.kind === 'chiller' && arena.items.some(i => i.kind === 'crate' && !i.signature && !i.delivered))
       arena.challengeMet = false;
     if (stage.id === 8 && item.kind === 'sofa' && arena.delivered < arena.total)
+      arena.challengeMet = false;
+    if (item.signature && ((stage.id === 9 && arena.items.some(load => load.kind === 'chiller' && !load.delivered))
+      || (stage.id === 10 && arena.delivered < arena.total)))
       arena.challengeMet = false;
     if (arena.delivered === arena.total) {
       arena.finishTick = tick;
