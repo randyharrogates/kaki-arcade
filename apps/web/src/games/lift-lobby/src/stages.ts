@@ -11,7 +11,11 @@ export interface Stage {
   brief: string;
   seconds: number;
   challenge: string;
-  walls: Rect[];
+  field: Rect;
+  rooms: (Rect & {name:string})[];
+  landmark: Point & {angle:number};
+  wingCargo: { signature?:boolean; kind: Kind; x: number; y: number; angle: number }[];
+  walls: (Rect & {height?:number})[];
   truck: Rect;
   items: { kind: Kind; x: number; y: number; angle: number }[];
   spawns: Point[];

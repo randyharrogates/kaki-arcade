@@ -3,7 +3,7 @@ import { createTick, BUTTON } from '@kaki/platform/kit';
 import { advanceLift,initLift } from './rules';
 import type { LiftState } from './rules';
 import { gripPoint3D } from './feedback';
-import { intersects,verticalSpan,groundAt,insideField,descentContact,obstacles } from './volume';
+import { intersects,verticalSpan,groundAt,insideField,insideStage,offPlanContact,descentContact,obstacles } from './volume';
 import { getStage } from './stages';
 import { liftLobby } from './index';
 
@@ -117,4 +117,46 @@ it('keeps a centred three-load stack stationary above a mover’s normal reach',
   for(let i=0;i<90;i++)state=advanceLift(state,createTick({frames:new Map([['a',motion]])}));
   expect(state.arenas[0]?.items.map(i=>[i.x,i.y,i.z,i.vx,i.vy,i.vz])).toEqual(
     arena.items.map((_,i)=>[7,6.3,i*.854,0,0,0]));
+});
+
+it('contains airborne cargo over the stepped edges of a floor plan and allows door crossings',()=>{
+  const job=getStage(2);
+  const raised={x:-3,y:-10.6,w:.8,h:.8,z:2.7,pitch:.2,angle:.1};
+  expect(insideField(raised,job.field)).toBe(true);
+  expect(insideStage(raised,job)).toBe(false);
+  expect(offPlanContact(raised,job)).toBeDefined();
+  expect(insideStage({...raised,x:8,y:-5},job)).toBe(true);
+  let state=initLift([{id:'m',seat:1,name:'M',colour:'seat-1'}],{stage:2},false,{});
+  const load=state.arenas[0]?.items[0];
+  if(!load)throw Error('Missing crate');
+  Object.assign(load,{x:-3,y:-9,z:2.7,vy:-.15,vz:.03});
+  for(let i=0;i<110;i++)state=advanceLift(state,createTick({}));
+  const settled=state.arenas[0]?.items[0];
+  if(!settled)throw Error('Missing settled crate');
+  expect(insideStage(settled,job)).toBe(true);
+  expect(settled.y).toBeGreaterThan(-10);
+  expect(settled.vz).toBe(0);
+  const impact=state.arenas[0]?.events.find(e=>e.kind==='impact');
+  expect(impact?.y).toBeCloseTo(-10);
+});
+
+it('lands a parcel on the sorting belt and stops a throw against the theatre backboard',()=>{
+  const mail=getStage(3);
+  let state=initLift([{id:'m',seat:1,name:'Mover',colour:'seat-1'}],{stage:3},false,{});
+  const source=state.arenas[0]?.items[0];
+  if(!source)throw Error('Missing parcel');
+  Object.assign(source,{x:mail.landmark.x,y:mail.landmark.y-.21,z:2,vz:-.02});
+  for(let tick=0;tick<80;tick++)state=advanceLift(state,createTick({}));
+  const onBelt=state.arenas[0]?.items[0],belt=obstacles(mail).find(w=>w.w===2.04 && w.h===.54);
+  if(!onBelt || !belt)throw Error('Missing belt or settled parcel');
+  expect(onBelt.vz).toBe(0);
+  expect(descentContact(onBelt,belt,.002)).toBeCloseTo(0,3);
+  const theatre=getStage(8);
+  state=initLift([{id:'m',seat:1,name:'Mover',colour:'seat-1'}],{stage:8},false,{});
+  const thrown=state.arenas[0]?.items[0];
+  if(!thrown)throw Error('Missing crate');
+  Object.assign(thrown,{x:theatre.landmark.x,y:theatre.landmark.y+1.35,z:1.14,vy:-.15,vz:.045});
+  for(let tick=0;tick<40;tick++)state=advanceLift(state,createTick({}));
+  const contact=state.arenas[0]?.events.find(e=>e.kind==='impact');
+  expect(contact?.y).toBeCloseTo(theatre.landmark.y-.42+.037,2);
 });

@@ -37,7 +37,7 @@ describe('Lift Lobby moving jobs',()=>{
       const a=first(arenaAt(stage.id,8).arenas);
       const fixed=[...stage.walls,...(stage.fold?[stage.fold]:[])].map(bodyOf);
       const people=a.movers.map(m=>({...m,angle:0,w:.54,h:.54}));
-      const loads=stage.items.map(l=>({...l,...FURNITURE[l.kind]}));
+      const loads=[...stage.items,...stage.wingCargo].map(l=>({...l,...FURNITURE[l.kind]}));
       for(const [i,load] of loads.entries()) {
         expect([...fixed,...people,...loads.slice(i+1)].some(x=>overlaps(load,x)),stage.name+' '+load.kind).toBe(false);
       }
@@ -116,7 +116,7 @@ describe('Lift Lobby moving jobs',()=>{
     expect(done.arenas.map(a=>a.finishTick)).toEqual([1,1]);
     expect(liftLobby.results(done).teams?.map(t=>t.place)).toEqual([1,1]);
     const record=liftProgress(done);expect(validLiftRecord(record)).toBe(true);
-    expect(record['1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
+    expect(record['v2:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
     const replay=structuredClone(done);replay.previous=record;
     for(const arena of replay.arenas){arena.finishTick=50;arena.challengeMet=false;}
     expect(liftProgress(replay)).toBe(record);
