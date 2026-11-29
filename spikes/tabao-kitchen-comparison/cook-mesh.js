@@ -102,6 +102,7 @@ export function cookMeshes(gl){
     const skin=doc.skins[0],acc=doc.accessors[skin.inverseBindMatrices],inverse=new Float32Array(bytes,offset+doc.bufferViews[acc.bufferView].byteOffset);
     const rest={},names=skin.joints.map(i=>doc.nodes[i].name),parents={};
     skin.joints.forEach((id,i)=>{rest[names[i]]=[12,13,14].map(j=>-inverse[16*i+j]);for(const child of doc.nodes[id].children??[])parents[doc.nodes[child].name]=names[i];});
+    // All reference-fitted cooks use the articulated movement developed for Jun.
     models.set(url,{pieces,rest,names,parents,jun:doc.materials.some(m=>m.name==='Painted front')});
  }
  return {enqueue(style,festival,pose){

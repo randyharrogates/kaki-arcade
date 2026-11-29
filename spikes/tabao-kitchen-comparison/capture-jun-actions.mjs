@@ -1,9 +1,9 @@
 // Called inside the paired host by test-festival-room. Capture the actual WebGL
 // bone palette along with the kitchen image for repeatable animation review.
-export async function captureJunActions({renderer,actorKey}){
+export async function captureJunActions({renderer,actorKey,style,roster=false}){
     const {kitchen}=await import(renderer);
-    const {modelBytes}=await import(new URL('../../apps/web/src/kitchen-model-data.ts',globalThis.location.origin+renderer).pathname);
-    const bytes=await modelBytes(actorKey);
+    const {modelSource,modelBytes}=await import(new URL('../../apps/web/src/kitchen-model-data.ts',globalThis.location.origin+renderer).pathname);
+    const bytes=await modelBytes(modelSource(style,actorKey));
     const length=new DataView(bytes).getUint32(12,true);
     const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,length)));
     const skin=doc.skins[0],names=skin.joints.map(id=>doc.nodes[id].name);
@@ -11,8 +11,9 @@ export async function captureJunActions({renderer,actorKey}){
     const inv=doc.accessors[skin.inverseBindMatrices];
     const binds=new Float32Array(bytes,28+length+doc.bufferViews[inv.bufferView].byteOffset);
     const rest=[12,13,14].map(i=>-binds[index*16+i]);
-    const base=document.querySelector('[data-full-stage]').currentView;
-    const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=900;
+    const original=document.querySelector('[data-full-stage]').currentView;
+    const base=style?{...original,heads:{...original.heads,[original.cooks[1].id]:style}}:original;
+    const canvas=document.createElement('canvas');canvas.width=roster?640:1920;canvas.height=roster?300:900;
     const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
     let bones,bob=0,lean=0,uploads=0;
     const locations=new Map(),location=gl.getUniformLocation.bind(gl);
@@ -31,6 +32,12 @@ export async function captureJunActions({renderer,actorKey}){
     gl.uniform4f=(loc,...values)=>{if(locations.get(loc)==='placement')placement=values;vector(loc,...values);};
     const draw=kitchen(canvas);
     const jun=base.cooks[1],seat=base.players.find(p=>p.id===jun.id).seat;
+    const {festivalCostumes}=await import('/src/festival-costumes.ts');
+    const previous=festivalCostumes.get(seat);
+    if(roster){
+        if(actorKey)festivalCostumes.set(seat,actorKey);
+        else festivalCostumes.delete(seat);
+    }
     const w=base.level.width,tile=Math.floor(base.level.height/2)*w+Math.floor(w/2);
     const x=tile%w+.5,z=Math.floor(tile/w)+.5;
     const raw={id:790,kind:'raw',ingredient:'cucumber'},plate={id:791,kind:'plate',container:'plate',contents:[]};
@@ -147,8 +154,8 @@ export async function captureJunActions({renderer,actorKey}){
                 const scale=Math.min(1.52/w,1.55/(base.level.height*.74+1.5)*900/1920);
                 const dz=cook.y-base.level.height/2+.6,h=.64,f=scale*960/(1-(dz*.66913+h*.74314)/14);
                 const sx=960+((moving?cook.x:c.x)+.18-w/2)*f,sy=450-(h*.66913-dz*.74314-.20)*f;
-                ctx.drawImage(canvas,sx-100,sy-90,200,180,0,0,200,180);
-                frames.push({tick,bob,lean,bones:bones.map(v=>Math.round(v*100000)/100000),image:crop.toDataURL('image/jpeg',.9).split(',')[1]});
+                if(!roster)ctx.drawImage(canvas,sx-100,sy-90,200,180,0,0,200,180);
+                frames.push({tick,bob,lean,bones:bones.map(v=>Math.round(v*100000)/100000),...(!roster?{image:crop.toDataURL('image/jpeg',.9).split(',')[1]}:{})});
             }
             clips.push({label,frames});
         }
@@ -177,5 +184,9 @@ export async function captureJunActions({renderer,actorKey}){
         }
         if(plantedSamples<10||maxSlip>.035)throw Error('Planted ankle error '+JSON.stringify({plantedSamples,maxSlip}));
         return clips;
-    }finally{draw.destroy();}
+    }finally{
+        if(roster){if(previous)festivalCostumes.set(seat,previous);else festivalCostumes.delete(seat);}
+        draw.destroy();
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
 }

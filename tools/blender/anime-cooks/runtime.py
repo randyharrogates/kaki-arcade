@@ -23,7 +23,9 @@ for file in sorted(src.glob('*.glb')):
         prop=mat['pbrMetallicRoughness']
         if 'baseColorTexture' in prop:
             im=doc['images'][doc['textures'][prop['baseColorTexture']['index']]['source']]
-            texture=Image.open(io.BytesIO(view(im['bufferView'])));texture.thumbnail((768,768) if mat['name'] in ('Painted front','Painted back') else (256,256),Image.Resampling.LANCZOS)
+            texture=Image.open(io.BytesIO(view(im['bufferView'])))
+            detailed=mat['name'].startswith(('Painted ','Mei continuous side portrait'))
+            texture.thumbnail((768,768) if detailed else (256,256),Image.Resampling.LANCZOS)
             m.material(mat['name'],texture,alpha='alphaMode' in mat)
         else:
             m.material(mat['name']);m.doc['materials'][-1]['pbrMetallicRoughness']=prop
@@ -44,16 +46,22 @@ for file in sorted(src.glob('*.glb')):
         w=np.rint(weights[keep]*255);w[:,0]+=255-w.sum(axis=1)
         arrays=(np.round(pos*1000)/1000,np.round(n*127)/127,np.round(uv*1024)/1024,faces,joints[keep],w/255)
         material=p['material']
-        if doc['materials'][material]['name'] in ('Painted front','Painted back'):
-            batches.setdefault(material,[]).append(arrays)
-        else:
-            m.mesh(mesh['name'],*arrays,material)
+        batches.setdefault(material,[]).append(arrays)
     for material,pieces in batches.items():
-        offsets=np.cumsum([0]+[len(piece[0]) for piece in pieces[:-1]])
-        if sum(len(piece[0]) for piece in pieces)>65536:
-            raise ValueError('Pilot mesh exceeds unsigned-short indices')
-        arrays=[np.concatenate([piece[i]+offset if i==3 else piece[i]
-                                for piece,offset in zip(pieces,offsets)]) for i in range(6)]
-        m.mesh(doc['materials'][material]['name'],*arrays,material)
+        group=[]
+        count=0
+        def emit(group):
+            offsets=np.cumsum([0]+[len(piece[0]) for piece in group[:-1]])
+            arrays=[np.concatenate([piece[i]+offset if i==3 else piece[i]
+                                    for piece,offset in zip(group,offsets)]) for i in range(6)]
+            m.mesh(doc['materials'][material]['name'],*arrays,material)
+        for piece in pieces:
+            if group and count+len(piece[0])>65536:
+                emit(group)
+                group=[]
+                count=0
+            group.append(piece)
+            count+=len(piece[0])
+        emit(group)
     target=out/(file.stem+'.glb');m.save(target)
     target.with_suffix('.gz').write_bytes(gzip.compress(target.read_bytes(),mtime=0))

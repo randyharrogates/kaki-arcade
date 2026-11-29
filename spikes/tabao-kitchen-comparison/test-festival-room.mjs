@@ -2,6 +2,8 @@ import '../../tools/perf/hooks.mjs';
 import {captureJunActions} from './capture-jun-actions.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {gzipSync} from 'node:zlib';
+import {join} from 'node:path';
 import { chromium } from 'playwright';
 import { mkdtemp } from 'node:fs/promises';
 import { Harness } from '../../tools/uat/harness.ts';
@@ -45,7 +47,61 @@ try{
     for(const seat of [0,1])assert.notDeepEqual(before[seat],after[seat]);
     assert.equal(await field.locator('.shift-queue').count(),2);
     assert.equal(await field.locator('.shift-title strong').textContent(),'Pasar trade');
-    await field.screenshot({path:process.env.KITCHEN_FESTIVAL_SCREENSHOT ?? new URL('../../uat/evidence/T-86-kitchen-comparison/anime-cooks/kitchen.jpg',import.meta.url).pathname});
+    const captureFolder=process.env.ROSTER_ACTION_CAPTURE;
+    const shot=captureFolder?join(captureFolder,'teams.jpg'):new URL('../../uat/evidence/T-86-kitchen-comparison/anime-cooks/kitchen.jpg',import.meta.url).pathname;
+    await field.screenshot({path:process.env.KITCHEN_FESTIVAL_SCREENSHOT ?? shot});
+    if(process.env.ROSTER_FRAME_SAMPLE){
+        const result=await field.evaluate(async stage=>{
+            const intervals=[];
+            let previous=await new Promise(requestAnimationFrame);
+            while(intervals.length<600){
+                const now=await new Promise(requestAnimationFrame);
+                intervals.push(now-previous);
+                previous=now;
+            }
+            intervals.sort((a,b)=>a-b);
+            return {samples:intervals.length,slots:stage.currentView.cooks.length,
+                p50:intervals[299],p95:intervals[569],max:intervals[599],
+                over50:intervals.filter(ms=>ms>50).length};
+        });
+        // Browser contexts on this Mac share a wall clock. Measure the first
+        // host animation frame observing motion after a controller pointer move.
+        const response=[];
+        for(let i=0;i<12;i++){
+            await page.waitForTimeout(200);
+            const dy=i%2===0?-1:1;
+            await field.evaluate((stage,trial)=>{
+                window.rosterTrial=trial;
+                const cook=stage.currentView.cooks[0],x=cook.x,y=cook.y;
+                window.rosterMotionTime=null;
+                const until=performance.now()+1500;
+                function sample(){
+                    if(window.rosterTrial!==trial)return;
+                    const current=stage.currentView.cooks[0];
+                    if(Math.hypot(current.x-x,current.y-y)>.008){
+                        window.rosterMotionTime=performance.timeOrigin+performance.now();
+                    }else if(performance.now()<until)requestAnimationFrame(sample);
+                }
+                requestAnimationFrame(sample);
+            },i);
+            await leader.evaluate(()=>{
+                window.rosterInputTime=null;
+                const moved=e=>{
+                    if(!e.buttons)return;
+                    window.rosterInputTime=performance.timeOrigin+e.timeStamp;
+                    window.removeEventListener('pointermove',moved,true);
+                };
+                window.addEventListener('pointermove',moved,true);
+            });
+            await stick(leader,0,dy,150);
+            const input=await leader.evaluate(()=>window.rosterInputTime);
+            const motion=await page.evaluate(()=>window.rosterMotionTime);
+            if(input!==null && motion!==null && motion>=input)response.push(motion-input);
+        }
+        response.sort((a,b)=>a-b);
+        result.controller={attempts:12,samples:response.length,ms:response};
+        writeFileSync(process.env.ROSTER_FRAME_SAMPLE,JSON.stringify(result,null,2));
+    }
     if(process.env.KITCHEN_FESTIVAL_STROKES){
         const frames=await page.evaluate(async url=>{
             const {kitchen}=await import(url);
@@ -78,6 +134,19 @@ try{
             draw.destroy();if(frames[0]===frames[9])throw Error('Chop frames are identical');return frames;
         },'/@fs'+new URL('./kitchen.js',import.meta.url).pathname);
         frames.forEach((data,i)=>writeFileSync(process.env.KITCHEN_FESTIVAL_STROKES+'/'+i+'.png',Buffer.from(data,'base64')));
+    }
+    if(process.env.ROSTER_ACTION_CAPTURE){
+        const catalog=await phone.evaluate(()=>JSON.parse(Object.entries(sessionStorage).find(([key])=>key.startsWith('festival:'))[1]).roster);
+        const originals=['Cap','Uncle','Auntie','Makcik','Bun','Specs','Turban','Songkok'];
+        const all=[...originals,...Object.keys(catalog)];
+        const selected=process.env.ROSTER_CAPTURE_COOKS?.split(',')??all;
+        assert.ok(selected.every(name=>all.includes(name)),'Unknown cook in capture selection');
+        for(const name of selected){
+            const clips=await page.evaluate(captureJunActions,{actorKey:catalog[name],style:name.toLowerCase(),roster:true,renderer:'/@fs'+new URL('./kitchen.js',import.meta.url).pathname});
+            assert.equal(clips.length,33);
+            writeFileSync(join(process.env.ROSTER_ACTION_CAPTURE,name.toLowerCase()+'.json.gz'),gzipSync(JSON.stringify(clips)));
+            console.log('Verified 33 live actions, board contact and foot placement for '+name);
+        }
     }
     if(process.env.JUN_ACTION_CAPTURE){
         const clips=await page.evaluate(captureJunActions,{actorKey,renderer:'/@fs'+new URL('./kitchen.js',import.meta.url).pathname});
