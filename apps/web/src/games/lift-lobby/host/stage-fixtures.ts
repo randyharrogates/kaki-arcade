@@ -30,15 +30,16 @@ function addLane(q:Queue,route:TrafficRoute) {
   const x=route.end.x-route.start.x,y=route.end.y-route.start.y,length=Math.hypot(x,y);
   const f=frame(q,fixed,route.start.x,route.start.y,x/length,y/length);
   const margin=route.h/2+.08, start=-route.w/2, end=length+route.w/2;
+  const paintZ=route.theme==='freight'?.17:.094;
   // Open dashed sides show the sweep. Chevron pairs point inward at the stops.
   const count=Math.max(3,Math.round((end-start)/.95)),pitch=(end-start)/count;
   for(const side of [-1,1]) for(let i=0;i<count;i++) {
     const a=start+(i+.5)*pitch;
-    f.box(a,side*margin,.094,pitch*.28,.069,.008,ink);
-    f.box(a,side*margin,.106,pitch*.24,.045,.006,amber);
+    f.box(a,side*margin,paintZ,pitch*.28,.069,.008,ink);
+    f.box(a,side*margin,paintZ+.012,pitch*.24,.045,.006,amber);
   }
   for(const [tip,sign] of [[start,1],[end,-1]] as const) for(const side of [-1,1])
-    f.bar(tip,side*margin*.70,.105,tip+.28*sign,0,.105,.049,cream);
+    f.bar(tip,side*margin*.70,paintZ+.011,tip+.28*sign,0,paintZ+.011,.049,cream);
 }
 
 function addStaircase(q:Queue,job:Stage) {

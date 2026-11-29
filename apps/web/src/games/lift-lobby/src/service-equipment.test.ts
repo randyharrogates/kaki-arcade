@@ -3,7 +3,7 @@ import { BUTTON, createTick } from '@kaki/platform/kit';
 import { advanceLift, initLift } from './rules';
 import { drainControl, equipmentActive, printControl } from './service-equipment';
 
-const worker={id:'p',name:'Porter',seat:1,colour:'seat-1',team:0 as const};
+const worker={id:'p',name:'Porter',seat:1,colour:'seat-1' as const,team:0 as const};
 const button=(bit:number)=>createTick({frames:new Map([['p',{seq:0,axes:[0,0,0,0],pressed:1<<bit,held:0,released:0,age:0}]])});
 
 it('dispatches a placed print carton across the doorway when a mover runs the rollers',()=>{

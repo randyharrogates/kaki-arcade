@@ -37,12 +37,13 @@ export function makeServiceEquipment(scenery:Queue,solid:Queue,job:Stage) {
         for(const sign of [-1,1])box(solid,x,y+sign*.13,.112,.40,.053,.023,yellow,-sign*.60);
       }
     } else if(active && job.wet) {
-      // A drained channel exposes three concrete wheel tracks and green end marks.
+      // The exported puddle highlights rise to .14 m. Cover them while the pump holds the apron dry.
       const apron=job.wet;
+      box(solid,apron.x+apron.w/2,apron.y+apron.h/2,.143,apron.w,apron.h,.008,dry);
       for(let i=1;i<=3;i++) {
         const y=apron.y+i*apron.h/4;
-        box(solid,apron.x+apron.w/2,y,.033,apron.w,.28,.024,dry);
-        box(solid,apron.x+.28,y,.055,.40,.26,.018,green);
+        box(solid,apron.x+apron.w/2,y,.152,apron.w,.055,.008,metal);
+        box(solid,apron.x+.28,y,.157,.40,.26,.018,green);
       }
     }
   };

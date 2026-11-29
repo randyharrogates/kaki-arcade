@@ -8,7 +8,7 @@ import {secretDoor} from './secret-rooms';
 it.each([3,8])('discovers, explores and exits the secret room on job %d, collecting a relic without changing race places',stage=>{
   const secret=secretDoor(getStage(stage));
   if(!secret)throw Error('Missing passage');
-  const seats=([0,1] as const).map(team=>({id:'p'+String(team),name:'Mover',colour:'seat-1',seat:team+1,team}));
+  const seats=([0,1] as const).map(team=>({id:'p'+String(team),name:'Mover',colour:'seat-1' as const,seat:team+1,team}));
   let state=initLift(seats,{stage},true,{});
   const who=()=>{
     const member=state.arenas[0]?.movers[0];
