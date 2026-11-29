@@ -58,7 +58,7 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     const next=advanceLift(state,createTick({frames:new Map([['p3',{axes:[1,0,0,0],held:0,pressed:1<<BUTTON.FACE_RIGHT,released:0,seq:0,age:0}]])}));
     expect(next.arenas[0]?.movers.map(m=>m.characterIndex)).toEqual([4,3]);
   });
-  it.each([[7,4,5],[8,5,7]] as const)('starts a fresh record for fall course %i and preserves prior times',(stage,oldVersion,newVersion)=>{
+  it.each([[7,5,8],[8,7,8]] as const)('starts a fresh record for fall course %i and preserves prior times',(stage,oldVersion,newVersion)=>{
     const best = {ticks:2400,medal:'gold',challenge:true};
     const previous = {['v'+String(oldVersion)+':'+String(stage)+':coop:1']:best};
     const fresh = initLift(actors(1),{stage},false,previous);
@@ -72,7 +72,7 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     const state=setup(1,false,saved);
     expect(state.previous).toEqual(saved);
     expect(state.arenas[0]?.bestTicks).toBeNull();
-    const current=setup(1,false,{...saved,'v7:3:coop:1':{ticks:1800,medal:'gold',challenge:true}});
+    const current=setup(1,false,{...saved,'v8:3:coop:1':{ticks:1800,medal:'gold',challenge:true}});
     expect(current.arenas[0]?.bestTicks).toBe(1800);
     expect(choose(state,[['p1',9]]).crew?.[0]?.choice).toBeNull();
     const legacy=initLift(actors(1),{stage:3},false,saved);

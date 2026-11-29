@@ -16,7 +16,7 @@ import {chromium,type Page} from 'playwright';
 
 import jobs from '../../apps/web/src/games/lift-lobby/src/stages.json' with {type:'json'};
 
-type Shot='stage'|'workshop'|'traffic-start'|'traffic-crossing'|'stairs'|'hidden-door'|'secret-room'|'equipment'|'fall-edge'|'fall-drop'|'fall-bottom'|'fall-return'|'fall-split';
+type Shot='rooftop'|'weather-warning'|'weather-active'|'stage'|'workshop'|'traffic-start'|'traffic-crossing'|'stairs'|'hidden-door'|'secret-room'|'equipment'|'fall-edge'|'fall-drop'|'fall-bottom'|'fall-return'|'fall-split';
 interface Studio {photograph(id:number,shot:Shot,lower?:boolean):Promise<boolean>}
 
 const root=process.cwd(), destination=process.argv[2];
@@ -37,8 +37,10 @@ import {recordedFrames} from '${join(root,'tools/lift-lobby/replay')}';
 import {followCrew} from '${src}/host/follow-camera';
 import {getStage} from '${src}/src/stages';
 import {initLift,advanceLift} from '${src}/src/rules';
+import {venueForce,forcePhase} from '${src}/src/venue-forces';
 import {trafficRoutes} from '${src}/src/traffic';
-import {staircase} from '${src}/src/stairs';
+import crewRoutes from '${src}/src/crew-routes.fixture.json';
+import {staircase,roofFlight} from '${src}/src/stairs';
 import {secretDoor} from '${src}/src/secret-rooms';
 import {printBelt,drainControl,runEquipment,printControl} from '${src}/src/service-equipment';
 import {createTick} from '${join(root,'packages/platform/src/game/drive')}';
@@ -48,12 +50,46 @@ window.photograph=async(id,shot,lower=false)=>{
   const portrait=shot!=='stage';
   const stage=getStage(id),field=stage.field;
   const replay=shot.startsWith('fall-');
-  const members=replay ? [{id:'p1',name:'Mover',seat:1,colour:'seat-1'}] : Array.from({length:4},(_,i)=>({id:'crew'+i,name:'Mover',seat:i+1,team:0,colour:'seat-'+(i+1)}));
+  const members=replay||shot==='rooftop' ? [{id:'p1',name:'Mover',seat:1,colour:'seat-1'}] : Array.from({length:4},(_,i)=>({id:'crew'+i,name:'Mover',seat:i+1,team:0,colour:'seat-'+(i+1)}));
   let state=initLift(members,{stage:id},false,{},0);
   const camera=roomCamera();
   const detail={x:stage.landmark.x-2.1,y:stage.landmark.y-2.0,w:6.7,h:5.5};
   let regions=portrait ? [detail] : stage.rooms;
   const routes=trafficRoutes(stage),stairs=staircase(stage);
+  const weather=shot.startsWith('weather-');
+  if(weather) {
+    const site=venueForce(stage);
+    if(!site) return false;
+    // Stand beside the marked strip, underneath a gallery when the force is at floor level.
+    // The live renderer then applies the same cutaway as it does for an approaching crew.
+    const observer=state.arenas[0].movers[0];
+    Object.assign(observer,{x:site.x+site.dx*.75-site.dy*(site.width/2+.28),
+      y:site.y+site.dy*.75+site.dx*(site.width/2+.28),z:0});
+    const phase=shot==='weather-warning'?'warning':'active';
+    const sample=Array.from({length:site.period},(_,i)=>i).find(i=>{
+      const moment=forcePhase(site,i);
+      return moment.state===phase && moment.progress>=.38;
+    });
+    if(sample===undefined) throw Error('Missing '+phase+' in job '+id);
+    for(let tick=0;tick<sample;tick++) state=advanceLift(state,createTick());
+    const span=Math.max(site.length,site.width)+3.5;
+    regions=[{x:site.x+site.dx*site.length/2-span/2,y:site.y+site.dy*site.length/2-span/2,w:span,h:span}];
+  }
+  if(shot==='rooftop') {
+    const roof=roofFlight(stage);
+    if(!roof) return false;
+    const route=crewRoutes.find(r=>r.stage===id && r.crew===1);
+    for(const frames of recordedFrames(route)){
+      state=advanceLift(state,createTick({frames}));
+      if(state.tick===(id===2?1888:6656)) break;
+    }
+    for(let step=0;step<(id===2?66:54);step++) {
+      state=advanceLift(state,createTick({frames:new Map([['p1',{seq:0,axes:[0,roof.dy,0,0],pressed:0,held:0,released:0,age:0}]])}));
+    }
+    if(state.arenas[0].movers[0].z!==roof.base+roof.rise) throw Error('Rooftop route did not summit');
+    const span=roof.run+roof.landing;
+    regions=[{x:Math.min(roof.x,roof.x+span*roof.dx)-3,y:Math.min(roof.y,roof.y+span*roof.dy)-2,w:Math.abs(span*roof.dx)+6,h:Math.abs(span*roof.dy)+4}];
+  }
   if(shot.startsWith('traffic')) {
     regions=routes.map(r=>({x:Math.min(r.start.x,r.end.x)-1.8,y:Math.min(r.start.y,r.end.y)-1.8,w:Math.abs(r.start.x-r.end.x)+3.6,h:Math.abs(r.start.y-r.end.y)+3.6}));
     const target=shot==='traffic-start' ? 0 : Math.floor(routes[0].period*.43);
@@ -101,7 +137,7 @@ window.photograph=async(id,shot,lower=false)=>{
     }
     if(!found) throw Error('Recorded fall missing for '+id+' '+shot);
   }
-  const points=regions.flatMap(r=>[r.x,r.x+r.w].flatMap(x=>[r.y,r.y+r.h].flatMap(y=>[0,2.45].map(z=>({x,y,z})))));
+  const points=regions.flatMap(r=>[r.x,r.x+r.w].flatMap(x=>[r.y,r.y+r.h].flatMap(y=>[0,shot==='rooftop'?5.8:2.45].map(z=>({x,y,z})))));
   const dot=(axis,p)=>axis[0]*p.x+axis[1]*p.y+axis[2]*p.z;
   const extent=axis=>{const p=points.map(v=>dot(axis,v));return [Math.min(...p),Math.max(...p)]};
   const [l,r]=extent(camera.right),[b,t]=extent(camera.up);
@@ -112,7 +148,7 @@ window.photograph=async(id,shot,lower=false)=>{
   camera.matrix=clipMatrix(camera.right,camera.up,camera.eye,center,half,half*9/16,100);
   if(shot==='fall-split') camera.matrix=follow;
   const draw=makeScene(document.querySelector('canvas'),await prepareArt(id),id,lower,shot==='fall-split'?'quadrant':false,camera);
-  draw(state.arenas[0],shot.startsWith('traffic')||replay?state.tick:42);
+  draw(state.arenas[0],shot.startsWith('traffic')||replay||weather||shot==='rooftop'?state.tick:42);
   return true;
 };
 </script>`);
@@ -130,8 +166,9 @@ async function openStudio(page:Page) {
 }
 try {
   const falls=process.argv.includes('--falls');
-  const jobsToDraw=falls?jobs.filter(job=>job.id===7||job.id===8):jobs;
-  const shots:Shot[]=falls ? ['fall-edge','fall-drop','fall-bottom','fall-return','fall-split'] : process.argv.includes('--routes') ? ['traffic-start','traffic-crossing','stairs','hidden-door','secret-room','equipment'] : ['stage','workshop'];
+  const selected=process.argv.find(arg=>arg.startsWith('--job='))?.slice(6);
+  const jobsToDraw=jobs.filter(job=>(!falls || job.id===7 || job.id===8) && (!selected || String(job.id)===selected));
+  const shots:Shot[]=process.argv.includes('--weather') ? ['weather-warning','weather-active','rooftop'] : falls ? ['fall-edge','fall-drop','fall-bottom','fall-return','fall-split'] : process.argv.includes('--routes') ? ['traffic-start','traffic-crossing','stairs','hidden-door','secret-room','equipment'] : ['stage','workshop'];
   for(const {id} of jobsToDraw) for(const shot of shots) {
     const viewport=shot==='fall-split'?{width:640,height:360}:{width:1600,height:900};
     const page=await browser.newPage({viewport});
@@ -153,7 +190,7 @@ try {
           if(!gl || gl.isContextLost()) throw Error('Missing live drawing buffer');
           return [gl.drawingBufferWidth,gl.drawingBufferHeight];
         });
-        assert.deepEqual(actual,lower?[1920,1080]:[3840,2160]);
+        assert.deepEqual(actual,[3840,2160]);
         dimensions.push({css:[width,height],dpr,detail:lower?'lower':'normal',drawingBuffer:actual});
         if(!lower && dpr===1) await page.screenshot({path:join(out,'stairs-native-4k.png')});
       } finally {await page.close();}

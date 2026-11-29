@@ -42,15 +42,13 @@ it('projects height onto screen and depth and changes the visible sides after or
   expect(side.matrix[4]).toBeCloseTo(-(front.matrix[0]??NaN));
 });
 
-it('renders each pane at its displayed physical resolution up to native 4K or half resolution on a lower-detail TV',()=>{
-  expect(roomRasterWidth(933,525,1,false)).toBe(944);
-  expect(roomRasterWidth(933,525,2,false)).toBe(1872);
-  expect(roomRasterWidth(1920,1080,1,false)).toBe(1920);
-  expect(roomRasterWidth(3840,2160,1,false)).toBe(3840);
-  expect(roomRasterWidth(1920,1080,2,false)).toBe(3840);
-  expect(roomRasterWidth(3840,2160,1,true)).toBe(1920);
-  expect(roomRasterWidth(1920,1080,1,true)).toBe(960);
-  expect(roomRasterWidth(933,525,1,true)).toBe(800);
-  expect(roomRasterWidth(1400,360,1,false)).toBe(640);
-  expect(roomRasterWidth(0,0,1,false)).toBe(1920);
+it('renders each pane at its displayed physical resolution through native 4K',()=>{
+  expect(roomRasterWidth(933,525,1)).toBe(944);
+  expect(roomRasterWidth(933,525,2)).toBe(1872);
+  expect(roomRasterWidth(1920,1080,1)).toBe(1920);
+  expect(roomRasterWidth(3840,2160,1)).toBe(3840);
+  expect(roomRasterWidth(1920,1080,2)).toBe(3840);
+  expect(roomRasterWidth(3840,2160,2)).toBe(3840);
+  expect(roomRasterWidth(1400,360,1)).toBe(640);
+  expect(roomRasterWidth(0,0,1)).toBe(1920);
 });

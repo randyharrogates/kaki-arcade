@@ -14,6 +14,8 @@ import { makeMotion, loadPose } from './motion';
 import type { Joint } from './motion';
 import { add, clearQueue, device, white } from './gpu';
 import type { Queue } from './gpu';
+import { venueForceMuted } from '../src/venue-forces';
+import { makeVenueForce } from './venue-forces';
 import { makeStageFixtures } from './stage-fixtures';
 import { makeLandmark } from './venue-motion';
 import { gameCamera, makeTransforms, origin, stageSun } from './transforms';
@@ -47,26 +49,26 @@ function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean,camera:type
 }
 
 /** Fit a native-pixel 16:9 room inside object-fit:contain, bounded independently of the baked artwork dimensions. */
-export function roomRasterWidth(width:number,height:number,dpr:number,lower:boolean) {
-  if(width<=0 || height<=0) return lower ? 800 : 1920;
+export function roomRasterWidth(width:number,height:number,dpr:number) {
+  if(width<=0 || height<=0) return 1920;
   const displayed=Math.min(width,height*16/9)*dpr;
-  const target=lower ? Math.min(displayed,Math.max(800,displayed/2),1920) : Math.min(displayed,3840);
+  const target=Math.min(displayed,3840);
   return Math.max(16,Math.ceil(target/16)*16);
 }
 
-export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean|'quadrant',inspectionCamera?:typeof gameCamera) {
+export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean|'quadrant',inspectionCamera?:typeof gameCamera,initialRasterWidth=1920) {
   const camera=inspectionCamera??gameCamera;
-  canvas.width=roomRasterWidth(0,0,1,lower); canvas.height=canvas.width*9/16;
+  canvas.width=initialRasterWidth; canvas.height=canvas.width*9/16;
   function resize() {
     const bounds=canvas.getBoundingClientRect();
     if(bounds.width<=0 || bounds.height<=0) return false;
-    const width=roomRasterWidth(bounds.width,bounds.height,window.devicePixelRatio||1,lower);
+    const width=roomRasterWidth(bounds.width,bounds.height,window.devicePixelRatio||1);
     if(width===canvas.width) return false;
     canvas.width=width;canvas.height=width*9/16;
     return true;
   }
   resize();
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:!lower,depth:true,stencil:false,powerPreference:'high-performance'});
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});
   if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
   const job=getStage(stage);
   const field=job.field,sunView=stageSun(field),stageMesh='stage-'+String(job.id);
@@ -109,6 +111,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     const line={x:truck.x+truck.w*.56,y:truck.y+truck.h/2,z:floorHeight({x:truck.x+truck.w*.56,y:truck.y+truck.h/2},job)+.025};
     add(scenery,'route-block',pose(line,0,0,0,.045,truck.h*.47,.016),gold);
   }
+  const venueHazard=makeVenueForce(scenery,solid,job);
   const fixtures=makeStageFixtures(scenery,solid,job);
   const landmark=makeLandmark(solid,job.id,job.landmark);
   function draw(arena:Arena,tick:number) {
@@ -243,6 +246,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     if(hit && hit.snag===undefined && tick-hit.tick<20) for(const s of [-1,0,1])
       line({x:hit.x+s*.07,y:hit.y,z:.52},{x:hit.x+s*.23,y:hit.y,z:.75},.029,gold);
     fixtures(arena,tick,reduced);
+    venueHazard(tick,reduced,venueForceMuted(arena,tick));
     landmark(arena,tick,reduced);
     const count=gpu.render(scenery,solid,labels,view,effects);
     displayedCamera.set(canvas,view);

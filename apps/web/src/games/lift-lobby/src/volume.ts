@@ -1,7 +1,7 @@
 import { solidFloorPieces } from './fall-sites';
 import { crossingFor, crossingLintel } from './timed-crossings';
 import { onGalleryStair, upperStorey } from './upper-storey';
-import { stairHeight } from './stairs';
+import { onRoofFlight, roofFlight, roofLanding, stairHeight } from './stairs';
 import { workshopSolids } from './workshop-solids';
 import { bodyOf, inside, overlaps } from './geometry';
 import type { Body } from './geometry';
@@ -68,11 +68,13 @@ export function floorHeight(p: Point & {z?:number}, stage: Stage, fromZ=p.z??0) 
     underside. Carriers coming up the adjoining stair already follow its pitch. */
 export function gallerySlab(stage:Stage):Solid|undefined {
   const storey=upperStorey(stage);
-  return storey ? {...bodyOf(storey.room),z:storey.rise-.18,height:.18} : undefined;
+  if(storey) return {...bodyOf(storey.room),z:storey.rise-.18,height:.18};
+  const roof=roofFlight(stage);
+  return roof ? roofLanding(roof) : undefined;
 }
 export function galleryCeiling(body:Solid,stage:Stage) {
   const slab=gallerySlab(stage);
-  if(!slab || onGalleryStair(body,stage)) return;
+  if(!slab || onGalleryStair(body,stage) || onRoofFlight(body,stage)) return;
   return intersects(body,slab) ? slab : undefined;
 }
 function axes(s:Solid): [Vec3,Vec3,Vec3] {

@@ -479,7 +479,7 @@
     "id": 2,
     "name": "Shophouse Shuffle",
     "location": "Shophouse row",
-    "brief": "The shopfront has a narrow exit. Take wide pieces through the rear lane.",
+    "brief": "Use the rear lane for wide loads. Check the third-floor exhaust to stop the roaster vent for 20 seconds.",
     "seconds": 205,
     "challenge": "Deliver the dining table without a hard knock.",
     "walls": [
@@ -5279,7 +5279,7 @@
     "id": 10,
     "name": "Keys to the Flat",
     "location": "HDB family home",
-    "brief": "Bring the family’s furniture down the common corridor to the moving lorry.",
+    "brief": "Move furniture down the common corridor. Restore the third-floor pump to stop the yard spray for 20 seconds.",
     "seconds": 390,
     "challenge": "Load the family crockery chest last.",
     "truck": {

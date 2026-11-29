@@ -9,6 +9,9 @@ export interface FallHazard {
   openCorner?:Point;
 }
 const hazards:Partial<Record<number,FallHazard>>={
+  2:{kind:'pit',rect:{x:1,y:-7.5,w:1.45,h:1.5,tag:'roastery-hatch'},recovery:{x:2,y:-5.2},depth:2.1},
+  5:{kind:'pit',rect:{x:17,y:-10,w:1.7,h:1.6,tag:'studio-cable-vault'},recovery:{x:15.9,y:-9.15},depth:2.6},
+  9:{kind:'pit',rect:{x:3,y:-5,w:1.7,h:1.6,tag:'tray-return-chute'},recovery:{x:5.8,y:-4.2},depth:2.9},
   7:{kind:'pit',rect:{x:10.85,y:16.10,w:2.40,h:2.60,tag:'maintenance-pit'},recovery:{x:9.48,y:17.4},depth:2.8},
   8:{kind:'cliff',rect:{x:-7.60,y:8.40,w:4.43,h:4.72,tag:'backstage-drop'},recovery:{x:-2.02,y:8.35},depth:3.4,openCorner:{x:-6,y:11}},
 };

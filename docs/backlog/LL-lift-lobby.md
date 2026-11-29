@@ -78,3 +78,5 @@ Check that the Office Hours partition blocks both people and cargo until a throw
 ## Upper floors and timed passages
 
 Verify that a mover below the gallery can pass beneath required freight, climb the stairs and bring it down in each gallery job. Test an occupied threshold on both the laundry grille and serving hatch, including a carried load and clearance beneath the fixed lintel. Replay the earlier campaign routes with each crew size. [Upper floors](../slices/LL-43-upper-storeys.md) · [Timed passages](../slices/LL-44-timed-crossings.md)
+
+[LL-45](../slices/LL-45-weather-courses.md) covers environmental forces, third-storey tasks and HDMI display quality.

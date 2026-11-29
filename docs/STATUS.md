@@ -12,7 +12,9 @@ A single phone can unlock all sixteen Wok cooks for the room during character se
 
 Wok Kaki’s tutorial, eight co-op levels and three Teams arenas render live in WebGL. A paired Teams playtest exercised original and passcode-selected cooks. [Stage gallery](../uat/evidence/T-86-kitchen-comparison/3d-only-maps/catalogue.jpg)
 
-Two Lift Lobby jobs now have recoverable drops for movers and loads. [Depot and theatre playtests](slices/LL-39-falls.md)
+Lift Lobby has ten active course hazards and two jobs with a third storey. The roof switches give the same crew 20 seconds of hazard relief downstairs. [Course and TV verification](slices/LL-45-weather-courses.md)
+
+The original depot and theatre drops are among the five jobs with recoverable falls. [Depot and theatre playtests](slices/LL-39-falls.md)
 
 Lift Lobby has moving traffic in all ten jobs, three playable upstairs landings, two discoverable rooms, working print rollers and a timed depot drain. The 3D view can render to a native 4K framebuffer in Full detail. [Stage changes and 4K checks](slices/LL-38-moving-stages.md)
 
