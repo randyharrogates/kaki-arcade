@@ -13,3 +13,7 @@ The original Blender exports passed validation for 61 indexed meshes, 456,846 no
 ## Requests
 
 Integrate the layouts, moving workshops, updated cargo and art before the paired campaign and final gallery pass. The full game download and frame-time budgets are integrated checks.
+
+All 136 integrated game and replay checks passed. Solo, four-mover co-op and asymmetric four-versus-four cleared every new layout. A paired phone also walked across the Office Hours skybridge and collected its signature cassette. [Campaign runs](../../uat/evidence/LL-21-neighbourhood-plans/campaign/README.md) · [Recorded phone walkthrough](../../uat/evidence/LL-21-neighbourhood-plans/print-studio/REPORT.md)
+
+Review: clean

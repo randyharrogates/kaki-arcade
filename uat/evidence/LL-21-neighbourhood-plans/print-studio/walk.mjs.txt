@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {resolve,join} from 'node:path';
+import {readFile,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const source=rel=>import(pathToFileURL(resolve(rel)).href);
+await source('tools/uat/register.mjs');
+const {run}=await source('tools/uat/runner.ts');
+const {pickGame,tvAction,changeSetting}=await source('tools/uat/tv-select.ts');
+const {selectLiftCrew}=await source('tools/uat/lift-crew.ts');
+const {walkPoints}=await source('tools/uat/walk.ts');
+const {distanceToBody,bodyOf}=await source('apps/web/src/games/lift-lobby/src/geometry.ts');
+const stages=JSON.parse(await readFile('apps/web/src/games/lift-lobby/src/stages.json','utf8'));
+const stage=stages[4],jobs=stages.map(j=>j.id+'. '+j.name);
+function route(start,goal,loads) {
+ const cell=.32,low=stage.field,w=Math.ceil(low.w/cell),h=Math.ceil(low.h/cell);
+ const grid=p=>Math.floor((p.y-low.y)/cell)*w+Math.floor((p.x-low.x)/cell);
+ const point=k=>({x:low.x+(k%w+.5)*cell,y:low.y+(Math.floor(k/w)+.5)*cell});
+ const blocks=stage.walls.map(bodyOf).concat(loads);
+ const open=p=>stage.rooms.some(r=>p.x>r.x && p.x<r.x+r.w && p.y>r.y && p.y<r.y+r.h) && blocks.every(b=>distanceToBody(p,b)>.49);
+ const first=grid(start),queue=[first],prev=new Map([[first,null]]);let end;
+ for(let i=0;i<queue.length;i++){
+   const k=queue[i],p=point(k);
+   if(distanceToBody(p,goal)<.72){end=k;break;}
+   for(const n of [k-1,k+1,k-w,k+w])if(n>=0 && n<w*h && !prev.has(n) && Math.abs(n%w-k%w)<=1 && open(point(n))){queue.push(n);prev.set(n,k);}
+ }
+ assert.ok(end!==undefined,'Walkable route into the print studio');
+ const path=[];for(let k=end;k!==null;k=prev.get(k))path.unshift(point(k));
+ const simple=[];let anchor=start;
+ while(path.length){let i=path.length-1;for(;i>0;i--){
+   const p=path[i],steps=Math.ceil(Math.hypot(p.x-anchor.x,p.y-anchor.y)/.09);
+   if(Array.from({length:steps},(_,n)=>({x:anchor.x+(p.x-anchor.x)*(n+1)/steps,y:anchor.y+(p.y-anchor.y)*(n+1)/steps})).every(open))break;
+ }anchor=path[i];simple.push(anchor);path.splice(0,i+1);}
+ return simple;
+}
+await run(['LL-21-neighbourhood-plans','--phones','1','--timeout-min','4','--out',process.argv[2]],{production:false,script:process.argv[1],command:'A paired mover walks from the loading floor into the expanded Office Hours and collects its remote cargo.',async execute(h){
+ await h.createRoom();const p=(await h.joinPhone('Mei')).page;
+ await pickGame(h,p,'lift-lobby');await changeSetting(h,p,'Job',jobs[4],jobs);await h.shot('office-job-photo');
+ await tvAction(h,p,'Start');await selectLiftCrew(h,[p]);
+ const room=h.host.locator('.ll-game').last();const read=()=>room.evaluate(n=>n.__liftView.arenas[0]);
+ await h.until(()=>room.evaluate(n=>n.__liftView.stage===5 && !n.__liftView.crew),{timeoutMs:18000,label:'Open the print studio job'});
+ const before=await read(),mover=before.movers[0];
+ const target=before.items.find(item=>item.signature);assert.ok(target);
+ await h.shot('office-overview');
+ const path=route(mover,target,before.items);
+ const canvas=room.locator('canvas').first();const movie=await canvas.evaluateHandle(el=>{
+  const stream=el.captureStream(24),recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:2400000});
+  const parts=[];recorder.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>recorder.onstop=ok);recorder.start();return {parts,recorder,stream,done};
+ });
+ await walkPoints(p,async()=>(await read()).movers[0],path,.12);await p.getByRole('button',{name:'Grip / drop',exact:true}).click();
+ await h.until(async()=>(await read()).movers[0].holding===target.id,{timeoutMs:4000,label:'Acquire cargo in the outer room'});await h.shot('inside-office-wing');
+ const as64=await movie.evaluate(async m=>{m.recorder.stop();await m.done;m.stream.getTracks().forEach(t=>t.stop());const b=new Blob(m.parts);return await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b);});});
+ await writeFile(join(h.evidence,'office-walk.webm'),Buffer.from(as64,'base64'));await writeFile(join(h.evidence,'walk.json'),JSON.stringify({stage:stage.id,target,path},null,2));
+}});

@@ -15,3 +15,9 @@ The [fixture board](../../design-gate/lift-lobby/presentation/workshop-motion.we
 ## Requests
 
 Capture the locations in the integrated floor plans and check both cameras, reduced motion, shadows and seat numbers in the expanded campaign. Final hardware timing belongs to the merge batch.
+
+The combined stage contract makes field bounds, landmark and wing cargo required. The renderer consumes those fields directly. The integration cleanup passed targeted ESLint and an independent review at `e79eb9de`.
+
+All 136 integrated game and replay checks passed. Solo, four-mover co-op and asymmetric four-versus-four cleared every new layout. A paired phone also walked across the Office Hours skybridge and collected its signature cassette. [Campaign runs](../../uat/evidence/LL-21-neighbourhood-plans/campaign/README.md) · [Recorded phone walkthrough](../../uat/evidence/LL-21-neighbourhood-plans/print-studio/REPORT.md)
+
+Review: clean

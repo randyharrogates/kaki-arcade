@@ -42,3 +42,15 @@ Compare normal play, muted versus and reduced motion. Record the event and resul
 ## Stage selection
 
 LL-20 extends LL-004. A crew entering Lift Lobby should see all eight named jobs and which one is selected. Check selection from a paired phone, launch a later job, and return to setup to choose another. Verify that every title fits at both 720p and 1080p.
+
+## Multiroom jobs and venue identity
+
+LL-21 through LL-24 extend LL-001, LL-002, LL-004, LL-005, LL-006 and LL-009. The four office references show a continuous workplace with a private office, reception, meeting spaces and circulation between them. Glass at a junction lets a player see into the next room. A long object that fits in a corridor still needs turning space at the door. Each Lift Lobby job needs spaces players can identify and discuss from the couch.
+
+The Moving Out team described starting Hoop House from a real home, prototyping its playable geometry, playtesting, and checking colliders again after the art pass. Their art director described matching a room’s floor and wall treatment so players could use the room itself as a callout when the camera pulled back. The level designers watched which routes players actually took. These observations inform our original Singapore venues. [Developer level design and art breakdowns](https://store.steampowered.com/news/posts/?appids=996770&enddate=1580825104) · [SMG on routes and room readability](https://blog.playstation.com/2020/04/27/how-playtesting-improved-moving-out-out-on-ps4-today/)
+
+- **LL-21 · Floor plans and routes.** Give each venue connected, genuinely playable spaces, cargo beyond the original dispatch floor and a reason to enter the new rooms. Exercise real inputs to carry cargo from there into the lorry. Keep room-scale camera changes independent of physical walking speed.
+- **LL-22 · Architecture and assets.** Build original venue-specific fixtures with readable silhouettes. Use room finishes and furnishings to distinguish work areas at a distance. Match each preview to the playable layout. Check for phantom walls, inaccessible loads and furniture that visually occupies an open doorway.
+- **LL-23 · Motion and framing.** Give each job an identifiable animated feature grounded in its setting. Keep moving pieces attached to their fixtures. Keep reduced-motion landmarks legible and verify framing when crews work in distant rooms.
+- **Integrated check.** Inspect all eight full-room views and a closer shot inside the new working space. Verify solo and multi-mover clears, a shared-camera playtest, equivalent versus routes and the compressed size of the shipped game.
+- **LL-24 · Distinctive cargo.** The crew can collect a model made for that venue. Match its silhouette, phone pickup hint, manifest icon, delivery stamp and receipt. Keep archived ordinary boxes and crates readable.

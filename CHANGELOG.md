@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- LL-004, LL-005, LL-006, LL-009. All eight jobs now have their own floor plan, 3–5 additional connected rooms, an animated workplace fixture and a themed load to take to the lorry. Office Hours adds a paired desk carry across the skybridge. The Last Lorry sends a heavy cabinet out through the backstage crossover. [Floor plans](design-gate/lift-lobby/art/expanded-floor-plans.webp) · [Eight venues](design-gate/lift-lobby/art/expanded-stages.webp)
+
 - LL-004. The setup board shows all eight playable jobs together, with a named photo for each and a visible selection shared by the crew.
 
 - LL-003–006, LL-008–009. Movers brace, exchange a load, look over a shoulder and recoil from a catch. A free handle, a caught corner and a returning seat can be identified from the TV. Cargo responds to its weight and material across all eight jobs. A team’s final delivery stamps its manifest, settles its lorry and closes its gate. [Carrier interactions](design-gate/lift-lobby/presentation/carrier-board.jpg) · [Stage machinery](design-gate/lift-lobby/presentation/stage-response.webp)

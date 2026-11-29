@@ -11,3 +11,7 @@ Rebuild the eight indexed meshes with the normal Blender exporter. Run `python3 
 ## Requests
 
 Integrate with the signature marker in the expanded stage manifests and verify it in live play.
+
+All 136 integrated game and replay checks passed. Solo, four-mover co-op and asymmetric four-versus-four cleared every new layout. A paired phone also walked across the Office Hours skybridge and collected its signature cassette. [Campaign runs](../../uat/evidence/LL-21-neighbourhood-plans/campaign/README.md) · [Recorded phone walkthrough](../../uat/evidence/LL-21-neighbourhood-plans/print-studio/REPORT.md)
+
+Review: clean
