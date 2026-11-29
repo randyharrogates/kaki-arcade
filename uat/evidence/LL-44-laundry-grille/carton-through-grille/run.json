@@ -1,0 +1,154 @@
+{
+  "slice": "LL-44-laundry-grille",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- LL-44-laundry-grille --phones 1 --out carton-through-grille",
+  "commit": "3924562440e9d11f4b49b091a10b57dd241bfe41",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1202.4730840000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 365.45766700000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 145.17550000000028,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 175.0691670000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 163.29958299999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 184.25825000000077,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 175.31716600000073,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 207.2191670000002,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 154.8944590000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 178.62612499999977,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 176.52637500000037,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 200.9758750000001
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-approach-laundry-grille.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-past-laundry-grille.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-approach-laundry-grille.jpg",
+    "02-host-past-laundry-grille.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-approach-laundry-grille.jpg",
+      "bytes": 447780
+    },
+    {
+      "file": "02-host-past-laundry-grille.jpg",
+      "bytes": 436979
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2053
+    },
+    {
+      "file": "run.json",
+      "bytes": 3334
+    }
+  ],
+  "totalBytes": 890183,
+  "maxBytes": 12582912
+}

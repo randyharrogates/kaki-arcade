@@ -74,3 +74,7 @@ Use the standard controller for crew selection and draw cargo indicators on the 
 ## Shortcut and teamwork playtests
 
 Check that the Office Hours partition blocks both people and cargo until a thrown light load hits the glass. A rival crew keeps its own pane. A co-op catch counts toward the Relay stamp only when a different mover catches the thrown item in flight and the crew delivers it. At a tight doorway, follow both carriers’ instructions through a stalled turn and retreat while retaining both handles. [Window](../slices/LL-40-glass-shortcut.md) · [Relay](../slices/LL-41-relay-stamp.md) · [Wedged loads](../slices/LL-42-wedge-recovery.md)
+
+## Upper floors and timed passages
+
+Verify that a mover below the gallery can pass beneath required freight, climb the stairs and bring it down in each gallery job. Test an occupied threshold on both the laundry grille and serving hatch, including a carried load and clearance beneath the fixed lintel. Replay the earlier campaign routes with each crew size. [Upper floors](../slices/LL-43-upper-storeys.md) · [Timed passages](../slices/LL-44-timed-crossings.md)

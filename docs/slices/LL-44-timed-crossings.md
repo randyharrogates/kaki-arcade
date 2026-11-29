@@ -12,6 +12,12 @@ The carton tests drive real grip and stick inputs through the openings. At the m
 
 [WebGL design board with closed, open and closing poses](../../uat/evidence/LL-44-timed-crossings/timed-crossings.webp)
 
+The paired phone controller picked up the First Flat carton and walked through the grille into the dispatch room. Both host captures show the load in the same grip. [Controller playtest](../../uat/evidence/LL-44-laundry-grille/carton-through-grille/REPORT.md)
+
+The stage chooser has refreshed photographs at both detail settings.
+
 ## Requests
 
-Review the crossings in the integrated TV build and refresh the two stage-selection photographs.
+Physical television picture quality remains for the TV playtest.
+
+Review: clean

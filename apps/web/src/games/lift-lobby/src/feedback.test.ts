@@ -61,9 +61,9 @@ it('reports the contacted front edge on a blocked move through the real simulati
   const state=initLift([players[0]],{stage:1},false,null);
   const arena=state.arenas[0],load=arena?.items[0],mover=arena?.movers[0];
   if(!arena||!load||!mover)throw Error('Missing fixture');
-  // The north section of the flat partition occupies x=10..10.45.
-  load.x=9.52;load.y=3;load.holders=[mover.id];mover.holding=load.id;
-  mover.x=load.x-load.w/2-.35;mover.y=3;
+  // Aim at the solid partition south of the laundry grille.
+  load.x=9.52;load.y=4.8;load.holders=[mover.id];mover.holding=load.id;
+  mover.x=load.x-load.w/2-.35;mover.y=load.y;
   const next=advanceLift(state,createTick({frames:new Map([[mover.id,{held:0,pressed:0,released:0,axes:[1,0,0,0],age:0,seq:0}]])}));
   expect(next.arenas[0]?.events.at(-1)).toMatchObject({kind:'impact',item:load.id,end:1});
   expect(next.arenas[0]?.items[0]?.x).toBe(load.x);

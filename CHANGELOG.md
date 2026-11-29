@@ -11,6 +11,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- LL-003/004/006/009. Retrieve freight upstairs in the parcel hall and theatre. Time the laundry grille in First Flat and manoeuvre around the tray-return bench to the mall serving hatch. [Galleries](docs/slices/LL-43-upper-storeys.md) · [Timed passages](docs/slices/LL-44-timed-crossings.md)
+
 - LL-003/004/006/009. Players and freight can fall into the depot inspection pit or off the theatre loading edge and recover on safe ground. [Fall and rescue playtests](docs/slices/LL-39-falls.md)
 
 - LL-001–006, LL-009. Added twelve moving traffic crossings, three upstairs cargo routes, two secret rooms and venue-specific delivery tasks. Full detail supports 4K output. [Campaign playtest and display proof](docs/slices/LL-38-moving-stages.md)

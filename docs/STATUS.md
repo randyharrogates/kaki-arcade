@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Lift Lobby Jam and The Last Lorry have working upper and lower floors. First Flat and Last Orders at the Mall have timed shortcuts with independent crew crossings. A paired browser controller carried the postal tote down the gallery and a carton through the laundry grille. [Gallery playtest](../uat/evidence/LL-43-dispatch-gallery/tote-downstairs/REPORT.md) · [Grille playtest](../uat/evidence/LL-44-laundry-grille/carton-through-grille/REPORT.md)
+
 Lift Lobby crews can open a dispatch shortcut in **Office Hours** by throwing light furniture through the striped pane. Empty-handed movers can vault the opening. In **First Flat**, two paired phone controllers earned a Relay stamp by catching and delivering the same airborne carton. Paired carriers can pivot a wedged load around a planted partner and receive a shared direction to back away when the pivot stalls. [Office playtest](../uat/evidence/LL-40-office-window/tossed-shortcut/REPORT.md) · [Relay playtest](../uat/evidence/LL-41-relay-delivery/waiting-receiver/REPORT.md) · [Doorway regression](slices/LL-42-wedge-recovery.md)
 
 A single phone can unlock all sixteen Wok cooks for the room during character selection. Two controllers selected Mei and Jun and moved them on Pasar trade. [Shared roster](../uat/evidence/T-87-room-kitchen/picker.png) · [Paired play](../uat/evidence/T-87-room-kitchen/teams.jpg)
