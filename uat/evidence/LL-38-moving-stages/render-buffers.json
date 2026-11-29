@@ -1,0 +1,38 @@
+[
+  {
+    "css": [
+      3840,
+      2160
+    ],
+    "dpr": 1,
+    "detail": "normal",
+    "drawingBuffer": [
+      3840,
+      2160
+    ]
+  },
+  {
+    "css": [
+      3840,
+      2160
+    ],
+    "dpr": 1,
+    "detail": "lower",
+    "drawingBuffer": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "css": [
+      1920,
+      1080
+    ],
+    "dpr": 2,
+    "detail": "normal",
+    "drawingBuffer": [
+      3840,
+      2160
+    ]
+  }
+]

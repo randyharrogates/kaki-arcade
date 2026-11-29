@@ -27,6 +27,10 @@ Full detail renders to the displayed physical pane size up to 3840 × 2160. At 4
 
 The 48 new recorded co-op clears, ten asymmetric races and ten four-crew replays exercised the actual controller inputs. Two additional rehearsals check the paired sofa turn and the moving crossing. Independent tests exercise the three upstairs loads, actual discovery, collection and return from both bonus rooms, conveyor operation, wet/dry braking and all three optional stamps.
 
+Integrated Chrome checks observed 3840 × 2160 in Full at native 4K and on a 1080p viewport at device pixel ratio two. Lower on a 4K viewport rendered 1920 × 1080. Four emulated phone controllers selected movers on the local main server, launched four separate crews and delivered a carton to the green lorry. The 223 Lift Lobby and rehearsal tests passed. Workspace verification stopped at an unrelated ESLint project configuration error for `design-gate/semantic-word-game/table-audio.js`.
+
+[Native 4K capture](../../uat/evidence/LL-38-moving-stages/stairs-native-4k.webp) · [Drawing buffers](../../uat/evidence/LL-38-moving-stages/render-buffers.json) · [Hidden rooms](../../uat/evidence/LL-38-moving-stages/hidden-rooms.webp) · [Landings](../../uat/evidence/LL-38-moving-stages/landings.webp) · [Service controls](../../uat/evidence/LL-38-moving-stages/service.webp) · [Jobs 1–5 traffic](../../uat/evidence/LL-38-moving-stages/traffic-first.webp) · [Jobs 6–10 traffic](../../uat/evidence/LL-38-moving-stages/traffic-last.webp) · [Paired race](../../uat/evidence/LL-38-moving-stages/four-phones/REPORT.md)
+
 ## Requests
 
 Physical television viewing and native TV browser frame-time acceptance require a hardware playtest.

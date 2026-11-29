@@ -9,6 +9,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- LL-001–006, LL-009. Added twelve moving traffic crossings, three upstairs cargo routes, two secret rooms and venue-specific delivery tasks. Full detail supports 4K output. [Campaign playtest and display proof](docs/slices/LL-38-moving-stages.md)
+
 - PLAT-011. Removed players can choose **Join again** for a fresh seat in the same room.
 - LL-001, LL-003, LL-004, LL-006. Choose movers on the TV with the controller stick and ○. All ten jobs have more furnishings, loose cargo has gold corner marks, and a coordinated pair can carry a sofa 2.31 times as fast as the solo dolly. Full detail now draws up to 1080p.
 
