@@ -11,3 +11,7 @@ The focused host, team and crew-selection suites passed 114 tests. The scoped Ty
 ## Requests
 
 Verify the selection, four crew labels, launch and viewport assignment together in the integrated browser run.
+
+Review: clean
+
+[Four singles at 720p](../../uat/evidence/LL-33-four-crews/four-singles-verified/REPORT.md) · [Four pairs, independent scores and final receipts](../../uat/evidence/LL-33-four-crews/four-pairs-verified/REPORT.md)

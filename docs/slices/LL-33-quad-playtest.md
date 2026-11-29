@@ -7,3 +7,7 @@ The paired test selects four crews using the arcade setup, checks four depth-tes
 ## Requests
 
 Run with four and eight controllers on integrated main and inspect both TV layouts.
+
+Review: clean
+
+[Four singles at 720p](../../uat/evidence/LL-33-four-crews/four-singles-verified/REPORT.md) · [Four pairs, independent scores and final receipts](../../uat/evidence/LL-33-four-crews/four-pairs-verified/REPORT.md)

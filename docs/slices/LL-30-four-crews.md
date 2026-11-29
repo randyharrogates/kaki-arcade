@@ -11,3 +11,7 @@ Four-crew races have a separate host best for each job, the player’s starting 
 ## Requests
 
 Integration owns the two/four setup control and game metadata, the host’s multi-camera presentation, production browser evidence and performance checks.
+
+Review: clean
+
+[Four singles at 720p](../../uat/evidence/LL-33-four-crews/four-singles-verified/REPORT.md) · [Four pairs, independent scores and final receipts](../../uat/evidence/LL-33-four-crews/four-pairs-verified/REPORT.md)

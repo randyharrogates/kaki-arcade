@@ -1,0 +1,319 @@
+{
+  "slice": "LL-33-four-crews",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- LL-33-four-crews --phones 8 --timeout-min 8 --max-mb 25 --out four-pairs-verified",
+  "commit": "4f19649c1568517d77bc79b1a9b523d9b2b4e7b1",
+  "viewports": [
+    "1920×1080",
+    "844×390",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1409.2703330000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 335.5274159999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 223.53341699999964,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 240.18254100000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 221.00987499999974,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 221.9637090000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 221.93337500000052,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 225.1207089999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 219.08991700000024,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 140.64487499999996,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 177.823625,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 162.04604199999994,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.5855419999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 177.047458,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 191.67704200000026,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 152.71437500000047,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 153.69520900000043,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Crew count",
+      "ms": 162.04183300000022,
+      "status": "completed",
+      "notes": {
+        "Focus Crew count presses": 1
+      }
+    },
+    {
+      "name": "Change Crew count to 4 crews",
+      "ms": 176.62520799999947,
+      "status": "completed",
+      "notes": {
+        "Change Crew count to 4 crews presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 170.95533299999988,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 180.71279199999935,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 188.42291599999953,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start job",
+      "ms": 299.3215,
+      "status": "completed",
+      "notes": {
+        "Start job presses": 1
+      }
+    },
+    {
+      "name": "Advance to four crew results",
+      "ms": 150.09729199999128,
+      "status": "completed",
+      "notes": {
+        "Advance to four crew results presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 186.07454199999984
+    },
+    {
+      "name": "Ben",
+      "ms": 107.54237499999999
+    },
+    {
+      "name": "Jia",
+      "ms": 121.34754199999998
+    },
+    {
+      "name": "Sal",
+      "ms": 110.232125
+    },
+    {
+      "name": "Ali",
+      "ms": 112.43666600000006
+    },
+    {
+      "name": "Rui",
+      "ms": 110.54104199999983
+    },
+    {
+      "name": "Kai",
+      "ms": 114.61554199999955
+    },
+    {
+      "name": "Tim",
+      "ms": 108.97800000000007
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-crew-on-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-crew-on-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-four-live-rooms.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-green-crew-delivered.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-four-receipts.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-four-receipts-720p.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-four-team-results.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-crew-on-tv.jpg",
+    "02-phone1-crew-on-phone.jpg",
+    "03-host-four-live-rooms.jpg",
+    "04-host-green-crew-delivered.jpg",
+    "05-host-four-receipts.jpg",
+    "06-host-four-receipts-720p.jpg",
+    "07-host-four-team-results.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-crew-on-tv.jpg",
+      "bytes": 236288
+    },
+    {
+      "file": "02-phone1-crew-on-phone.jpg",
+      "bytes": 216758
+    },
+    {
+      "file": "03-host-four-live-rooms.jpg",
+      "bytes": 460377
+    },
+    {
+      "file": "04-host-green-crew-delivered.jpg",
+      "bytes": 414799
+    },
+    {
+      "file": "05-host-four-receipts.jpg",
+      "bytes": 372935
+    },
+    {
+      "file": "06-host-four-receipts-720p.jpg",
+      "bytes": 216224
+    },
+    {
+      "file": "07-host-four-team-results.jpg",
+      "bytes": 221926
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3390
+    },
+    {
+      "file": "run.json",
+      "bytes": 6646
+    }
+  ],
+  "totalBytes": 2149380,
+  "maxBytes": 26214400
+}

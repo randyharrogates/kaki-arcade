@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- LL-002, LL-005, LL-008. Pick four crews in team setup to race in a two-by-two TV grid on any job. Each crew gets a separate lorry, score, camera and delivery receipt. Four-player free-for-all and four-pair races keep separate best times for comparable loads.
+
 - LL-004–007, LL-009. The ten-job campaign adds Last Orders at the Mall and Keys to the Flat, each with its own optional packing challenge, signature load, machinery and score. The eight returning stages gain an indoor display and an exterior landmark apiece. [Venues and rooms](design-gate/lift-lobby/art/expanded-stages.webp)
 
 - LL-004, LL-005, LL-006, LL-009. All eight jobs now have their own floor plan, 3–5 additional connected rooms, an animated workplace fixture and a themed load to take to the lorry. Office Hours adds a paired desk carry across the skybridge. The Last Lorry sends a heavy cabinet out through the backstage crossover. [Floor plans](design-gate/lift-lobby/art/expanded-floor-plans.webp) · [Eight venues](design-gate/lift-lobby/art/expanded-stages.webp)

@@ -1,0 +1,328 @@
+{
+  "slice": "LL-33-four-crews",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node --expose-gc tools/perf/run.mjs lift-lobby-four-crews --build production --phones 8 --headed --host-browser chrome --slice LL-33-four-crews --out four-pair-perf",
+  "commit": "6be61ee5fa6186708c3ec309f05c3559ca42a18d",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 492.1400829999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 605.5174589999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 298.44066699999985,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 309.2171250000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 333.19424999999956,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 315.13374999999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 316.20720899999924,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 310.5241670000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 310.49166700000023,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 371.96450000000004,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 379.67554200000086,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 363.26508399999875,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 362.2136250000003,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 380.6503750000011,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 360.40287499999977,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 354.6374159999996,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 361.40137499999946,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 367.9095840000009,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 363.33591700000034,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 362.1014159999995,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 366.14429200000086,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 366.6865829999988,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 356.68016700000044,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 337.46229200000016,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Crew count",
+      "ms": 358.57745799999975,
+      "status": "completed",
+      "notes": {
+        "Focus Crew count presses": 1
+      }
+    },
+    {
+      "name": "Change Crew count to 4 crews",
+      "ms": 361.957124999999,
+      "status": "completed",
+      "notes": {
+        "Change Crew count to 4 crews presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 358.1829170000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 365.1843339999996,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 336.7795409999999,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start job",
+      "ms": 355.8276249999999,
+      "status": "completed",
+      "notes": {
+        "Start job presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 207.81012499999997
+    },
+    {
+      "name": "Ben",
+      "ms": 113.47924999999941
+    },
+    {
+      "name": "Jia",
+      "ms": 111.98345800000061
+    },
+    {
+      "name": "Sal",
+      "ms": 126.16279099999974
+    },
+    {
+      "name": "Ali",
+      "ms": 119.49204100000043
+    },
+    {
+      "name": "Rui",
+      "ms": 116.68516699999964
+    },
+    {
+      "name": "Kai",
+      "ms": 102.35295799999949
+    },
+    {
+      "name": "Tim",
+      "ms": 98.48737500000061
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-eight-movers-depart.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-eight-movers-receipt.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-eight-movers-depart.jpg",
+    "02-host-eight-movers-receipt.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-eight-movers-depart.jpg",
+      "bytes": 414390
+    },
+    {
+      "file": "02-host-eight-movers-receipt.jpg",
+      "bytes": 386879
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 2661
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3908
+    },
+    {
+      "file": "perf.json",
+      "bytes": 446940
+    },
+    {
+      "file": "run.json",
+      "bytes": 7050
+    }
+  ],
+  "totalBytes": 1261865,
+  "maxBytes": 12582912
+}

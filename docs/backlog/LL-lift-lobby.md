@@ -58,3 +58,7 @@ The Moving Out team described starting Hoop House from a real home, prototyping 
 ## Mall and residential expansion
 
 LL-25 adds two multiroom routes with original cargo, delivery-order challenges and crew-size records. LL-26 provides the ten locations with distinctive 3D set dressing, including dedicated installations and load meshes for the two additions. LL-27 scores the mall and family flat and supplies their movement cues. LL-28 brings both onto the TV chooser and includes their photographs in campaign checks.
+
+## Four crews on one TV
+
+LL-30 separates four arenas, assignments, results and local records. LL-31 presents them in a two-by-two TV grid. LL-32 preserves the choice of two or four crews in the arcade setup. LL-33 exercises independent delivery, receipts, stereo placement and production frame timing with paired controllers.

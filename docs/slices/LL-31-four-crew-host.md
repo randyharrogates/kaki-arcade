@@ -11,3 +11,9 @@ All 15 targeted renderer, manifest and ranking tests passed with the four-crew r
 ## Requests
 
 The integrator owns the independent review, combined room flow and hardware performance checks.
+
+Review: clean
+
+Quad cargo hints follow delivery prerequisites. The shell reserves space around the room code in gameplay and on the four receipts, with the timer centred next to the job title.
+
+[Four singles at 720p](../../uat/evidence/LL-33-four-crews/four-singles-verified/REPORT.md) · [Four pairs, independent scores and final receipts](../../uat/evidence/LL-33-four-crews/four-pairs-verified/REPORT.md)
