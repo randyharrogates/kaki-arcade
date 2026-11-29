@@ -62,7 +62,7 @@ it.each(recordings.filter(r=>r.crew===2))('plays four independent crews to a sim
   expect(liftLobby.results(state).teams?.map(a=>a.place)).toEqual([1,1,1,1]);
   const saved=liftProgress(state);
   expect(validLiftRecord(saved)).toBe(true);
-  expect(saved['v2:'+String(route.stage)+':versus4:2']).toMatchObject({ticks:route.ticks,medal:'gold'});
+  expect(saved['v2:'+String(route.stage)+':versus4:2:2']).toMatchObject({ticks:route.ticks,medal:'gold'});
   expect(initLift(roster,settings,true,saved).arenas.every(a=>a.bestTicks===route.ticks)).toBe(true);
   expect(initLift(roster.slice(0,4),settings,true,saved).arenas.map(a=>a.bestTicks)).toEqual([null,null]);
   expect(initLift(red,settings,false,saved).arenas[0]?.bestTicks).toBeNull();
@@ -86,4 +86,26 @@ it('resolves one finishing tick for all crews and ranks the remaining partial lo
   const ranked=liftLobby.results(state).teams;
   expect(ranked?.map(r=>[r.team,r.place])).toEqual([[1,1],[3,1],[2,3],[0,4]]);
   expect(state.arenas.map(a=>a.finishTick)).toEqual([null,1,null,1]);
+});
+
+it('separates a solo mover’s four-crew bests by the starting size of the manifest',()=>{
+  const singles=roster.filter(p=>p.seat%2===1);
+  const mixed=roster.filter(p=>p.seat%2===1 || p.seat===4);
+  const settings={stage:1};
+  const small=initLift(singles,settings,true,{});
+  const winner=small.arenas[0];
+  if(!winner)throw Error('Missing red crew');
+  winner.finishTick=500;winner.medal='gold';
+  const earlier=liftProgress(small);
+  const large=initLift(mixed,settings,true,earlier);
+  const second=large.arenas[0];
+  if(!second)throw Error('Missing current red crew');
+  expect(second.startingCrew).toBe(winner.startingCrew);
+  expect(second.total).toBeGreaterThan(winner.total);
+  expect(second.bestTicks).toBeNull();
+  second.finishTick=640;second.medal='gold';
+  const record=liftProgress(liftLobby.leave(large,'p4'));
+  expect(validLiftRecord(record)).toBe(true);
+  expect(initLift(singles,settings,true,record).arenas[0]?.bestTicks).toBe(500);
+  expect(initLift(mixed,settings,true,record).arenas[0]?.bestTicks).toBe(640);
 });

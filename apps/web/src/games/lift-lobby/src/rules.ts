@@ -86,14 +86,18 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(coop|versus[34]?):[1-8]$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2,arenaCount:number) {
-  const format=mode==='versus' && arenaCount>2 ? mode+String(arenaCount) : mode;
-  return (version===2?'v2:':'')+[stage,format,crew].join(':');
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2,arenas:readonly Arena[]) {
+  const prefix=version===2?'v2:':'';
+  if (mode==='versus' && arenas.length>2) {
+    const manifestCrew=Math.max(...arenas.map(a=>a.startingCrew));
+    return prefix+[stage,mode+String(arenas.length),crew,manifestCrew].join(':');
+  }
+  return prefix+[stage,mode,crew].join(':');
 }
 const RADIUS = .27;
 const WALK = 4.5 / 60;
@@ -176,7 +180,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
   for (const arena of arenas) {
-    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,2,arenas.length)]?.ticks ?? null;
+    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,2,arenas)]?.ticks ?? null;
   }
   return { courseVersion:2, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
 }
@@ -713,7 +717,7 @@ export function liftProgress(state: LiftState): LiftRecord {
   for (const a of state.arenas) {
     if (a.finishTick === null || !a.medal)
       continue;
-    const key = courseKey(state.stage,state.mode,a.startingCrew,state.courseVersion??1,state.arenas.length), old = record[key];
+    const key = courseKey(state.stage,state.mode,a.startingCrew,state.courseVersion??1,state.arenas), old = record[key];
     const best = old && old.ticks <= a.finishTick ? old : { ticks: a.finishTick, medal: a.medal, challenge: false };
     const challenge = (old?.challenge ?? false) || a.challengeMet;
     if (best !== old || best.challenge !== challenge)
