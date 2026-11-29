@@ -16,7 +16,10 @@ export default async function fourCrews(h) {
   const initial=await read();
   assert.deepEqual(initial.arenas.map(a=>a.movers.length),Array(4).fill(h.maxPhones/4));
   assert.deepEqual(await canvases.evaluateAll(nodes=>nodes.map(n=>n.closest('.ll-arena')?.getAttribute('data-team'))),['0','1','2','3']);
-  const boxes=await canvases.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+  const boxes=await canvases.evaluateAll(nodes=>nodes.map(n=>{
+    const {left,right,top,bottom}=n.getBoundingClientRect();
+    return {left,right,top,bottom};
+  }));
   assert.ok(boxes[0] && boxes[1] && boxes[2] && boxes[3]);
   assert.ok(boxes[0].right<=boxes[1].left+1 && boxes[0].bottom<=boxes[2].top+1);
   assert.ok(Math.abs(boxes[1].top-boxes[0].top)<2 && Math.abs(boxes[2].left-boxes[0].left)<2);
