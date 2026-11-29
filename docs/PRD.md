@@ -79,7 +79,7 @@ These came directly from Randy and override convenience.
 | PLAT-008 | MUST | Players can join mid-session from the lobby. Joining during a running game is decided per game (each game spec says). |
 | PLAT-009 | MUST | If the host page closes or reloads, phones show "host disconnected" and reconnect automatically when the room returns. A running match is lost; the room, players, teams, leader and the results of finished matches are restored, with scores kept per game (D-226). |
 | PLAT-010 | SHOULD | The big screen shows connection quality per player (good, weak, relayed). |
-| PLAT-011 | MUST | The host or the leader can remove a player from the room; a removed phone cannot rejoin that room (D-247). |
+| PLAT-011 | MUST | The host or the leader can remove a player, freeing their seat and invalidating its token. The same phone can deliberately join the room again as a fresh player under the usual room capacity and phase rules. |
 
 ### 3.2 Game picker and sessions
 

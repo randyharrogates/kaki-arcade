@@ -38,7 +38,7 @@ The developers describe framing every character and limiting how far a level for
 
 ## Choose a mover
 
-Each phone chooses one of eight Singapore neighbourhood animals in workwear. The TV shows the whole crew, including which player owns each mover. Each animal can belong to one player at a time, across both teams. Two simultaneous taps on one animal must resolve to a single owner. A returning player keeps their choice when they reclaim their seat.
+Each player uses the controller stick to highlight one of eight Singapore neighbourhood animals in workwear on the TV, then presses the confirm button to choose. The TV shows each player’s cursor and who owns each mover. Each animal can belong to one player at a time across all crews. Simultaneous confirmations on one animal must resolve to a single owner. A returning player keeps their choice when they reclaim their seat.
 
 The roster includes a smooth-coated otter, oriental pied hornbill, Sunda pangolin, community cat, long-tailed macaque, wild boar, common myna and Asian water monitor. Give each an identifiable silhouette, work outfit and signature animation. Check the lineup from behind and with the torso obscured by a load at the four-versus-four camera size. Keep player and team identification legible independently of fur, feather or uniform colour.
 
