@@ -18,6 +18,8 @@ const stages = [
   { title: 'One More Table', bpm: 90, shift: 3, lead: 'bell', rhythm: 'wedding' },
   { title: 'Under Cover', bpm: 100, shift: -7, lead: 'pluck', rhythm: 'rain' },
   { title: 'Tailgate Parade', bpm: 128, shift: 0, lead: 'wood', rhythm: 'finale' },
+  { title: 'Tray Return Rag', bpm: 118, shift: 3, lead: 'wood', rhythm: 'food-court' },
+  { title: 'Lift Landing Lullaby', bpm: 96, shift: -2, lead: 'keys', rhythm: 'flat' },
 ] as const;
 export const liftStageMusic = stages.map(({title, bpm}) => ({title, bpm}));
 
@@ -73,11 +75,13 @@ const scores = stages.map(stage => {
     beats[bar * 4 + Math.floor(at)]?.push({voice, at:(at % 1) * second, frequency:pitch(note), length:duration * second, volume:level});
   };
   for (const [instrument, track] of source.instruments.entries()) {
+    // The two later jobs have their own melodies over the campaign rhythm section.
+    if ((stage.rhythm === 'food-court' || stage.rhythm === 'flat') && instrument === 0) continue;
     for (const [bar, pattern] of track.arrangement.entries()) {
       const patterns: Readonly<Record<string, number[][] | undefined>> = track.patterns;
       for (const event of patterns[pattern] ?? []) {
         const [offset = 0, key = 60, duration = 0.3, velocity = 0.6] = event;
-        if ((stage.rhythm === 'wedding' || stage.rhythm === 'rain') && track.voice === 'clap') continue;
+        if ((stage.rhythm === 'wedding' || stage.rhythm === 'rain' || stage.rhythm === 'flat') && track.voice === 'clap') continue;
         if (stage.rhythm === 'offbeat' && instrument === 1 && offset < 1) continue;
         const voice = instrument === 0 ? stage.lead : track.voice;
         put(bar, offset, voice, key + stage.shift, duration + 0.12, velocity * track.gain * 0.75);
@@ -89,6 +93,24 @@ const scores = stages.map(stage => {
     const root = bassRoot + stage.shift;
     switch (stage.rhythm) {
       case 'walk': case 'offbeat': break;
+      case 'food-court': {
+        const third = bar % 4 === 2 ? 3 : 4;
+        const phrase = bar % 2 ? [19, 16, 12, 7, 12] : [12, 12 + third, 19, 21, 19];
+        const pickups = [0, 0.75, 1.5, 2.75, 3.25];
+        phrase.forEach((note, i) => {
+          put(bar, pickups[i] ?? 0, 'wood', root + note, i === 2 ? 0.65 : 0.30, 0.16);
+        });
+        put(bar, 2.5, 'bell', root + 24, 0.16, 0.046);
+        break;
+      }
+      case 'flat': {
+        const third = bar % 4 === 2 ? 3 : 4;
+        put(bar, 0, 'keys', root + (bar % 2 ? 19 : 12 + third), 1.35, 0.15);
+        put(bar, 1.5, 'keys', root + (bar % 2 ? 14 : 19), 0.68, 0.12);
+        put(bar, 2.5, 'keys', root + (bar % 2 ? 12 : 14), 1.28, 0.14);
+        put(bar, 3.5, 'pluck', root + 7, 0.35, 0.065);
+        break;
+      }
       case 'lift': put(bar,3.5,'bell',root + (bar % 2 ? 24 : 19),0.5,0.07); break;
       case 'market': for (const b of [0.375,1.75,3.375]) put(bar,b,'wood',root + 24,0.16,0.13); break;
       case 'click': for (const b of [0.25,2.25,2.5]) put(bar,b,'clap',root,0.1,0.1); break;
@@ -110,7 +132,7 @@ export function liftMusicBeat(stage: number, beat: number): SoundCue {
   };
 }
 
-export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'wet-wheel' | 'blocked';
+export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'tile-step' | 'corridor-step' | 'wet-wheel' | 'blocked';
 const resonance: Partial<Record<Kind,number>> = {
   box:.72, crate:.82, sofa:.58, bed:.76, chiller:1.6, washer:1.45, trolley:1.8, fan:1.3, piano:.9,
 };
@@ -128,6 +150,16 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
     switch (cue) {
       case 'step': case 'wet-step':
         strike(0,cue==='wet-step'?330:170,74,.055,.035,'triangle'); break;
+      case 'tile-step':
+        // Hard sole on glazed tile, followed by a quieter stall-front reflection.
+        strike(0, 270, 122, .052, .055, 'triangle');
+        strike(.025, 1040, 510, .037, .026);
+        break;
+      case 'corridor-step':
+        // Soft slipper contact and a short scuff along the concrete landing.
+        strike(0, 165, 70, .074, .048);
+        strike(.040, 460, 185, .067, .018, 'triangle');
+        break;
       case 'wheel': case 'wet-wheel':
         if (cue==='wet-wheel') strike(.015,1160,400,.075,.03,'triangle');
         strike(0,380,300,.055,.044,'triangle'); strike(.05,430,310,.045,.032); break;
@@ -245,6 +277,11 @@ export function crewEffect(before: Arena, arena: Arena, previousTick: number, ne
     const distance=prior ? Math.hypot(m.x-prior.x,m.y-prior.y) : 0;
     return m.connected && distance>.015 && distance<.65;
   });
-  if (walking) return {cue:wet && pointInside(walking,wet) ? 'wet-step':'step'};
+  if (walking) {
+    if (wet && pointInside(walking,wet)) return {cue:'wet-step'};
+    if (next.stage === 9) return {cue:'tile-step'};
+    if (next.stage === 10) return {cue:'corridor-step'};
+    return {cue:'step'};
+  }
   return undefined;
 }
