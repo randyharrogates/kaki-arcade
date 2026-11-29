@@ -5,7 +5,7 @@ import { createSelectorScreen } from '../../../games/tabao-rush/host/level-selec
 import type { View } from '../../../games/tabao-rush/host/model';
 import type { Options } from '../../../games/tabao-rush/host/screen';
 import { stage } from '../../../spikes/tabao-kitchen-comparison/stage.js';
-import { festivalCostumes, roomCostume, setFestivalPicking } from './festival-costumes';
+import { festivalCostumes, roomCostume } from './festival-costumes';
 import '../../../spikes/tabao-kitchen-comparison/stage.css';
 
 const portraits = new Map(Object.entries(import.meta.glob<string>('../../../assets/src/models/portraits/*.webp', {
@@ -38,7 +38,6 @@ export const KitchenScreen = {
     let status: HTMLElement | undefined;
     function clear() {
       generation++;
-      setFestivalPicking(false);
       selector?.destroy();
       picker?.destroy();
       world?.destroy();
@@ -65,7 +64,6 @@ export const KitchenScreen = {
             selector?.update(latest);
           });
         } else if (page === 'pick') {
-          setFestivalPicking(true);
           picker = createCookPicker(root, portraits);
           ready = Promise.all([...root.querySelectorAll<HTMLImageElement>('.tr-cook-picker img')].map(img => img.decode())).then(() => undefined);
         } else {

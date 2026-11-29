@@ -86,6 +86,10 @@ export function createSessionAdapter(o: AdapterOptions) {
       if (setupVersions.get(id) === version) setups.set(id, setup);
       return setup;
     },
+    inGamePhase(id: string, phase: string): boolean {
+      const state = runner?.state;
+      return activeGame?.meta.id === id && state !== null && typeof state === 'object' && 'phase' in state && state.phase === phase;
+    },
     allowsRunningJoin(teams: boolean): boolean { return !!activeGame?.meta.midGameJoin && (!teams || !!activeGame.joinTeam); },
     async start(gameId: string, room: RoomState, settings?: object, { firstInRoom = false, assignTeam, round }: SessionStartOptions = {}): Promise<void> {
       stop(Boolean(round)); resultsEnded = false; latestRoom = room; const current = generation;

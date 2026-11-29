@@ -64,12 +64,6 @@ export async function festivalModel(token:string):Promise<ArrayBuffer>{
 const roomStorageKey = 'kaki:wok:festival-room';
 let roomIdentity = '';
 let roomCatalogue: Record<string, string> | undefined;
-export let festivalPicking = false;
-
-export function setFestivalPicking(picking: boolean) {
-  festivalPicking = picking;
-}
-
 function validCatalogue(value: unknown): value is Record<string, string> {
   if (!value || typeof value !== 'object') return false;
   const names = ['Mei', 'Nur', 'Kavi', 'Jun', 'Sora', 'Rani', 'Yue', 'Mina'];
@@ -81,7 +75,6 @@ function validCatalogue(value: unknown): value is Record<string, string> {
 export function enterFestivalRoom(identity: string) {
   roomIdentity = identity;
   roomCatalogue = undefined;
-  festivalPicking = false;
   festivalCostumes.clear();
   try {
     const stored: unknown = JSON.parse(sessionStorage.getItem(roomStorageKey) ?? 'null');
@@ -98,7 +91,7 @@ export function roomCostume(head: string): string | undefined {
 
 export async function unlockFestivalRoom(code: string, stillAdmitted: () => boolean): Promise<boolean> {
   const identity = roomIdentity;
-  const active = () => Boolean(identity) && roomIdentity === identity && festivalPicking && stillAdmitted();
+  const active = () => Boolean(identity) && roomIdentity === identity && stillAdmitted();
   if (!active()) return false;
   if (roomCatalogue) return true;
   const roster = await festivalCatalogue(code);

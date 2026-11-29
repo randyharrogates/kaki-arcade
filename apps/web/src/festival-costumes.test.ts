@@ -42,7 +42,7 @@ it('uses a bodyless acknowledgement in the HTTP LAN preview', async () => {
 });
 
 it('restores an unlock for the same room and discards stale or cross-room responses', async () => {
-  const { enterFestivalRoom, roomHasFestival, roomCostume, setFestivalPicking, unlockFestivalRoom } = await import('./festival-costumes');
+  const { enterFestivalRoom, roomHasFestival, roomCostume, unlockFestivalRoom } = await import('./festival-costumes');
   const { MemoryStorage } = await import('./testing.fixture');
   vi.stubGlobal('sessionStorage', new MemoryStorage());
   vi.stubGlobal('isSecureContext', false);
@@ -52,10 +52,8 @@ it('restores an unlock for the same room and discards stale or cross-room respon
     .mockResolvedValueOnce(Response.json(roster));
   vi.stubGlobal('fetch', fetch);
   enterFestivalRoom('first');
-  setFestivalPicking(true);
   const pending = unlockFestivalRoom('code', () => true);
   enterFestivalRoom('second');
-  setFestivalPicking(true);
   release(Response.json(roster));
   expect(await pending).toBe(false);
   expect(roomHasFestival()).toBe(false);
