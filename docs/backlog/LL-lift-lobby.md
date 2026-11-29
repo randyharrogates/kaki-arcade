@@ -80,3 +80,7 @@ Check that the Office Hours partition blocks both people and cargo until a throw
 Verify that a mover below the gallery can pass beneath required freight, climb the stairs and bring it down in each gallery job. Test an occupied threshold on both the laundry grille and serving hatch, including a carried load and clearance beneath the fixed lintel. Replay the earlier campaign routes with each crew size. [Upper floors](../slices/LL-43-upper-storeys.md) · [Timed passages](../slices/LL-44-timed-crossings.md)
 
 [LL-45](../slices/LL-45-weather-courses.md) covers environmental forces, third-storey tasks and HDMI display quality.
+
+## Alternative routes for crews
+
+Prove the hoist transfers real cargo, the banquet latch clears a loaded piano and the balcony can pass a carton to a waiting mover. Check the normal route in solo play and preserve the roof controls and turn-by-turn campaign clears. [Stock hoist](../slices/LL-46-stock-hoist.md) · [Stage wing](../slices/LL-47-wedding-wing.md) · [Balcony](../slices/LL-48-balcony-handoff.md)

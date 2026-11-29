@@ -1,0 +1,236 @@
+{
+  "slice": "LL-48-balcony-receiver",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- LL-48-balcony-receiver --phones 2 --out downstairs-catch",
+  "commit": "f3edf56a7c9ea10df719cc385b12402d0e362ce7",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1418.023917,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 389.24741700000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 244.46008299999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 137.10258299999987,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 178.18891699999995,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 161.74558400000024,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.4419170000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 165.0597910000006,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 196.1537499999995,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 154.5893329999999,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 184.71808300000066,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 179.24224999999933,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 182.37824999999975,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 177.7534169999999,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 177.05083300000024,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 182.1475419999997,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 177.44562499999938,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 187.55212500000016,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 182.35991600000034,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 177.7485829999996,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 169.39187500000025,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 237.2575410000004
+    },
+    {
+      "name": "Ben",
+      "ms": 121.87120899999991
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-ready-at-balcony-and-receiving-mat.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-lower-mover-holds-the-family-chest.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-ready-at-balcony-and-receiving-mat.jpg",
+    "02-host-lower-mover-holds-the-family-chest.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-ready-at-balcony-and-receiving-mat.jpg",
+      "bytes": 439022
+    },
+    {
+      "file": "02-host-lower-mover-holds-the-family-chest.jpg",
+      "bytes": 438365
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3449
+    },
+    {
+      "file": "run.json",
+      "bytes": 5446
+    }
+  ],
+  "totalBytes": 886319,
+  "maxBytes": 12582912
+}

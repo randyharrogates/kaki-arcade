@@ -10,6 +10,12 @@ The authoritative load and visible clamp share one travel curve. The hoist waits
 
 Five controller regressions cover the sender and receiver, calling the hoist from spawn in solo play, occupied landing and reversal, grip ownership and independent crews. The normal solo route reaches the controls via (3.9, 6.1) and (4.42, 2.85). Press Use, wait for the stock to land, grip and carry it to (6.2, 4.4). The wider targeted run included all campaign and four-crew gold replays. [Three rendered poses](../../uat/evidence/LL-46-stock-hoist/stock-crossing.webp)
 
+Two browser controllers paired through the local signalling stack, walked to opposite ends, dispatched the tins and gripped them downstairs. [Integrated controller run](../../uat/evidence/LL-46-kopi-hoist/shop-crew/REPORT.md) · [Compared routes](../../design-gate/lift-lobby/art/crew-shortcuts.webp)
+
+The updated chooser photograph ships at both detail settings. The revised job uses v9 best times and retains v8 records. All 299 integrated Lift Lobby and replay tests passed. The game payload is 7,332,226 gzip bytes against the 8,000,000-byte limit.
+
 ## Requests
 
-Check the paired controller handoff and the updated chooser photograph on integrated main. Allocate the revised course record after integrating the concurrent weather course.
+None.
+
+Review: clean

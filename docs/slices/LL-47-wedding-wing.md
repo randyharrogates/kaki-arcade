@@ -12,6 +12,12 @@ The [rendered board](../../design-gate/lift-lobby/art/wedding-wing.webp) compare
 
 The paired simulation replays the table deliveries from the entrance, walks an operator to the latch, grips opposite piano handles, crosses the new opening at y=4.5 and delivers to the lorry. An independent race checks that opening one partition leaves the rival partition closed. All 120 targeted tests passed, including the original campaign and four-crew deliveries. Workspace TypeScript, scoped ESLint and design lint were checked.
 
+A paired browser controller delivered both tables, opened the stage wing and took the piano through the opening on the dolly. The two-mover regression also delivers it to the lorry. [Integrated controller run](../../uat/evidence/LL-47-wedding-passage/clear-wing/REPORT.md) · [Compared routes](../../design-gate/lift-lobby/art/crew-shortcuts.webp)
+
+The updated chooser photograph ships at both detail settings. The revised job uses v9 best times and retains v8 records. All 299 integrated Lift Lobby and replay tests passed. The game payload is 7,332,226 gzip bytes against the 8,000,000-byte limit.
+
 ## Requests
 
-Refresh the Wedding Clear-Out stage-selection photograph and review the paired acceptance on integrated main. Reconcile the course-record key with concurrent course revisions.
+None.
+
+Review: clean

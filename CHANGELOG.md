@@ -11,6 +11,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Lift Lobby
 
+- LL-003/004/005/006/009. Added the shophouse stock hoist, retractable wedding stage wing, maisonette balcony pass and separate washer stairs. [Route comparison](design-gate/lift-lobby/art/crew-shortcuts.webp)
+
 - LL-003–006, LL-009. Ten active hazard lanes, five recoverable openings and two third-storey service jobs are available in every crew format. The TV renderer and its automatic detail benchmark account for the physical pixels in each pane. [Course and HDMI checks](docs/slices/LL-45-weather-courses.md)
 
 - LL-003/004/006/009. Retrieve freight upstairs in the parcel hall and theatre. Time the laundry grille in First Flat and manoeuvre around the tray-return bench to the mall serving hatch. [Galleries](docs/slices/LL-43-upper-storeys.md) · [Timed passages](docs/slices/LL-44-timed-crossings.md)
