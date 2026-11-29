@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## Shift House
 
+- LL-002/003/004/006/009. Ten connected districts add 56–93% more playable floor. Operate job-specific equipment for a dispatch bonus, transport parked light freight on four machines, and ride the estate tram. [Floor plans and gameplay](docs/slices/LL-51-interactive-districts.md)
+
 - LL-001/004/006/007/009. Renamed Lift Lobby to Shift House. All ten venues have revised lighting, displays and music. The eight movers, freight models and handling sounds have been rebuilt. [Presentation review](docs/slices/LL-50-shift-house.md)
 
 ## 2026-11-29 — Wok Kaki

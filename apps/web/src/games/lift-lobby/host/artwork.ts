@@ -1,3 +1,4 @@
+import { districtFor } from '../src/districts';
 import { cutFloorOpening, lowerYard } from './floor-opening';
 import { fallHazard } from '../src/falls';
 import { prepareVenueMeshes } from './venue-mesh';
@@ -35,8 +36,11 @@ function mesh(name:string) {
     const venue=/^stage-(\d+)$/.exec(name);
     if(!venue) return decoded;
     const job=getStage(Number(venue[1])),opening=fallHazard(job);
-    if(!opening) return decoded;
-    return [opening.rect,...lowerYard(job)].reduce(cutFloorOpening,decoded);
+    const district=districtFor(job);
+    // Baked trees, parapets and street stalls previously stood outside the walkable map.
+    // Trim them from each new floor footprint and its entrance before uploading the mesh.
+    const openings=opening?[opening.rect,...lowerYard(job)]:[];
+    return [...openings,...district.rooms,...district.doorways].reduce(cutFloorOpening,decoded);
   }).catch((error:unknown)=>{meshCache.delete(name);throw error;});
   meshCache.set(name,pending);
   return pending;
@@ -68,7 +72,9 @@ export async function prepareArt(stage:number) {
   const meshes=new Map(entries);
   prepareVenueMeshes(job.id,meshes);
   const cube=blockMesh();
-  meshes.set('round',roundedMesh()); meshes.set('block',cube); meshes.set('route-block',cube);
+  const rounded=roundedMesh();
+  meshes.set('district-round',rounded);
+  meshes.set('round',rounded); meshes.set('block',cube); meshes.set('route-block',cube);
   return {meshes,receipt,furniture,venueCargo};
 }
 export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;

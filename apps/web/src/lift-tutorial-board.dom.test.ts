@@ -68,6 +68,10 @@ it('LL-004 keeps the TV guide readable in eight-player races, follows the curren
     expect(await guide.getAttribute('data-page')).toBe('0');
     await show(10,2);
     expect(await guide.innerText()).toContain('△ Skip tutorial');
+    await show(10,3);
+    expect(await guide.locator('.ll-guide-chapter').textContent()).toContain('Bonus dispatch');
+    expect(await guide.locator('img').getAttribute('alt')).toContain('dispatch equipment');
+    expect(await guide.innerText()).toContain('150');
     await show(10,null);
     expect(await guide.count()).toBe(0);
     expect(await tab.locator('.ll-header').isVisible()).toBe(true);

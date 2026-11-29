@@ -88,3 +88,5 @@ Prove the hoist transfers real cargo, the banquet latch clears a loaded piano an
 [LL-49](../slices/LL-49-stage-tutorial.md) covers the skippable controller-led guide for each job.
 
 LL-50 updates the ten venues, furniture, mover roster and stage audio. [Presentation review](../slices/LL-50-shift-house.md)
+
+[LL-51](../slices/LL-51-interactive-districts.md) adds ten connected freight districts, each with a controller-operated dispatch.

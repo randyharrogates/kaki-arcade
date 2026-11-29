@@ -1,3 +1,5 @@
+import { districtFor } from '../src/districts';
+import { DISTRICT_BONUS, districtJob } from '../src/district-machines';
 import { tutorialBoard } from './tutorial-board';
 import { crewName,crewColour,raceHeadline } from './race-layout';
 import { cargoState, nextRaceCargo, receiptCargo } from './manifest';
@@ -196,7 +198,13 @@ export const LiftScreen: MountedHostScreen = {
           if (danger) break;
         }
       }
-      setText(brief,danger ?? (v.over ? caption : caption+' · Gold corners mark cargo'));
+      // Alternate the two jobs in the existing footer. Hazard warnings always take priority.
+      const bonusWindow=!v.over && v.tick%960<360 && v.arenas.some(a=>!a.districtMachine?.claimed && a.finishTick===null);
+      const dispatch=districtJob(stage.id);
+      const dispatchCue=dispatch.task+' (+'+String(DISTRICT_BONUS)+') · '+districtFor(stage).directions;
+      const signed=v.arenas.find(a=>a.districtMachine?.claimed && v.tick-a.districtMachine.changedAt<180);
+      const receipt=signed && !v.over ? (split ? crewName(signed.team)+' · ' : '')+dispatch.name+' dispatched · +'+String(DISTRICT_BONUS) : undefined;
+      setText(brief,danger ?? receipt ?? (bonusWindow ? dispatchCue : v.over ? caption : caption+' · Gold corners mark cargo'));
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;
@@ -252,7 +260,7 @@ export const LiftScreen: MountedHostScreen = {
             .map(e=>a.items.find(item=>item.id===e.item)).filter(item=>item!==undefined);
           p.lastLoad.hidden=!delivered.length;
           if(delivered.length) setText(p.lastLoad,delivered.map(item=>cargoName(item,v.stage)).join(' · ')+'  ✓ Loaded');
-          p.detail.textContent = ['Delivered ' + String(a.delivered) + ' of ' + String(a.total), a.skillStamp, a.relayStampTick !== undefined && 'Relay stamp', a.secretFound && 'Secret relic recovered'].filter(Boolean).join(' · ');
+          p.detail.textContent = ['Delivered ' + String(a.delivered) + ' of ' + String(a.total), a.skillStamp, a.relayStampTick !== undefined && 'Relay stamp', a.secretFound && 'Secret relic recovered', a.districtMachine?.claimed && dispatch.name+' +'+String(DISTRICT_BONUS)].filter(Boolean).join(' · ');
           const elapsed = a.finishTick ?? v.tick;
           p.report.dataset.medal = a.medal ?? '';
           p.hero.alt = a.finishTick === null ? 'The job floor at the end of the shift' : 'The crew and their loaded lorry';

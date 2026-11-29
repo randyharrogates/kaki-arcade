@@ -34,6 +34,8 @@ export default async function stageTutorial(h) {
   assert.equal((await read()).tick,0);
   await h.shot('shophouse-route-on-tv');
   await button(second,'next').click();
+  await h.until(async()=>await tutorial.getAttribute('data-page')==='3',{timeoutMs:10000,label:'New district dispatch shown'});
+  await button(second,'next').click();
   await tutorial.waitFor({state:'hidden'});
   await h.until(async()=>{const state=await read();return !state.tutorial && state.tick>0 && state.arenas.length===2;},{timeoutMs:10000,label:'Both crews start together'});
   await first.getByRole('button',{name:'Grip / drop',exact:true}).waitFor();
