@@ -181,9 +181,18 @@ Chosen by Randy on 2026-11-16. Source: `design-gate/05-motion.html`.
 
 ### 4.6 3D art style — **decided** (boards 1A and 1)
 
-Decided on board 1A (Randy, 2026-11-16, D-037): **chunky toy** cooks about two heads tall,
-modelled and animated by script, **one shared body with at least 8 different heads**, colour
-carried by apron and cap.
+For Wok Kaki's 3D kitchen, both the original roster and the passcode expansion use
+detailed anime-style adult proportions (Randy, 2026-11-29). The entire roster is Asian.
+Use sculpted hair locks, expressive graphic eyes and individually shaped faces. Paint
+fabric motifs and model close-up features such as collars, fasteners and ornaments. Give each cook an individual height,
+build, facial silhouette and fitted costume on the shared animation rig. Preserve the
+originals’ recognisable workwear and headwear. The two ImageGen sheets are the visual
+standards for Blender. Compare every named sculpt with its own reference at the same
+scale, checking expression, hair silhouette, adult build, fabric cut, folds and details.
+[Original eight](../assets/src/images/concepts/original-eight-anime.png) ·
+[Festival eight](../assets/src/images/concepts/hawker-eight-jun-activewear.png).
+ Absolute heights are
+art direction. Keep player identity legible from the kitchen camera through seat colours.
 
 **Board 1: option C** (Randy, 2026-11-16, D-044). Reference frame: `b1_C_full` from
 `tools/blender/board1_style.py`.

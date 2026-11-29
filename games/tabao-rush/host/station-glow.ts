@@ -38,6 +38,58 @@ export function reachableGlow(view: View, cook: View['cooks'][number], tile: num
   const kitchen = target?.kind === 'station' ? target.kitchen : undefined;
   return !view.versus || !kitchen || kitchen === cook.kitchen;
 }
+export function createAcceptanceGrid(capacity:number) {
+  const heldItems: (Item | undefined)[] = Array.from({length:8});
+  const contents: (Item | null | undefined)[] = Array.from({length:capacity});
+  const fires = new Uint8Array(capacity), done = new Uint8Array(capacity);
+  const orderIds = new Int32Array(12).fill(-1);
+  const flights:(NonNullable<View['sabo']>[number]|undefined)[]=Array.from({length:capacity*8});
+  let tutorialStep:number|undefined,ingredient:number|undefined,plates:number|undefined,goldDish:string|null|undefined,saboLength=0;
+  let level: View['level'] | undefined;
+  let cachedCount = -1, rebuilds = 0, prepared:TabaoState|undefined;
+  const dirtyCooks=new Uint8Array(8),dirtyStations=new Uint8Array(capacity);
+  const accepted = new Uint8Array(capacity * 8);
+  return {
+    accepted,
+    get rebuilds(){return rebuilds;},
+    update(view: View) {
+      const reset=level!==view.level || cachedCount!==view.cooks.length;
+      let contextChanged=tutorialStep!==view.tutorial?.step||ingredient!==view.pantry?.ingredient||plates!==view.pantry?.plates||goldDish!==view.gold?.dish||saboLength!==(view.sabo?.length ?? 0);
+      tutorialStep=view.tutorial?.step;ingredient=view.pantry?.ingredient;plates=view.pantry?.plates;goldDish=view.gold?.dish;saboLength=view.sabo?.length ?? 0;
+      // Fixed storage; an overflow stays conservatively dirty without growing the array.
+      for(let i=0;i<saboLength;i++){
+        const flight=view.sabo?.[i];
+        if(i>=flights.length||flights[i]!==flight)contextChanged=true;
+        if(i<flights.length)flights[i]=flight;
+      }
+      let acceptanceChanged=reset||contextChanged,ordersChanged=false;dirtyCooks.fill(reset?1:0);dirtyStations.fill(reset?1:0);
+      for(let ci=0;ci<8;ci++){
+        let held: Item | undefined;
+        const cook=view.cooks[ci];
+        for(let ii=0;ii<view.items.length;ii++){const item=view.items[ii];if(item?.place.kind==='held'&&item.place.cook===cook?.id){held=item;break;}}
+        if(heldItems[ci]!==held){acceptanceChanged=true;dirtyCooks[ci]=1;heldItems[ci]=held;}
+      }
+      for(let si=0;si<capacity;si++){
+        const station=view.stations[si],fire=station?.fire?1:0,finished=station?.status==='done'?1:0;
+        if(contents[si]!==station?.contents||fires[si]!==fire||done[si]!==finished){acceptanceChanged=true;dirtyStations[si]=1;}
+        if(contextChanged&&(station?.type==='serving'||station?.type==='dish-rack'))dirtyStations[si]=1;
+        contents[si]=station?.contents;fires[si]=fire;done[si]=finished;
+      }
+      let oi=0;
+      for(let ki=0;ki<view.kitchens.length;ki++){const kitchen=view.kitchens[ki];if(!kitchen)continue;for(let i=0;i<kitchen.orders.length&&oi<orderIds.length;i++){const id=kitchen.orders[i]?.id ?? -1;if(orderIds[oi]!==id){acceptanceChanged=true;ordersChanged=true;}orderIds[oi++]=id;}}
+      while(oi<orderIds.length){if(orderIds[oi]!==-1){acceptanceChanged=true;ordersChanged=true;}orderIds[oi++]=-1;}
+      if(acceptanceChanged){
+        rebuilds++;
+        if(reset)prepared=ensureOrders(prepareStations({...initialLevelState(view.level,0,view.players),versus:!!view.versus}));
+        const state=acceptanceState(view,prepared);
+        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(!dirtyCooks[ci]&&!dirtyStations[si]&&!(ordersChanged&&station.type==='serving'))continue;accepted[si*8+ci]=cook&&heldItems[ci]&&meaningfulGlow(view,station.tile)&&reachableGlow(view,cook,station.tile)&&stationAcceptsHeld(state,cook,station.tile)?1:0;}}
+
+        level=view.level;cachedCount=view.cooks.length;
+      }
+      return reset;
+    },
+  };
+}
 /** NFR-A11Y: numbered seat lanes keep simultaneous colours distinct. All pixels exist before ready. */
 export function createStationGlows(stage: Container, capacity: number) {
   const rasters = Array.from({ length: 24 }, (_, index) => {
@@ -83,53 +135,13 @@ export function createStationGlows(stage: Container, capacity: number) {
     const sprite = new Sprite(rasters[lane]); sprite.visible = false;
     stage.addChild(sprite); return sprite;
   }));
-  const heldItems: (Item | undefined)[] = Array.from({length:8});
-  const contents: (Item | null | undefined)[] = Array.from({length:capacity});
-  const fires = new Uint8Array(capacity), done = new Uint8Array(capacity);
-  const orderIds = new Int32Array(12).fill(-1);
-  const flights:(NonNullable<View['sabo']>[number]|undefined)[]=Array.from({length:capacity*8});
-  let tutorialStep:number|undefined,ingredient:number|undefined,plates:number|undefined,goldDish:string|null|undefined,saboLength=0;
-  let level: View['level'] | undefined;
-  let cachedCount = -1, rebuilds = 0, prepared:TabaoState|undefined;
-  const dirtyCooks=new Uint8Array(8),dirtyStations=new Uint8Array(capacity);
-  const accepted = new Uint8Array(capacity * 8);
+  const acceptance=createAcceptanceGrid(capacity);
+  const {accepted}=acceptance;
   return {
     textures: rasters, tabs, sprites, brackets, bracketTextures,
-    get rebuilds(){return rebuilds;},
+    get rebuilds(){return acceptance.rebuilds;},
     update(view: View) {
-      const reset=level!==view.level || cachedCount!==view.cooks.length;
-      let contextChanged=tutorialStep!==view.tutorial?.step||ingredient!==view.pantry?.ingredient||plates!==view.pantry?.plates||goldDish!==view.gold?.dish||saboLength!==(view.sabo?.length ?? 0);
-      tutorialStep=view.tutorial?.step;ingredient=view.pantry?.ingredient;plates=view.pantry?.plates;goldDish=view.gold?.dish;saboLength=view.sabo?.length ?? 0;
-      // Fixed storage; an overflow stays conservatively dirty without growing the array.
-      for(let i=0;i<saboLength;i++){
-        const flight=view.sabo?.[i];
-        if(i>=flights.length||flights[i]!==flight)contextChanged=true;
-        if(i<flights.length)flights[i]=flight;
-      }
-      let acceptanceChanged=reset||contextChanged,ordersChanged=false;dirtyCooks.fill(reset?1:0);dirtyStations.fill(reset?1:0);
-      for(let ci=0;ci<8;ci++){
-        let held: Item | undefined;
-        const cook=view.cooks[ci];
-        for(let ii=0;ii<view.items.length;ii++){const item=view.items[ii];if(item?.place.kind==='held'&&item.place.cook===cook?.id){held=item;break;}}
-        if(heldItems[ci]!==held){acceptanceChanged=true;dirtyCooks[ci]=1;heldItems[ci]=held;}
-      }
-      for(let si=0;si<capacity;si++){
-        const station=view.stations[si],fire=station?.fire?1:0,finished=station?.status==='done'?1:0;
-        if(contents[si]!==station?.contents||fires[si]!==fire||done[si]!==finished){acceptanceChanged=true;dirtyStations[si]=1;}
-        if(contextChanged&&(station?.type==='serving'||station?.type==='dish-rack'))dirtyStations[si]=1;
-        contents[si]=station?.contents;fires[si]=fire;done[si]=finished;
-      }
-      let oi=0;
-      for(let ki=0;ki<view.kitchens.length;ki++){const kitchen=view.kitchens[ki];if(!kitchen)continue;for(let i=0;i<kitchen.orders.length&&oi<orderIds.length;i++){const id=kitchen.orders[i]?.id ?? -1;if(orderIds[oi]!==id){acceptanceChanged=true;ordersChanged=true;}orderIds[oi++]=id;}}
-      while(oi<orderIds.length){if(orderIds[oi]!==-1){acceptanceChanged=true;ordersChanged=true;}orderIds[oi++]=-1;}
-      if(acceptanceChanged){
-        rebuilds++;
-        if(reset)prepared=ensureOrders(prepareStations({...initialLevelState(view.level,0,view.players),versus:!!view.versus}));
-        const state=acceptanceState(view,prepared);
-        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(!dirtyCooks[ci]&&!dirtyStations[si]&&!(ordersChanged&&station.type==='serving'))continue;accepted[si*8+ci]=cook&&heldItems[ci]&&meaningfulGlow(view,station.tile)&&reachableGlow(view,cook,station.tile)&&stationAcceptsHeld(state,cook,station.tile)?1:0;}}
-
-        level=view.level;cachedCount=view.cooks.length;
-      }
+      const reset=acceptance.update(view);
       for (let si = 0; si < sprites.length; si++) {
         const bracket=brackets[si];
         if(bracket) {

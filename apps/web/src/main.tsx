@@ -85,6 +85,7 @@ function App() {
   if (import.meta.env.DEV && path === '/host/sound') return <SoundDemoRoute/>;
   if (path === '/privacy' || path === '/credits') return <LegalRoute page={path.slice(1) as 'privacy' | 'credits'}/>;
   if (path === '/play') return <PhonePage/>;
+  if (import.meta.env.DEV && path === '/kitchen-comparison.html' && document.documentElement.hasAttribute('data-phone-controllers')) return <ShellRoute host/>;
   if (path === '/host') return <ShellRoute host/>;
   if (path === '/tv-help') return <TvHelpRoute/>;
   if (path === '/') return <ShellRoute host={false}/>;

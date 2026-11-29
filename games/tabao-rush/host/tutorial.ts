@@ -66,7 +66,6 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
   field.style.transform=`translate(${String(camera.x+TUTORIAL_OFFSET*camera.scale)}px, ${String(camera.y)}px) scale(${String(camera.scale)})`;
   field.append(ring);
   layer.append(field, rail); root.append(layer);
-  let lastLeader: boolean | undefined;
   let cachedWidth = -1, cachedHeight = -1, wasVisible = false;
   let previous = -1, point = { x: 0, y: 0 };
   const animations = new Map<Animation, HTMLElement>();
@@ -87,9 +86,8 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
     animate(node, motion);
   }
   return {
-    update(view: View, width: number, height: number, localLeader = false) {
+    update(view: View, width: number, height: number) {
       const visible = view.phase === 'tutorial' && view.tutorial !== undefined;
-      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Press K or Back to skip' : 'Skip at the top of your phone'; }
       if (visible !== wasVisible) {
         wasVisible = visible;
         if (visible) {

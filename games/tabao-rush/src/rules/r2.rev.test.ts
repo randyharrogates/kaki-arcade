@@ -1,3 +1,4 @@
+import { recipeInstruction } from './recipe-instruction';
 import { withOrder } from './orders.fixture';
 import { expect, it } from 'vitest';
 import { decodeState, encodeState, hashState } from '@kaki/sim-core';
@@ -94,6 +95,10 @@ it('B kaya set binned or burnt fuses an empty cup to its plate for good', () => 
   s = press(give(s, { id: 4, kind: 'cooked', ingredient: 'kopi', processes: ['drinks'] }), 0, cross);
   const plate = required(s.stations?.[T('plating')]?.content);
   log('B after refill', { contents: plate.contents?.map((x) => x.ingredient), cup: plate.cup?.contents, check: checkRecipe(plate) });
+  expect(plate.contents?.map(piece => piece.ingredient)).toEqual(['bread']);
+  expect(s.inventory.held.p0?.ingredient).toBe('kopi');
+  // An invalid plate from an older round must still allow detaching the cup.
+  s = put(s, T('plating'), { ...plate, contents: [...plate.contents ?? [], f(4, 'kopi', 'drinks')] });
   // a filled cup offered to it
   s = press(give(s, { ...box([f(5, 'teh', 'drinks')], 'cup', 502) }), 0, cross);
   log('B second cup', { held: s.inventory.held.p0?.id, plateCup: s.stations?.[T('plating')]?.content?.cup?.id });
@@ -201,4 +206,20 @@ it('D-087 B: washing and fire separate cups and preserve their state and type', 
   expect(s.stations?.[target]?.content).toMatchObject({ kind: 'dirty-plate', contents: [] });
   expect(s.stations?.[target]?.content?.cup).toBeUndefined();
   expect(items(s).find((i) => i.id === 501)).toMatchObject({ container: 'cup', kind: 'dirty-plate', contents: [] });
+});
+
+it('TR-033 pairs held toast with a filled cup and lifts the same complete plate for service', () => {
+  const tile = T('plating');
+  let s = aim(put(setup(1, 3, false), tile, box([f(1,'kopi','drinks')], 'cup', 501)),tile);
+  s = give(s,box([f(2,'bread','grill','spread')]));
+  expect(actionPreview(s,required(s.cooks[0])).cross).toBe('combine toast set');
+  s = press(s,0,cross);
+  expect(actionPreview(s,required(s.cooks[0])).cross).toBe('lift whole plate');
+  s = press(s,0,cross);
+  expect(s.inventory.held.p0).toMatchObject({id:500,cup:{id:501}});
+  expect(checkRecipe(required(s.inventory.held.p0))).toEqual({dish:'kaya-toast'});
+  s = withOrder(s,'kaya-toast');
+  expect(recipeInstruction(s,'p0')).toBe('Take dish to Serve');
+  s = press(aim(s,T('serving')),0,cross);
+  expect(s.serviceEvents?.at(-1)).toMatchObject({type:'served',dish:'kaya-toast'});
 });

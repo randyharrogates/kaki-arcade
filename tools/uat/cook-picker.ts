@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import type { View } from '../../games/tabao-rush/host/model';
 import type { Page } from 'playwright';
 import { prepareController } from './controller';
 import { selectionHarnesses } from './tv-select';
@@ -19,7 +20,12 @@ export async function readyPhones(phones: readonly Page[], host: Page): Promise<
     // The TV owns readiness. A phone heading may still show Ready after Cross.
     const acknowledged = () => host.evaluate(seat => {
       const picker = document.querySelector('.tr-cook-picker');
-      if (!(picker instanceof HTMLElement)) return false;
+      if (!(picker instanceof HTMLElement)) {
+        const stage = document.querySelector('.full-kitchen');
+        const view = stage && Reflect.get(stage, 'currentView') as View | undefined;
+        const player = view?.players.find(p => p.seat === seat);
+        return !!player && !!view?.picks?.some(p => p.player === player.id && p.ready);
+      }
 
       const row = Array.from(picker.querySelectorAll('.tr-cook-person')).find(row =>
         row.querySelector('.tr-cook-seat')?.getAttribute('aria-label') === `Seat ${String(seat)}`);
@@ -56,15 +62,15 @@ export async function enterLevelPlay(phones: readonly Page[], host: Page): Promi
   const leader = phones[0];
   assert.ok(leader, 'A leader is required to skip the first-run tutorial');
   // These shipped phase layers also exist in production (the __trView seam does not).
-  await host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
-  const tutorialLayer = host.locator('.tr-tutorial');
+  await host.locator('.tr-cook-picker[hidden],.full-kitchen').first().waitFor({ state: 'attached' });
+  const tutorialLayer = host.locator('.tr-tutorial:not([hidden]),.full-kitchen:not([data-full-stage])');
   const tutorial = await tutorialLayer.isVisible();
   if (tutorial) {
     const skip = leader.getByRole('button', { name: 'Skip tutorial', exact: true });
     await skip.waitFor();
     await skip.click();
   }
-  await host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });
+  await host.locator('.tr-tutorial[hidden],[data-full-stage]').first().waitFor({ state: 'attached' });
   for (const phone of phones) {
     await phone.locator('.ka-motion-parts:visible').or(phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="cross"] button')).first().waitFor();
     await prepareController(phone);

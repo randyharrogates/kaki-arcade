@@ -186,6 +186,14 @@ export function stationCross(state: TabaoState, cook: Cook): TabaoState {
     station.content.kind !== 'dirty-plate' && accepts('plating', held)) {
     const container = containerOf(station.content);
     if (!readyForContainer(held)) return state;
+    // A brewed drink belongs in its own cup, even when it is part of a toast set.
+    if ((held.ingredient === 'kopi' || held.ingredient === 'teh') && container !== 'cup') return state;
+    if (container === 'cup' && containerOf(held) === 'plate') {
+      const set = { ...held, kind: 'dish' as const, cup: station.content };
+      const result = checkRecipe(set);
+      if (held.cup || !('dish' in result) || result.dish !== 'kaya-toast') return state;
+      return relocate(state, set, { kind: 'counter', tile });
+    }
     if (containerOf(held) === 'cup' && container === 'plate' && held.contents?.length && !station.content.cup && (station.content.contents?.length ?? 0) < CAPACITY.plate) return { ...state,
       inventory: { ...state.inventory, held: { ...state.inventory.held, [cook.id]: undefined } },
       stations: { ...state.stations, [tile]: { ...station, progress: 0, total: 0, content: { ...station.content, kind: 'dish', cup: held, processes: [] } } } };

@@ -74,7 +74,7 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
           expect(await checklist.evaluateAll(rows => rows.map(row => [row.lastChild?.textContent, row.getAttribute('data-state')]))).toEqual(
             labels.map((label, index) => [label, index < current ? 'done' : index === current ? 'current' : 'next'])
           );
-          expect(result.hint).toBe(localLeader ? 'press K or Back to skip' : 'Skip at the top of your phone');
+          expect(result.hint).toBe('Skip at the top of your phone');
           // DESIGN §6: the visible TV step counter is required in-play text.
           expect(result.size).toBe('34px'); expect(result.count).toBe('34px');
           expect(result.hintRight).toBeLessThanOrEqual(result.availableRight);

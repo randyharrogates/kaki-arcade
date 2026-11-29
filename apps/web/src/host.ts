@@ -1,3 +1,4 @@
+import { festivalCostumes, validCostume } from './festival-costumes';
 import { actionRefusal } from './action-refusal';
 import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { AppSessionEvent } from './session-adapter';
@@ -182,7 +183,14 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     retry = deps.clock.schedule(() => { void start(); }, delay);
   }
   const unsubscribeOnline = deps.online?.subscribe(() => { if (pairing === 'unreachable') void start(); });
+  const costumeOwners=new Map<number,string>();
+  const costumeRequests=new Map<number,symbol>();
   function publish(): void {
+    if(roomAdapter)for(const [seat,owner] of costumeOwners){
+      if(!roomAdapter.room.players.some(p=>p.seat===seat&&(p.seatKey??p.deviceId)===owner)){
+        festivalCostumes.delete(seat);costumeOwners.delete(seat);costumeRequests.delete(seat);
+      }
+    }
     if (!stopped) changed({ room: roomAdapter?.room ?? createRoom(), links, pairing, code, picker, teamSetup, rejoinNotice });
   }
   function sendTeams(): void {
@@ -506,6 +514,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     deps.clock.cancel(refusalTimer);
     deps.clock.cancel(claimTimer); rejoinNotice = null;
     checkpoints?.stop(); checkpoints = undefined;
+    festivalCostumes.clear();costumeOwners.clear();costumeRequests.clear();
     roomAdapter?.stop(); roomAdapter = undefined;
     link?.stop(); link = undefined;
     stopDial?.(); stopDial = undefined;
@@ -547,6 +556,25 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         const abandoned = (): void => { drop('host-start-abandoned'); };
         if (!roomAdapter) pendingDrops.add(abandoned);
         run(() => { pendingDrops.delete(abandoned); const value = checked.value;
+          if(value.t==='action' && value.data && typeof value.data==='object' && !Array.isArray(value.data) && value.data.control==='festival-cook'){
+            const player=roomAdapter?.room.players.find(p=>p.connectionId===id&&p.disconnectedAt===null);
+            if(player && roomAdapter?.room.phase==='lobby'){
+              const token=value.data.key, request=Symbol(), owner=player.seatKey??player.deviceId;
+              costumeRequests.set(player.seat,request);
+              if(token===''){
+                festivalCostumes.delete(player.seat);
+                costumeOwners.delete(player.seat);
+              } else if(validCostume(token)){
+                void import('./kitchen-model-data').then(async ({modelBytes})=>{
+                  await modelBytes(token);
+                  if(costumeRequests.get(player.seat)===request&&roomAdapter?.room.players.some(p=>p.seat===player.seat&&(p.seatKey??p.deviceId)===owner)){
+                    festivalCostumes.set(player.seat,token);costumeOwners.set(player.seat,owner);
+                  }
+                }).catch(()=>{ /* An invalid capability cannot replace the selected cook. */ });
+              }
+            }
+            return;
+          }
           if ((value.t === 'action' || value.t === 'picker-input') && roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null && !isLocalSeat(p))) deps.phonePress?.();
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && typeof value.data.control === 'string' && value.data.control.startsWith('console-')) { sessionInput(id, value); return; }
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && value.data.control === 'remove-player') { roomAdapter?.receive(id, value); return; }

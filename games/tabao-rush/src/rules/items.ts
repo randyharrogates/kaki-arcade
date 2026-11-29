@@ -1,3 +1,4 @@
+import { containerOf } from './recipes';
 import { versusCross } from './versus';
 import { wasPressed } from '@kaki/sim-core';
 import { BUTTON, secondsToSteps } from '@kaki/platform';
@@ -312,6 +313,8 @@ export function actionPreview(state: TabaoState, cook: Cook) {
       : station?.type === 'dish-rack' || station?.type === 'return-counter' ? held ? `return ${held.container ?? 'plate'}` : `take ${station.supply?.[0]?.container ?? 'plate'}`
       : station?.type === 'plating' && !held && station.content?.cup && cross.inventory.held[cook.id]?.id === station.content.cup.id ? 'pick up cup'
       : station?.type === 'pot' && held && station.content ? `add ${held.ingredient ?? 'food'}`
+      : station?.type === 'plating' && held && containerOf(held) === 'plate' && station.content?.container === 'cup' ? 'combine toast set'
+      : station?.type === 'plating' && !held && station.content?.cup ? 'lift whole plate'
       : station?.type === 'plating' && held?.container === 'cup' && held.contents?.length && station.content?.container === 'plate' && !station.content.cup ? `place cup on ${station.content.container ?? 'plate'}`
       : station?.type === 'plating' && held?.container && station.content ? `pour ${held.container}`
       : station?.type === 'plating' && held && station.content ? `add ${held.ingredient ?? 'contents'} to ${station.content.container ?? 'plate'}`

@@ -49,7 +49,7 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
   for (const source of sources) bytes += source.pixelWidth * source.pixelHeight * 4;
   return bytes;
 }
-export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
+export interface Options extends ContentBoundsProps { portraits?: ReadonlyMap<string,string>; sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 const inputAcks:()=>Record<string,number>=(import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV?lazyCrossInputs(tabaoRush):()=>({});
 interface Node { dashCook:number; observedItem:number|undefined; observedCook:string|undefined; observedFire:number|undefined; depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
@@ -72,7 +72,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   if (cancelled()) { app.destroy(true); assets.destroy(); return undefined; }
   root.append(app.canvas); app.canvas.setAttribute('aria-label', 'Wok the Fudge kitchen');
   root.style.position = 'relative';
-  const picker = createCookPicker(root, assets.portraits);
+  const picker = createCookPicker(root, initial.portraits ?? assets.portraits);
   const backdrop = new Sprite(); app.stage.addChild(backdrop);
   const stage = new Container(); stage.sortableChildren=false; app.stage.addChild(stage);
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
@@ -446,7 +446,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(!stagePublished){stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale);}stagePublished=true;
     }
     if (motion.matches) {stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale); }
-    if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
+    if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
     if (boundsReady && (viewportChanged || view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
     const kitchenTexture = kitchenTextures.get(view.level.id);

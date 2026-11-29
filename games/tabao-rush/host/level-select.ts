@@ -32,13 +32,11 @@ export function createLevelSelectScreen(root: HTMLElement, previews: ReadonlyMap
   screen.append(footer); root.append(screen);
   return {
     ready: Promise.all(cards.map(({ image }) => image.hasAttribute('src') ? image.decode() : Promise.resolve())).then(() => undefined),
-    update(view: View, width: number, height: number, localLeader = false) {
+    update(view: View, width: number, height: number) {
       const visible = Boolean(view.levelSelect); screen.hidden = !visible;
       if (!visible || !view.levelSelect) return;
       screen.style.transform = `translateX(-50%) scale(${String(Math.min(width / 1920, height / 1080))})`;
       const { index, best } = view.levelSelect;
-      const hint = footer.lastElementChild;
-      if (hint) hint.textContent = localLeader ? 'Arrows: move · Enter: choose · Esc: back' : 'Stick: move · ○ choose · × back';
       chooser.textContent = `Anyone can choose${teams ? '' : '\nStars saved on this host'}`;
       focus.style.transform = `translate(calc(${String(index % 4 * 100)}% + ${String(index % 4)} * var(--ka-space-21)), calc(${String(Math.floor(index / 4) * 100)}% + ${String(Math.floor(index / 4))} * var(--ka-space-21)))`;
       cards.forEach(({ card, stars, id }, i) => {
@@ -81,7 +79,7 @@ export async function createSelectorScreen(root: HTMLElement, initial: Options, 
     if (options.contentBounds !== next.contentBounds) options.contentBounds?.(null);
     const key = `${String(Boolean((next.view as View).levelSelect))}:${String(next.width)}:${String(next.height)}`;
     const changed = key !== boundsKey || options.contentBounds !== next.contentBounds;
-    options = next; screen.update(next.view as View, next.width, next.height, next.localLeader);
+    options = next; screen.update(next.view as View, next.width, next.height);
     if (changed) { boundsKey = key; options.contentBounds?.((next.view as View).levelSelect ? measure : null); }
   }
   update(initial);

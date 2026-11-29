@@ -11,5 +11,5 @@ export const meta: GameMeta = {
     maxTeams: 2,
     maxTeamSize: 4,
     coop: true,
-    solo: true, localSeat: 'play', midGameJoin: true,
+    solo: true, localSeat: 'watch', midGameJoin: true,
   };

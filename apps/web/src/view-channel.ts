@@ -27,10 +27,10 @@ export function viewChannel(connectionId?: string) {
       // Room seats and shell controls do not require a game/private view.
       // The host authenticates the connected actor and checks leader/setup rights.
       const { data, viewRev } = checked.value;
-      if (viewRev === null && data && typeof data === 'object' && !Array.isArray(data) && (data.control === 'remove-player' || data.control === 'rejoin-seat' || data.control === 'console-menu' || typeof data.control === 'string' && data.control.startsWith('console-settings-'))) return checked.value;
+      if (viewRev === null && data && typeof data === 'object' && !Array.isArray(data) && (data.control === 'festival-cook' || data.control === 'remove-player' || data.control === 'rejoin-seat' || data.control === 'console-menu' || typeof data.control === 'string' && data.control.startsWith('console-settings-'))) return checked.value;
       if (viewRev !== latest?.wire) {
         const control = data && typeof data === 'object' && !Array.isArray(data) ? data.control : undefined;
-        const shell = typeof control !== 'string' || control.startsWith('console-') || control.startsWith('teams-') || control === 'remove-player' || control === 'rejoin-seat';
+        const shell = typeof control !== 'string' || control.startsWith('console-') || control.startsWith('teams-') || control === 'festival-cook' || control === 'remove-player' || control === 'rejoin-seat';
         if (!shell && latest && typeof viewRev === 'number' && viewRev >= firstWire && viewRev < latest.wire) {
           return { ...checked.value, viewRev: latest.source - (latest.wire - viewRev) };
         }

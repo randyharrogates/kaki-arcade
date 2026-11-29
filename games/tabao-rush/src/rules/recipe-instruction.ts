@@ -58,8 +58,10 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
     if (supply) return supply.kind === 'dirty-plate' ? '✕ Take dirty dish' : '✕ Take clean ' + (supply.container ?? 'plate');
     if (!item) return;
     if (item.kind === 'burnt') return '✕ Take burnt food to Bin';
+    if (target.type === 'pot' && item.ingredient === 'laksa-broth' && target.progress < target.total) return 'Get raw noodles while broth simmers';
     if (target.type === 'sink') return item.kind === 'dirty-plate' ? 'Hold ○ to wash' : '✕ Take clean ' + (item.container ?? 'plate');
     if (target.type === 'plating') {
+      if (item.cup && 'dish' in checkRecipe(item)) return '✕ Lift whole plate and serve';
       if (assemblyAction(item)?.action === 'spread') return 'Hold ○ to spread kaya';
       if (item.contents?.some(p => p.ingredient === 'bread' && p.processes?.includes('spread')) && !item.cup) return 'Add a filled cup to toast';
       if (item.container === 'bowl' && item.contents?.length === 1 && item.contents[0]?.ingredient === 'laksa-broth') return 'Add noodles to broth';
@@ -78,13 +80,17 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   if (held.kind === 'burnt') return target?.type === 'bin' && !item ? '✕ Discard burnt food' : 'Take burnt food to Bin';
   const container = containerOf(held);
   if (container) {
+    if (container === 'plate' && !held.cup && target?.type === 'plating' && item?.container === 'cup') {
+      const paired = checkRecipe({ ...held, cup: item });
+      if ('dish' in paired && paired.dish === 'kaya-toast') return '✕ Combine toast set';
+    }
     if (target?.type === 'dish-rack' && accepts('dish-rack', held) && container === (target.container ?? 'plate')) return '✕ Return clean ' + container;
-    if (target?.type === 'plating' && !item) return '✕ Set ' + container + ' here';
-    if (!held.contents?.length && !held.cup) return 'Set ' + container + ' on plating counter';
     const result = checkRecipe(held);
     if ('dish' in result && state.kitchens?.some(k => k.id === own && k.orders.some(o => o.dish === result.dish))) {
       return target?.type === 'serving' ? '✕ Serve dish' : 'Take dish to Serve';
     }
+    if (target?.type === 'plating' && !item) return '✕ Set ' + container + ' here';
+    if (!held.contents?.length && !held.cup) return 'Set ' + container + ' on plating counter';
     return;
   }
   if (!held.ingredient) return;
