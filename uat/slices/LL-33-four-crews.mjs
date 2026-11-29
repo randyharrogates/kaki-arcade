@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { startMovingJob } from './LL-07-manifest-clearance.mjs';
 import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
+import { assertQuadRoomCodeClear } from '../../tools/lift-lobby/room-code-clearance.js';
 import { walkPoints } from '../../tools/uat/walk.js';
 import { remotePress } from '../../tools/uat/tv-select.js';
 
@@ -25,14 +26,7 @@ export default async function fourCrews(h) {
   assert.ok(boxes[0].right<=boxes[1].left+1 && boxes[0].bottom<=boxes[2].top+1);
   assert.ok(Math.abs(boxes[1].top-boxes[0].top)<2 && Math.abs(boxes[2].left-boxes[0].left)<2);
   assert.ok(Math.abs(boxes[3].left-boxes[1].left)<2 && Math.abs(boxes[3].top-boxes[2].top)<2);
-  const timerClear=()=>game.evaluate(el=>{
-    const timer=el.querySelector('.ll-timer')?.getBoundingClientRect();
-    const badge=document.querySelector('.room-code-chip-layer .room-code-chip');
-    if(!timer || !badge || getComputedStyle(badge).visibility==='hidden') return false;
-    const chip=badge.getBoundingClientRect();
-    return chip.right<=timer.left || timer.right<=chip.left || chip.bottom<=timer.top || timer.bottom<=chip.top;
-  });
-  await h.until(timerClear,{timeoutMs:8000,label:'Room code clears the shared timer'});
+  await assertQuadRoomCodeClear(h.host);
   await h.shot('four-live-rooms');
   const green=initial.arenas.find(a=>a.team===3);
   const mover=green?.movers[0],carton=green?.items.find(i=>i.id===0);
@@ -52,7 +46,7 @@ export default async function fourCrews(h) {
   const finalHint=h.host.locator('.game-final-hint').filter({hasText:'Continue'});
   await finalHint.waitFor({timeout:240000});
   assert.equal(await game.locator('.ll-report:visible').count(),4);
-  await h.until(timerClear,{timeoutMs:8000,label:'Room code clears timer on the four receipts'});
+  await assertQuadRoomCodeClear(h.host);
   await h.shot('four-receipts');
   const results=h.host.getByRole('main',{name:'Results',exact:true});
   await remotePress(h,phone,'Circle',()=>results.isVisible(),'Advance to four crew results',{expect:'group'});
