@@ -44,7 +44,7 @@ export async function remoteStep(phone: Page, key: RemoteKey): Promise<void> {
     y + (key === 'Down' ? distance : key === 'Up' ? -distance : 0), { steps: 3 }); }
   finally { await phone.mouse.up(); }
 }
-export interface HighlightState { group: string; index: number; count: number; wrap: boolean; expected?: number | undefined }
+export interface HighlightState { group: string; index: number; count: number; wrap: boolean; expected?: number | undefined; liftRows?: readonly string[] }
 export type RemoteEffect =
   | { expect: 'move'; delta: number }
   | { expect: 'value'; delta: number | 'toggle'; read?: () => Promise<number> }
@@ -57,14 +57,27 @@ export function assertRemoteEffect(effect: RemoteEffect, before: HighlightState 
   if (effect.expect === 'group' || effect.expect === 'open') return;
   assert.ok(before && after, 'Expected highlight group must remain mounted');
   assert.equal(after.group, before.group, 'Unexpected highlight group change');
-  assert.equal(after.count, before.count, 'Unexpected highlight group membership change');
+  let rowShift = 0;
+  if (effect.expect === 'value' && effect.delta === 'toggle' && before.liftRows?.[before.index] === 'Teams') {
+    assert.ok(after.liftRows, 'Lift Lobby setup must remain visible');
+    assert.equal(after.liftRows[after.index], 'Teams', 'Crew count toggle moved focus off Teams');
+    assert.ok(beforeValue === 0 || beforeValue === 1);
+    assert.equal(afterValue, 1 - beforeValue, 'Teams must switch between Off and On');
+    const off = beforeValue === 0 ? before.liftRows : after.liftRows;
+    const on = beforeValue === 0 ? after.liftRows : before.liftRows;
+    assert.ok(!off.includes('Crew count'), 'Crew count must be hidden with Teams off');
+    const at = off.indexOf('Teams');
+    assert.deepEqual(on, [...off.slice(0,at), 'Crew count', ...off.slice(at)], 'Only Crew count may appear before Teams');
+    rowShift = beforeValue === 0 ? 1 : -1;
+  }
+  assert.equal(after.count, before.count + rowShift, 'Unexpected highlight group membership change');
   if (effect.expect === 'move') {
     assert.equal(Math.abs(effect.delta), 1, 'Move must declare exactly one step');
     const expected = before.expected ?? (before.wrap ? (before.index + effect.delta + before.count) % before.count
       : Math.max(0, Math.min(before.count - 1, before.index + effect.delta)));
     assert.equal(after.index, expected, 'retry double-moved or overshot the highlight');
   } else {
-    assert.equal(after.index, before.index, 'Value/state press moved the highlight');
+    assert.equal(after.index, before.index + rowShift, 'Value/state press moved the highlight');
     if (effect.expect === 'value') {
       assert.ok(effect.delta === 'toggle' || Math.abs(effect.delta) === 1, 'Value must declare exactly one notch');
       assert.ok(typeof beforeValue === 'number' && typeof afterValue === 'number' && Number.isFinite(beforeValue) && Number.isFinite(afterValue), 'Value notch must be finite');
@@ -202,7 +215,13 @@ async function highlight(host: Page, key: RemoteKey) {
       if (group.vertical !== vertical) continue;
       const nodes = [...document.querySelectorAll(group.selector)].filter(n => n instanceof HTMLElement && n.offsetParent !== null);
       const index = nodes.findIndex(n => n.getAttribute('data-focused') === 'true' || n.getAttribute('data-selected') === 'true' || n === document.activeElement);
-      if (index >= 0) return { group: group.selector, index, count: nodes.length, wrap: group.wrap, expected: undefined };
+      if (index >= 0) {
+        const tile = group.selector === '.setup-mirror-row[data-focused]'
+          ? nodes[index]?.closest('.game-tile[data-game="lift-lobby"][data-expanded="true"]') : null;
+        const liftRows = tile && tile.querySelectorAll('.picker-players > li').length >= 4
+          ? nodes.map(node => node.querySelector('dt')?.textContent.trim() ?? '') : undefined;
+        return { group: group.selector, index, count: nodes.length, wrap: group.wrap, expected: undefined, ...(liftRows ? {liftRows} : {}) };
+      }
     }
     return null;
   }, key);
