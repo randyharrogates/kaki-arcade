@@ -479,7 +479,7 @@
     "id": 2,
     "name": "Shophouse Shuffle",
     "location": "Shophouse row",
-    "brief": "The shopfront has a narrow exit. Take wide pieces through the rear lane.",
+    "brief": "Use the roastery hoist to send stock to the loading bay. Take wide pieces through the rear lane.",
     "seconds": 205,
     "challenge": "Deliver the dining table without a hard knock.",
     "walls": [

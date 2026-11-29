@@ -1,3 +1,4 @@
+import { makeStockHoist } from './stock-hoist';
 import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../src/traffic';
 import { fallHazard } from '../src/falls';
 import { secretDoor } from '../src/secret-rooms';
@@ -358,6 +359,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   for(const route of routes) addLane(scenery,route);
   addStaircase(scenery,job);
   addDrop(scenery,job);
+  const stock=makeStockHoist(scenery,solid,job.id);
   const reveal=secretPassage(job,solid);
   const crossing=makeTimedCrossing(scenery,solid,job);
   const upper=gallery(scenery,solid,job);
@@ -365,6 +367,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   return (arena:Arena,tick:number,reduced=false)=>{
     for(const [index,route] of routes.entries()) cart(solid,route,trafficClock(arena,index,arena.finishTick??tick));
     crossing?.(trafficClock(arena,routes.length,arena.finishTick??tick),reduced);
+    stock?.(arena);
     reveal?.(arena,tick,reduced);
     upper?.(arena);
     equipment(arena,tick,reduced);
