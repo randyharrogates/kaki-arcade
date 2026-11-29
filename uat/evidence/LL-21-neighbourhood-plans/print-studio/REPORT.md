@@ -1,11 +1,11 @@
 # LL-21-neighbourhood-plans UAT evidence
 
-Status: **completed-awaiting-visual-review**
+Status: **completed and visually reviewed**
 
 Host browser: chromium 156.0.8078.4
 Phone browser: chromium (legacy iPhone emulation) 156.0.8078.4
 
-Automated execution only. Visual review and acceptance decisions are pending.
+The gameplay captures were visually reviewed against the acceptance statements below.
 
 Command: `A paired mover walks from the loading floor into the expanded Office Hours and collects its remote cargo.`
 Commit: `1254d744a6b1dd5f2baa07203a1d10475f77ec01`

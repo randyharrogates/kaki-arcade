@@ -1,0 +1,1351 @@
+{
+  "slice": "LL-01-lift-lobby",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- LL-01-lift-lobby --phones 8 --timeout-min 25 --max-mb 32 --out expanded-campaign",
+  "commit": "1254d744a6b1dd5f2baa07203a1d10475f77ec01",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1383.2917080000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 321.25704099999984,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 220.78129200000012,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 237.798542,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 222.4493749999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 221.47358299999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 222.65449999999964,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 221.97029100000054,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 222.2684589999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 142.87237499999992,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 176.72158299999955,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 164.11837500000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.47804199999973,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 178.74454200000037,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 190.31970900000033,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 159.63108300000022,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 167.12087500000052,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 202.58641699999953,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 54.92987500000163,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 2. Shophouse Shuffle",
+      "ms": 206.454291,
+      "status": "completed",
+      "notes": {
+        "Change Job to 2. Shophouse Shuffle presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 170.46120800000062,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 182.7983750000003,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 205.8562499999989,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 54.4887920000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 215.1876659999998,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 177.96274999999878,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.66275000000132,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 206.92566699999952,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 54.36441600000035,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 4. Pasar Packdown",
+      "ms": 192.77549999999974,
+      "status": "completed",
+      "notes": {
+        "Change Job to 4. Pasar Packdown presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.48633299999892,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 183.03991699999824,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 199.17116600000008,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 56.79570900000181,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 206.67358299999978,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 161.30654200000208,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.07541700000002,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 197.41700000000128,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 69.16704099999697,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 6. Wedding Clear-Out",
+      "ms": 204.54420799999934,
+      "status": "completed",
+      "notes": {
+        "Change Job to 6. Wedding Clear-Out presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 172.37345800000185,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.46274999999878,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 201.7242499999993,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 54.81045899999663,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 191.4569589999992,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 164.16949999999997,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 178.63716700000077,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 195.29370799999742,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 52.840667000000394,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 205.24754100000064,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 165.54650000000038,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.88787500000035,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 197.437417000001,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 62.056375000000116,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 205.67991600000096,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 146.18583300000319,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 157.1675839999989,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.0089169999992,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.25462499999776,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 185.1364160000012,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 719.3397920000025,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 66.21274999999878,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 202.52666700000555,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 138.9450829999987,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 161.6191669999971,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 7. Rain at the Depot",
+      "ms": 171.50991700000304,
+      "status": "completed",
+      "notes": {
+        "Change Job to 7. Rain at the Depot presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 176.0633749999979,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 177.28491599999688,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 174.96283299999777,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 757.9440000000031,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 60.0714169999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 189.23758400000224,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 146.4742910000059,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 159.8105829999986,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 6. Wedding Clear-Out",
+      "ms": 181.62045800000487,
+      "status": "completed",
+      "notes": {
+        "Change Job to 6. Wedding Clear-Out presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.8179170000003,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 181.26374999999825,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 183.89158300000418,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 771.573083000003,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 51.62100000000646,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 196.07983399999648,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 139.81300000000192,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 158.6148749999993,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 177.47508299999754,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 170.61558399999922,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 178.67266600000585,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 198.3705420000042,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 737.2891670000026,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 59.18025000000489,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 196.91083300000173,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 146.96433300000353,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 161.5836249999993,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 4. Pasar Packdown",
+      "ms": 177.6785000000018,
+      "status": "completed",
+      "notes": {
+        "Change Job to 4. Pasar Packdown presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 169.89825000000565,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 176.984457999999,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 195.440042000002,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 735.7179170000018,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 77.44320800000423,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 197.08383299999696,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 150.7240840000013,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 157.40899999999965,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 3. Lift Lobby Jam",
+      "ms": 177.92837500000314,
+      "status": "completed",
+      "notes": {
+        "Change Job to 3. Lift Lobby Jam presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 169.1773749999993,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 162.40770799999882,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 198.32816699999967,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 782.2753329999978,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 72.63558300000295,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 217.5430419999975,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 149.34066700000403,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 158.88495800000237,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 2. Shophouse Shuffle",
+      "ms": 177.23479200000293,
+      "status": "completed",
+      "notes": {
+        "Change Job to 2. Shophouse Shuffle presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 169.27416700000322,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 177.44141700000182,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 185.84937499999796,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 734.283792000002,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 58.62958400000207,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 206.68712500000402,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 141.13670899999852,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus Job",
+      "ms": 153.60666599999968,
+      "status": "completed",
+      "notes": {
+        "Focus Job presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 1. First Flat",
+      "ms": 182.0068339999998,
+      "status": "completed",
+      "notes": {
+        "Change Job to 1. First Flat presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.2864580000023,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.76058300000295,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 190.5451250000042,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start two crews",
+      "ms": 729.7691249999989,
+      "status": "completed",
+      "notes": {
+        "Start two crews presses": 1
+      }
+    },
+    {
+      "name": "One crew scores independently",
+      "ms": 4578.060875000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "versus expires on the production clock",
+      "ms": 174531.517583,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "versus job report score",
+      "ms": 0.039167000009911135,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue from the job report",
+      "ms": 138.94925000000512,
+      "status": "completed",
+      "notes": {
+        "Continue from the job report presses": 1
+      }
+    },
+    {
+      "name": "Results back to picker",
+      "ms": 161.57474999999977,
+      "status": "completed",
+      "notes": {
+        "Results back to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 152.71216600001208,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 182.36120799998753,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 169.72262499999488,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 198.7229159999988,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Co-op crew loads first carton",
+      "ms": 4478.73995800002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "coop expires on the production clock",
+      "ms": 175155.51720799998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "coop job report score",
+      "ms": 0.01879100000951439,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue from the job report",
+      "ms": 129.09245799999917,
+      "status": "completed",
+      "notes": {
+        "Continue from the job report presses": 1
+      }
+    },
+    {
+      "name": "Co-op shared results summary",
+      "ms": 0.14216700004180893,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 173.1195419999999
+    },
+    {
+      "name": "Ben",
+      "ms": 105.30183299999999
+    },
+    {
+      "name": "Jia",
+      "ms": 120.84733300000016
+    },
+    {
+      "name": "Sal",
+      "ms": 110.99133299999994
+    },
+    {
+      "name": "Ali",
+      "ms": 112.24879199999987
+    },
+    {
+      "name": "Rui",
+      "ms": 111.21958399999949
+    },
+    {
+      "name": "Kai",
+      "ms": 111.4009160000005
+    },
+    {
+      "name": "Tim",
+      "ms": 111.79162500000075
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-job-board-first-flat.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-shared-first-flat.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-phone-moving-controls.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-shared-job-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-shared-job-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-shared-job-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-shared-job-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-shared-job-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-shared-job-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-shared-job-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-two-crew-job-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-two-crew-job-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-two-crew-job-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-two-crew-job-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-two-crew-job-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-two-crew-job-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-two-crew-job-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-two-crew-job-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-versus-independent-score.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-versus-job-report.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-versus-shared-final-scores.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-shared-carton-score.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-coop-job-report.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-coop-shared-final-scores.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-job-board-first-flat.jpg",
+    "02-host-shared-first-flat.jpg",
+    "03-phone1-phone-moving-controls.jpg",
+    "04-host-shared-job-2.jpg",
+    "05-host-shared-job-3.jpg",
+    "06-host-shared-job-4.jpg",
+    "07-host-shared-job-5.jpg",
+    "08-host-shared-job-6.jpg",
+    "09-host-shared-job-7.jpg",
+    "10-host-shared-job-8.jpg",
+    "11-host-two-crew-job-8.jpg",
+    "12-host-two-crew-job-7.jpg",
+    "13-host-two-crew-job-6.jpg",
+    "14-host-two-crew-job-5.jpg",
+    "15-host-two-crew-job-4.jpg",
+    "16-host-two-crew-job-3.jpg",
+    "17-host-two-crew-job-2.jpg",
+    "18-host-two-crew-job-1.jpg",
+    "19-host-versus-independent-score.jpg",
+    "20-host-versus-job-report.jpg",
+    "21-host-versus-shared-final-scores.jpg",
+    "22-host-shared-carton-score.jpg",
+    "23-host-coop-job-report.jpg",
+    "24-host-coop-shared-final-scores.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-job-board-first-flat.jpg",
+      "bytes": 339808
+    },
+    {
+      "file": "02-host-shared-first-flat.jpg",
+      "bytes": 431053
+    },
+    {
+      "file": "03-phone1-phone-moving-controls.jpg",
+      "bytes": 178825
+    },
+    {
+      "file": "04-host-shared-job-2.jpg",
+      "bytes": 421262
+    },
+    {
+      "file": "05-host-shared-job-3.jpg",
+      "bytes": 373923
+    },
+    {
+      "file": "06-host-shared-job-4.jpg",
+      "bytes": 379396
+    },
+    {
+      "file": "07-host-shared-job-5.jpg",
+      "bytes": 347141
+    },
+    {
+      "file": "08-host-shared-job-6.jpg",
+      "bytes": 389146
+    },
+    {
+      "file": "09-host-shared-job-7.jpg",
+      "bytes": 316292
+    },
+    {
+      "file": "10-host-shared-job-8.jpg",
+      "bytes": 387465
+    },
+    {
+      "file": "11-host-two-crew-job-8.jpg",
+      "bytes": 389569
+    },
+    {
+      "file": "12-host-two-crew-job-7.jpg",
+      "bytes": 351092
+    },
+    {
+      "file": "13-host-two-crew-job-6.jpg",
+      "bytes": 397845
+    },
+    {
+      "file": "14-host-two-crew-job-5.jpg",
+      "bytes": 358229
+    },
+    {
+      "file": "15-host-two-crew-job-4.jpg",
+      "bytes": 399337
+    },
+    {
+      "file": "16-host-two-crew-job-3.jpg",
+      "bytes": 377528
+    },
+    {
+      "file": "17-host-two-crew-job-2.jpg",
+      "bytes": 401414
+    },
+    {
+      "file": "18-host-two-crew-job-1.jpg",
+      "bytes": 402483
+    },
+    {
+      "file": "19-host-versus-independent-score.jpg",
+      "bytes": 381606
+    },
+    {
+      "file": "20-host-versus-job-report.jpg",
+      "bytes": 261995
+    },
+    {
+      "file": "21-host-versus-shared-final-scores.jpg",
+      "bytes": 206385
+    },
+    {
+      "file": "22-host-shared-carton-score.jpg",
+      "bytes": 404953
+    },
+    {
+      "file": "23-host-coop-job-report.jpg",
+      "bytes": 266522
+    },
+    {
+      "file": "24-host-coop-shared-final-scores.jpg",
+      "bytes": 185256
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 14246
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 695806
+    },
+    {
+      "file": "first-flat-phone-delivery.webm",
+      "bytes": 1266353
+    },
+    {
+      "file": "menu-press-receipts.json",
+      "bytes": 20585
+    },
+    {
+      "file": "run.json",
+      "bytes": 29196
+    }
+  ],
+  "totalBytes": 10374748,
+  "maxBytes": 33554432
+}
