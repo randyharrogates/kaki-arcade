@@ -1,3 +1,4 @@
+import { crewName,crewColour,raceHeadline } from './race-layout';
 import { cargoState, receiptCargo } from './manifest';
 import { CREW } from '../src/crew';
 import { claimFigure, crewBoard } from './crew-picker';
@@ -42,6 +43,7 @@ export const LiftScreen: MountedHostScreen = {
     const timer = node('time','ll-timer');
     const boards = node('div','ll-boards');
     const brief = node('p','ll-brief');
+    brief.setAttribute('role','status');
     job.append(location,title);
     const timeBadge = node('div','ll-time-badge');
     timeBadge.append(node('span','ll-watch'),timer);
@@ -79,8 +81,12 @@ export const LiftScreen: MountedHostScreen = {
       const tally = node('strong','ll-tally');
       const parcel = node('span','ll-parcel');
       const count = node('span','ll-count');
-      const crewName = split ? (team === 0 ? 'Red crew' : 'Blue crew') : 'Lorry';
-      tally.append(parcel,node('small','ll-crew',crewName),count);
+      const label = split ? crewName(team) : 'Lorry';
+      panel.setAttribute('aria-label',split?label:'Moving floor');
+      panel.style.setProperty('--ll-team',crewColour(team));
+      tally.append(parcel,node('small','ll-crew',label),count);
+      const seats=node('small','ll-race-seats');
+      tally.append(seats);
       const manifest = node('div','ll-manifest');
       const cargoHeading=node('strong','ll-remaining','Still to load');
       manifest.append(cargoHeading);
@@ -104,9 +110,9 @@ export const LiftScreen: MountedHostScreen = {
       const hero = node('img','ll-lorry');
       hero.alt = 'The moving crew with their loaded lorry';
       const canvas = node('canvas','ll-room');
-      canvas.setAttribute('aria-label', split ? 'Crew ' + String(team+1) + ' moving floor' : 'Moving floor');
+      canvas.setAttribute('aria-label', split ? label+' moving floor' : 'Moving floor');
       const report = node('div','ll-report');
-      const slip = node('small','ll-location',split ? crewName + ' · Delivery receipt' : 'Delivery receipt');
+      const slip = node('small','ll-location',split ? label + ' · Delivery receipt' : 'Delivery receipt');
       const seal = node('span','ll-seal');
       seal.setAttribute('aria-hidden','true');
       const heading = node('h2','ll-outcome');
@@ -124,7 +130,7 @@ export const LiftScreen: MountedHostScreen = {
       report.hidden = true;
       panel.append(canvas,tally,challenge,manifest,hero,report,claims);
       boards.append(panel);
-      return {panel,canvas,tally,count,challenge,manifest,cargoHeading,cargoRows,claims,claimUntil:-1,nextManifest:0,lastTick:-1,hero,report,heading,detail,rows,stamp,list,lastLoad,lastDelivered:-1,draw: undefined as ReturnType<typeof makeScene> | undefined};
+      return {panel,canvas,tally,seats,count,challenge,manifest,cargoHeading,cargoRows,claims,claimUntil:-1,nextManifest:0,lastTick:-1,hero,report,heading,detail,rows,stamp,list,lastLoad,lastDelivered:-1,draw: undefined as ReturnType<typeof makeScene> | undefined};
     }
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
@@ -159,16 +165,19 @@ export const LiftScreen: MountedHostScreen = {
       if(timer.getAttribute('aria-label')!==timeLabel) timer.setAttribute('aria-label',timeLabel);
       const urgent=String(!v.over && v.remaining<=10);
       if(timer.dataset.urgent!==urgent) timer.dataset.urgent=urgent;
-      let caption = v.over ? stage.challenge : stage.brief;
+      const quad=v.arenas.length>2;
+      let caption = v.over || quad ? stage.challenge : stage.brief;
       if (v.over && split) {
-        const [red,blue] = v.arenas;
-        if (red && blue) caption = red.score === blue.score ? 'Both crews share first place' : red.score > blue.score ? 'Red crew wins' : 'Blue crew wins';
+        caption=raceHeadline(v.arenas);
       }
       setText(brief,caption);
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;
-        if (split) setText(p.challenge,stage.challenge);
+        if (split) {
+          setText(p.challenge,stage.challenge);
+          if(quad) setText(p.seats,a.movers.map(m=>'P'+String(m.seat)).join(' · '));
+        }
         if(finalClaims.length) {
           p.claims.replaceChildren();
           for(const mover of finalClaims) if(a.movers.some(m=>m.id===mover.id)) {
@@ -189,15 +198,16 @@ export const LiftScreen: MountedHostScreen = {
           const {opening,stamped,nextChange}=cargoState(a,visualTick);
           p.nextManifest=nextChange;
           let visible=false;
+          const next=quad?a.items.find(item=>!item.delivered)?.id:undefined;
           a.items.forEach((item,j)=>{
             const row=p.cargoRows[j];if(!row) return;
             const status=stamped.has(item.id)?'loaded':item.id===opening?'first':'pending';
             row.dataset.status=status;
-            row.hidden=split ? item.delivered && status!=='loaded' : status==='pending';
+            row.hidden=quad ? !(stamped.size?stamped.has(item.id):item.id===next) : split ? item.delivered && status!=='loaded' : status==='pending';
             visible ||= !row.hidden;
           });
           p.manifest.dataset.visible=String(visible);
-          setText(p.cargoHeading,split?(stamped.size?'Loading manifest':'Still to load'):stamped.size?'Loading receipt':'First load');
+          setText(p.cargoHeading,quad?(stamped.size?'Loaded':'To load'):split?(stamped.size?'Loading manifest':'Still to load'):stamped.size?'Loading receipt':'First load');
           p.lastDelivered=a.delivered;
         }
         p.lastTick=visualTick;
@@ -236,8 +246,9 @@ export const LiftScreen: MountedHostScreen = {
       const v = opts.view as LiftView;
       const request = ++version;
       resetContact();
-      layout = [v.stage,v.mode,opts.detail].join('/');
+      layout = [v.stage,v.mode,v.arenas.length,opts.detail].join('/');
       screen.dataset.liftMode=v.mode;
+      screen.dataset.quad=String(v.arenas.length>2);
       screen.dataset.liftStage=String(v.stage);
       const stage=getStage(v.stage);
       setText(location,'JOB ' + String(stage.id).padStart(2,'0') + '  /  ' + stage.location);
@@ -254,7 +265,7 @@ export const LiftScreen: MountedHostScreen = {
         p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
         p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections));
         p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * .5)));
-        p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
+        p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.arenas.length>2?'quadrant':v.mode==='versus');
         // Prepare the actual playing context, including its first shadow and lit pass,
         // behind the portrait picker. The last claim reveals these same canvases.
         const arena=v.arenas[i];
@@ -268,7 +279,7 @@ export const LiftScreen: MountedHostScreen = {
       update(opts) {
         current = opts;
         const v = opts.view as LiftView;
-        if ([v.stage,v.mode,opts.detail].join('/') !== layout) void configure(opts);
+        if ([v.stage,v.mode,v.arenas.length,opts.detail].join('/') !== layout) void configure(opts);
         else paint(opts);
       },
       destroy() { for (const p of panels) p.draw?.dispose(); version++; resetContact(); current.contentBounds?.(null); screen.remove(); },

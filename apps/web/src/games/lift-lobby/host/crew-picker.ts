@@ -1,3 +1,4 @@
+import {crewName} from './race-layout';
 import { crewPortraitUrls } from '../portraits';
 import { CREW, portraitId } from '../src/crew';
 import type { LiftView, Mover } from '../src/types';
@@ -62,7 +63,8 @@ export function crewBoard() {
     }
     lastPicks=picks;
     const movers = view.arenas.flatMap(a=>a.movers);
-    const key = picks.map(p=>[p.seat,p.cursor,p.choice,p.online,movers.find(m=>m.id===p.id)?.name].join(':')).join('/');
+    const crews=new Map(view.arenas.flatMap(a=>a.movers.map(m=>[m.id,crewName(a.team)] as const)));
+    const key = picks.map(p=>[p.seat,p.cursor,p.choice,p.online,crews.get(p.id),movers.find(m=>m.id===p.id)?.name].join(':')).join('/');
     if (key === previous) return [];
     previous = key;
     const online = picks.filter(p=>p.online);
@@ -74,12 +76,12 @@ export function crewBoard() {
         card.querySelector('.ll-claim-figure')?.replaceWith(claimFigure(index));
       }
       card.dataset.claimedSeat = seat;
-      owner.textContent = claim ? 'P' + String(claim.seat) + ' · ' + (movers.find(m=>m.id===claim.id)?.name ?? '') : 'Available';
+      owner.textContent = claim ? ['P'+String(claim.seat),movers.find(m=>m.id===claim.id)?.name,view.mode==='versus'?crews.get(claim.id):undefined].filter(Boolean).join(' · ') : 'Available';
       focus.replaceChildren();
       if (claim) card.style.setProperty('--ll-seat','var(--ka-seat-'+String(claim.seat)+')');
       for (const p of picks.filter(p=>p.online && p.cursor===index && p.choice!==index)) {
         const pin = document.createElement('b');
-        pin.textContent = 'P'+String(p.seat); pin.style.background = 'var(--ka-seat-'+String(p.seat)+')';
+        pin.textContent = ['P'+String(p.seat),view.mode==='versus'?crews.get(p.id):undefined].filter(Boolean).join(' · '); pin.style.background = 'var(--ka-seat-'+String(p.seat)+')';
         focus.append(pin);
       }
     });

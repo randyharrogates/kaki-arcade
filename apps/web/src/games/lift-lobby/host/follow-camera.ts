@@ -23,7 +23,8 @@ function extend(b:Bounds,x:number,y:number,z:number,margin=0) {
   b.bottom=Math.min(b.bottom,v-margin);b.top=Math.max(b.top,v+margin);
 }
 /** Camera coordinates are fractions of the wide overview, so pan cannot change world rotation. */
-export function followCrew(reduced:boolean,field:CameraField=originalField) {
+export function followCrew(reduced:boolean,field:CameraField=originalField,quadrant=false) {
+  const minimumSpan=quadrant ? .52 : .65;
   const floor=empty();
   for(const x of [field.x,field.x+field.w]) for(const y of [field.y,field.y+field.h]) {
     extend(floor,x,y,0);extend(floor,x,y,3.5);
@@ -56,7 +57,7 @@ export function followCrew(reduced:boolean,field:CameraField=originalField) {
       }
     }
     // A compact crew can see their hands. The room opens up as their playable span grows.
-    const desired=clamp(Math.max((active.right-active.left)/1.36,(active.top-active.bottom)/1.23),.65,opening*1.24);
+    const desired=clamp(Math.max((active.right-active.left)/1.36,(active.top-active.bottom)/1.23),minimumSpan,opening*1.24);
     const smooth=(rate:number)=>1-Math.exp(-dt/rate);
     span+=(desired-span)*smooth(desired>span?13:47);
     const targetX=clamp((active.left+active.right)/2,floor.left,floor.right);
@@ -73,7 +74,7 @@ export function followCrew(reduced:boolean,field:CameraField=originalField) {
     // Before forcing a translation at a frame edge, open the lens about the present centre.
     const required=Math.max((right-left)/(2*.88),(top-bottom)/(2*.82));
     span=Math.max(required,clamp(Math.max(span,(right-centerX)/.88,(centerX-left)/.88,
-      (top-centerY)/.82,(centerY-bottom)/.82),.65,opening*1.24));
+      (top-centerY)/.82,(centerY-bottom)/.82),minimumSpan,opening*1.24));
     centerX=clamp(centerX,right-.88*span,left+.88*span);
     centerY=clamp(centerY,top-.82*span,bottom+.82*span);
     frame(matrix,centerX,centerY,span);
