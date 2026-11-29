@@ -16,12 +16,23 @@ def wheel(x,y,z,r,col):
     cyl('wheel hub',(x,-y-.08,z),r*.32,.08,IVORY,(math.pi/2,0,0))
 
 
+def installation_site(stage):
+    # The 4.9 x 2.1 footing and overhanging fittings all fit this larger envelope.
+    half_w,half_d=2.60,1.26
+    rooms=stage['rooms']
+    for room in sorted(rooms,key=lambda r:(r['tag']=='core',r['y'])):
+        x=room['x']+room['w']*.55
+        y=room['y']-1.65
+        if all(x+half_w<=r['x'] or x-half_w>=r['x']+r['w'] or
+               y+half_d<=r['y'] or y-half_d>=r['y']+r['h'] for r in rooms):
+            return x,y
+    raise ValueError(f"No exterior site for the installation in job {stage['id']}")
+
+
 def street_installation(stage):
     # Place installations immediately behind the north facade and outside the walking plane.
     s=stage['id']
-    north=min((r for r in stage['rooms'] if r['tag']!='core'),key=lambda r:r['y'])
-    x=north['x']+north['w']*.55
-    y=north['y']-1.65
+    x,y=installation_site(stage)
     block('equipment footing',x,y,-.20,4.9,2.10,.27,'A5A595',.12)
     if s==1:
         # Mosaic playground dragon, including its stepped tail, spine and scalloped crest.
@@ -279,10 +290,13 @@ def room_display(stage,i,x,y,w,d):
             block('seat cushion',x+j*w*.30,y+.10,.57,w*.29,d*.65,.22,'92B8A6',.085)
         for side in (-1,1):block('sofa arm',x+side*w*.465,y,.60,.19,d,.54,JADE,.07)
     elif i==5:
-        block('outdoor shoe bench',x,y,.53,w,d,.12,WOOD)
-        for xx in (-w*.40,w*.40):block('bench trestle',x+xx,y,.29,.11,d,.58,INK)
+        block('shoe cabinet top',x,y,.99,w,d,.12,WOOD)
+        block('open shoe shelf',x,y,.52,w*.97,d*.94,.10,WOOD)
+        for xx in (-w*.475,w*.475):
+            block('cabinet side',x+xx,y,.48,w*.05,d,.96,JADE)
+        block('slatted cabinet back',x,y-d*.45,.47,w*.91,d*.08,.90,JADE)
         for j in range(4):
-            for k in (-1,1):dot('house slipper',x+(j-1.5)*.57+k*.11,y,.67,.094,.23,.08,[BRICK,JADE,'CA9E64','A37B80'][j])
+            for k in (-1,1):dot('house slipper',x+(j-1.5)*.57+k*.11,y,.65,.094,.23,.08,[BRICK,JADE,'CA9E64','A37B80'][j])
     else:
         block('kitchen island',x,y,.44,w,d,.88,'B89174')
         block('enamel worktop',x,y,.92,w,d,.09,IVORY)
