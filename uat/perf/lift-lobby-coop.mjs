@@ -27,7 +27,14 @@ export function lastLorryRound(versus) {
           await stick(phone, Math.cos(yaw),Math.sin(yaw),350);
           if ((cycle+seat)%10===0) {
             const grip=phone.getByRole('button',{name:'Grip / drop',exact:true});
-            if (await grip.isVisible()) await grip.click({timeout:1500});
+            if (await grip.isVisible()) {
+              try {
+                await grip.click({timeout:1500});
+              } catch (error) {
+                // The final tick can replace the phone controls while Playwright is clicking.
+                if (!(error instanceof Error) || error.name !== 'TimeoutError' || !(await finish.isVisible())) throw error;
+              }
+            }
           }
         }));
         cycle++;
