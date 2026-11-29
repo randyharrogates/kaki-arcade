@@ -1,5 +1,5 @@
 import '../../tools/perf/hooks.mjs';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { mkdtemp } from 'node:fs/promises';
@@ -44,6 +44,39 @@ try{
     for(const seat of [0,1])assert.notDeepEqual(before[seat],after[seat]);
     assert.equal(await field.locator('.shift-queue').count(),2);
     assert.equal(await field.locator('.shift-title strong').textContent(),'Pasar trade');
-    await field.screenshot({path:new URL('../../uat/evidence/T-86-kitchen-comparison/anime-cooks/kitchen.jpg',import.meta.url).pathname});
+    await field.screenshot({path:process.env.KITCHEN_FESTIVAL_SCREENSHOT ?? new URL('../../uat/evidence/T-86-kitchen-comparison/anime-cooks/kitchen.jpg',import.meta.url).pathname});
+    if(process.env.KITCHEN_FESTIVAL_STROKES){
+        const frames=await page.evaluate(async url=>{
+            const {kitchen}=await import(url);
+            const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=900;
+            const draw=kitchen(canvas),gl=canvas.getContext('webgl2');
+            let draws=0;
+            const elements=gl.drawElements.bind(gl);
+            gl.drawElements=(...args)=>{draws++;elements(...args);};
+            const view=document.querySelector('[data-full-stage]').currentView;
+            const original=view.cooks[1],seat=view.players.find(p=>p.id===original.id).seat;
+            const station=view.stations.find(s=>s.type==='chop'),w=view.level.width;
+            const x=station.tile%w+.5,z=Math.floor(station.tile/w)+.5;
+            const cook={...original,x,y:z+.8,facing:6,targetTile:station.tile,vx:0,vy:0};
+            const food={id:999,kind:'raw',ingredient:'cucumber',place:{kind:'counter',tile:station.tile}};
+            const state={...view,cooks:[cook],items:[food],stations:view.stations.map(s=>s===station?
+                {...s,contents:food,worker:seat,status:'working',progress:110,total:180}:s)};
+            for(let i=0;i<150&&!draws;i++){
+                draw(state);await new Promise(resolve=>setTimeout(resolve,30));
+            }
+            if(!draws)throw Error('Jun did not reach the skinned renderer');
+            const crop=document.createElement('canvas');crop.width=240;crop.height=240;
+            const ctx=crop.getContext('2d'),frames=[];
+            const dz=cook.y-view.level.height/2,h=.65,f=(1.52/w)*960/(1-(dz*.66913+h*.74314)/14);
+            const sx=960+(x-w/2)*f,sy=450-(h*.66913-dz*.74314-.20)*f;
+            for(let i=0;i<19;i++){
+                draw({...state,tick:i+80,stations:state.stations.map(s=>s.tile===station.tile?{...s,progress:90+i*1.25}:s)});
+                ctx.drawImage(canvas,sx-120,sy-120,240,240,0,0,240,240);
+                frames.push(crop.toDataURL().split(',')[1]);
+            }
+            draw.destroy();if(frames[0]===frames[9])throw Error('Chop frames are identical');return frames;
+        },'/@fs'+new URL('./kitchen.js',import.meta.url).pathname);
+        frames.forEach((data,i)=>writeFileSync(process.env.KITCHEN_FESTIVAL_STROKES+'/'+i+'.png',Buffer.from(data,'base64')));
+    }
     console.log('Regular host · Pasar trade · two independent phone controllers moved');
 }finally{await browser.close();}

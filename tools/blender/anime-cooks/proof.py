@@ -21,7 +21,7 @@ for name in names:
     added=set(scene.objects)-before;arm=next(o for o in added if o.type=='ARMATURE')
     assert len(arm.pose.bones)>=50
     # Display the actual rig in a relaxed A-pose with a small elbow flex.
-    body=next(o for o in added if o.type=='MESH' and o.name.startswith('Anatomy'))
+    body=next(o for o in added if o.type=='MESH' and o.name.startswith(('Anatomy','Athletic shoulder and arm_r front')))
     graph=bpy.context.evaluated_depsgraph_get()
     def sample():
         return [v.co.copy() for v in list(body.evaluated_get(graph).data.vertices)[::10]]
@@ -33,7 +33,7 @@ for name in names:
     cam.location=(.92,-8,1.43);aim(cam,(0,0,.91));cam.data.ortho_scale=2.06
     scene.render.resolution_x=420;scene.render.resolution_y=520
     scene.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True)
-    eyes=next(o for o in added if o.type=='MESH' and o.name.startswith('low-poly'))
+    eyes=next(o for o in added if o.type=='MESH' and o.name.startswith(('low-poly','Face and angular bob front')))
     centre=sum((eyes.matrix_world@Vector(p) for p in eyes.bound_box),Vector())/8
     cam.location=centre+Vector((.39,-2.0,.07));aim(cam,centre+Vector((0,0,-.055)))
     cam.data.ortho_scale=.52;scene.render.resolution_x=420;scene.render.resolution_y=420

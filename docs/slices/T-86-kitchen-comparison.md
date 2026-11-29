@@ -121,3 +121,11 @@ Review: clean
 The ImageGen original crew and the approved festival reference are paired with sixteen rigged studies in the [native Blender workbench](../../design-gate/wok-kaki-anime/README.md). The web kitchen loads reduced versions of these meshes through its shared renderer. The expansion uses the selected cook's encrypted asset capability from the joined phone, and the original crew uses rendered portraits. The two-phone team test selects Jun from the connected phone, reopens the picker, starts Pasar trade and moves both cooks independently. Studio proof verifies that the elbow deforms vertices on every imported rig.
 
 The boards define the art standard; the studies still need more individually sculpted facial expressions, hair masses and cloth folds. This slice does not close final-art acceptance.
+
+### Jun likeness pilot
+
+The Jun build uses individual body contours, face and hair surfaces and finger weights. Two generated neutral views supply the paint. The kitchen compiler groups her geometry by painted material. The original festival illustration is authoritative for the visible design. The rear view is an interpretation. The catalog and other encrypted models retain their keys.
+
+Review the [reference and posed Blender model](../../design-gate/wok-kaki-anime/jun-pilot/comparison.jpg), [portrait](../../design-gate/wok-kaki-anime/jun-pilot/face.png), [Teams room](../../design-gate/wok-kaki-anime/jun-pilot/room.jpg) and [station stroke](../../design-gate/wok-kaki-anime/jun-pilot/stroke.webp). The Teams capture uses two browser phone controllers and the regular passcode picker. The stroke uses a controlled station-progress sequence with the selected player's unlocked skin and the kitchen renderer. Artist sign-off is pending.
+
+Technical pilot review: clean. The independent reviewer compared the jaw and neck, low and high cleaver frames, weight packing and encrypted model integration.

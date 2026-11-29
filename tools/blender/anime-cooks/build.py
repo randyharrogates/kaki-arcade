@@ -1,4 +1,5 @@
 """Build rigged, Y-up GLBs from the CC0 sources listed in SOURCES.md."""
+import subprocess
 import argparse,gzip,io,json,sys,zipfile
 from functools import lru_cache
 from pathlib import Path
@@ -332,4 +333,9 @@ def build(name):
     model.save(args.output/(name.lower()+'.glb'))
     print(name,round((args.output/(name.lower()+'.glb')).stat().st_size/1024),'KiB',flush=True)
 
-for name in args.only or people:build(name)
+for name in args.only or people:
+    if name=='Jun':
+        subprocess.run([sys.executable, Path(__file__).with_name('jun_pilot.py'),
+                        args.inputs/'rig.game_engine.json', args.output/'jun.glb'], check=True)
+    else:
+        build(name)

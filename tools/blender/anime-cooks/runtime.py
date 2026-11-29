@@ -23,10 +23,11 @@ for file in sorted(src.glob('*.glb')):
         prop=mat['pbrMetallicRoughness']
         if 'baseColorTexture' in prop:
             im=doc['images'][doc['textures'][prop['baseColorTexture']['index']]['source']]
-            texture=Image.open(io.BytesIO(view(im['bufferView'])));texture.thumbnail((256,256),Image.Resampling.LANCZOS)
+            texture=Image.open(io.BytesIO(view(im['bufferView'])));texture.thumbnail((768,768) if mat['name'] in ('Painted front','Painted back') else (256,256),Image.Resampling.LANCZOS)
             m.material(mat['name'],texture,alpha='alphaMode' in mat)
         else:
             m.material(mat['name']);m.doc['materials'][-1]['pbrMetallicRoughness']=prop
+    batches={}
     for mesh in doc['meshes']:
         p=mesh['primitives'][0]
         pos,normal,uv,joints,weights=[acc(p['attributes'][k]) for k in ('POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0')]
@@ -41,6 +42,18 @@ for file in sorted(src.glob('*.glb')):
         def mean(data):return np.column_stack([np.bincount(ids,weights=v)/size for v in data.T])
         pos=mean(pos);uv=mean(uv);n=mean(normal);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-8)
         w=np.rint(weights[keep]*255);w[:,0]+=255-w.sum(axis=1)
-        m.mesh(mesh['name'],np.round(pos*1000)/1000,np.round(n*127)/127,np.round(uv*1024)/1024,faces,joints[keep],w/255,p['material'])
+        arrays=(np.round(pos*1000)/1000,np.round(n*127)/127,np.round(uv*1024)/1024,faces,joints[keep],w/255)
+        material=p['material']
+        if doc['materials'][material]['name'] in ('Painted front','Painted back'):
+            batches.setdefault(material,[]).append(arrays)
+        else:
+            m.mesh(mesh['name'],*arrays,material)
+    for material,pieces in batches.items():
+        offsets=np.cumsum([0]+[len(piece[0]) for piece in pieces[:-1]])
+        if sum(len(piece[0]) for piece in pieces)>65536:
+            raise ValueError('Pilot mesh exceeds unsigned-short indices')
+        arrays=[np.concatenate([piece[i]+offset if i==3 else piece[i]
+                                for piece,offset in zip(pieces,offsets)]) for i in range(6)]
+        m.mesh(doc['materials'][material]['name'],*arrays,material)
     target=out/(file.stem+'.glb');m.save(target)
     target.with_suffix('.gz').write_bytes(gzip.compress(target.read_bytes(),mtime=0))
