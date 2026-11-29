@@ -4,6 +4,7 @@ import { secretAction, secretDoor } from './secret-rooms';
 import { crossingFor } from './timed-crossings';
 import { nextTraffic, trafficSolids, type TrafficTiming } from './traffic';
 import { dispatching, equipmentActive, equipmentHint, runEquipment } from './service-equipment';
+import { onGallery, upperStorey } from './upper-storey';
 import { crossesStairEdge, stairHeight } from './stairs';
 import { CREW, makePick, selectCrew } from './crew';
 import type { CrewPick } from './crew';
@@ -13,7 +14,7 @@ import { BUTTON } from '@kaki/platform';
 import type { PlayerInfo, StepInputs, TeamId } from '@kaki/platform';
 import { bodyOf, distanceToBody, inside, overlaps, pointInside } from './geometry';
 import type { Body } from './geometry';
-import { collisionParts, descentContact, floorHeight, insideField, insideStage, intersects, nearestSurface, obstacles, offPlanContact, verticalSpan } from './volume';
+import { collisionParts, descentContact, floorHeight, galleryCeiling, gallerySlab, insideField, insideStage, intersects, nearestSurface, obstacles, offPlanContact, verticalSpan } from './volume';
 import type { Solid } from './volume';
 import { cargoName } from './venue-cargo';
 import { FURNITURE, getStage } from './stages';
@@ -126,7 +127,7 @@ const RADIUS = .27;
 const WALK = 4.5 / 60;
 const still: Point = { x: 0, y: 0 };
 function blocker(body: Solid, stage: Stage, arena: Arena, except: number) {
-  return offPlanContact(body,stage) ?? obstacles(stage).find(w=>intersects(body,w))
+  return offPlanContact(body,stage) ?? galleryCeiling(body,stage) ?? obstacles(stage).find(w=>intersects(body,w))
     ?? (stage.breakawayPane && arena.glassBrokenAt===undefined && intersects(body,stage.breakawayPane) ? stage.breakawayPane : undefined)
     ?? trafficSolids(stage,arena).find(w=>intersects(body,w))
     ?? (stage.fold && !arena.folded && intersects(body,{...bodyOf(stage.fold),height:.96}) ? bodyOf(stage.fold) : undefined)
@@ -152,6 +153,8 @@ function support(item:Load,stage:Stage,arena:Arena) {
     }
   };
   for(const fixed of obstacles(stage)) consider(fixed);
+  const deck=gallerySlab(stage);
+  if(deck) consider(deck);
   if(stage.breakawayPane && arena.glassBrokenAt===undefined) consider(stage.breakawayPane);
   for(const cart of trafficSolids(stage,arena)) consider(cart);
   if(stage.fold&&!arena.folded) consider({...bodyOf(stage.fold),height:.96});
@@ -190,9 +193,10 @@ function makeMover(player: PlayerInfo, stage: Stage, index: number, joinedMidGam
   return { ...player, ...(stage.spawns[index % stage.spawns.length] ?? { x: 1, y: 7 }), angle: 0, holding: null, connected: true, hint: "Grip a load · deliver to the lorry", hintRevision: 0, joinedMidGame };
 }
 function makeArena(team: TeamId, players: readonly PlayerInfo[], stage: Stage, crewScale: number, spawnOffset: number): Arena {
+  const gallery=upperStorey(stage);
   const items = stage.items.slice(0, Math.min(8, 3 + Math.floor(crewScale / 2) + (stage.id >= 5 ? 1 : 0))).concat(stage.wingCargo).map((load, id) => {
     const { w, h } = FURNITURE[load.kind];
-    return { ...load, id, w, h, z: stairHeight(load,stage), vx: 0, vy: 0, vz: 0, delivered: false, holders: [] };
+    return { ...load, id, w, h, z: gallery && onGallery(load,gallery.room) ? gallery.rise : stairHeight(load,stage), vx: 0, vy: 0, vz: 0, delivered: false, holders: [] };
   });
   return { team, events: [], movers: players.map((p, i) => makeMover(p, stage, i+spawnOffset, false)), items, delivered: 0, total: items.length, score: 0, folded: false, medal: null, challengeMet: true, finishTick: null, startingCrew: players.length, bestTicks: null, impacts: 0, lastImpactTick: -12 };
 }
@@ -207,7 +211,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
-  const courseVersion = crossingFor(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
+  const courseVersion = crossingFor(stage) || upperStorey(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
   for (const arena of arenas) {
     arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }
@@ -467,9 +471,9 @@ function atWindow(stage:Stage,p:Point) {
 }
 // A catch can place a mover partly inside a load's footprint. After release, allow an
 // outward step through that existing overlap while keeping walls and other loads solid.
-function walkClear(from: Point, to: Point, stage: Stage, arena: Arena) {
+function walkClear(from: Point & {z?:number}, to: Point, stage: Stage, arena: Arena) {
   if (crossesStairEdge(from,to,stage)) return false;
-  const next = person({...to,z:floorHeight(to,stage)});
+  const next = person({...to,z:floorHeight(to,stage,from.z??0)});
   if (!insideStage(next,stage) || stage.breakawayPane && arena.glassBrokenAt===undefined && intersects(next,stage.breakawayPane) || obstacles(stage).some(w=>intersects(next,w)) || trafficSolids(stage,arena).some(w=>intersects(next,w))
     || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
   const prior=person({...from,z:floorHeight(from,stage)});
@@ -564,7 +568,7 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
     for(const [index,point] of positions.entries()) {
       const mover=holders[index];
       if(mover && crossesStairEdge(mover,point,stage)) return impactPoint(next,undefined,point,stage.field);
-      const body=person({...point,z:floorHeight(point,stage)});
+      const body=person({...point,z:floorHeight(point,stage,mover?.z??0)});
       if(!clear(body,stage,arena,item.id)) {
         const wall=blocker(body,stage,arena,item.id);
         const edge=wall ? nearestSurface(wall,{...point,z:body.z??0}) : point;
@@ -806,6 +810,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
         : old.delivered===old.total-1;
     }
   }
+  const gallery=upperStorey(stage);
   const relayAvailable = arena.relayStampTick === undefined && arena.movers.filter(m => m.connected).length > 1;
   for (const mover of arena.movers) {
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
@@ -830,6 +835,8 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
         hint = 'Drop to deliver';
       else if (held.relayCaught && arena.relayStampTick === undefined)
         hint = 'Relay catch! Deliver this load for a stamp';
+      else if (held.signature && gallery && onGallery(held,gallery.room) && (mover.z??0)>=gallery.rise-.05)
+        hint = 'Carry downstairs or throw from the arrowed edge';
       else if (stage.lift && inside(held, stage.lift.entry))
         hint = 'Drop to send down the lift';
       else {

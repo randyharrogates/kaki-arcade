@@ -1,6 +1,7 @@
 import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../src/traffic';
 import { fallHazard } from '../src/falls';
 import { secretDoor } from '../src/secret-rooms';
+import { upperStorey } from '../src/upper-storey';
 import { staircase } from '../src/stairs';
 import type { Stage } from '../src/stages';
 import type { Arena } from '../src/types';
@@ -131,6 +132,82 @@ function addStaircase(q:Queue,job:Stage) {
   f.bar(rear,-edge,s.rise+.72,rear,edge,s.rise+.72,.032,wood);
 }
 
+/** Open-grate upper working floors above the sorting hall and rehearsal stage.
+    The occupied corner cuts away separately in each crew's camera. */
+function gallery(scenery:Queue,solid:Queue,stage:Stage) {
+  const storey=upperStorey(stage);
+  if (!storey) return;
+  const {room,rise,stairs}=storey;
+  const g=frame(scenery,fixed,room.x,room.y,1,0),post=stage.id===3?paint:plum;
+  const slats=Math.ceil(room.w/.34),pitch=room.w/slats;
+  for(const s of stairs) {
+    const f=frame(scenery,fixed,s.x,s.y,s.dx,s.dy);
+    const steps=Math.ceil(rise/.18),run=s.run/steps;
+    for(let i=0;i<steps;i++) {
+      const top=rise*(i+1)/steps;
+      f.box((i+.5)*run,0,top-.045,run/2,s.width/2,.045,stage.id===3?zinc:wood);
+      if(i%3===0) f.box(i*run+.015,0,top+.002,.022,s.width/2,.009,cream);
+    }
+    for (const side of [-1,1]) {
+      const b=side*(s.width/2+.02);
+      if(s.width<1) {
+        // The narrow prompt stair leaves both sides open for the wider gong.
+        f.bar(0,b,.026,s.run,b,rise+.026,.026,amber);
+        continue;
+      }
+      f.bar(0,b,.09,s.run,b,rise+.09,.065,post);
+      f.bar(0,b,.72,s.run,b,rise+.72,.035,post);
+      for(const fraction of [.02,.5,.98])
+        f.box(fraction*s.run,b,fraction*rise+.39,.025,.025,.34,ink);
+    }
+  }
+  for(const x of [.12,room.w-.12]) for(const y of [.12,room.h-.12]) {
+    g.box(x,y,rise/2,.069,.069,rise/2,post);
+    g.box(x,y,.11,.14,.14,.11,zinc);
+  }
+  // Bolt the far edge into the building. A low fascia keeps the open loading edge visible.
+  for(const y of [0,room.h]) g.box(room.w/2,y,rise-.12,room.w/2,.068,.11,post);
+  for(const x of [0,room.w]) g.box(x,room.h/2,rise-.12,.068,room.h/2,.11,post);
+  // The two back rails keep cargo on the gallery. Leave the near edge as
+  // a loading lip so a throw has a clear run to the receiver's floor.
+  for(const height of [.32,.72]) {
+    g.bar(.09,.09,rise+height,room.w-.09,.09,rise+height,.034,post);
+    g.bar(.09,.09,rise+height,.09,room.h-.09,rise+height,.034,post);
+  }
+  for(const x of [.09,room.w/2,room.w-.09]) g.box(x,.09,rise+.36,.032,.032,.36,zinc);
+  for(const y of [room.h/2,room.h-.09]) g.box(.09,y,rise+.36,.032,.032,.36,zinc);
+  const lane=stage.id===3?room.w*.32:room.w*.88;
+  for(const distance of [.70,1.30]) for(const side of [-1,1])
+    g.bar(lane+side*.22,room.h-distance-.17,rise+.025,lane,room.h-distance+.12,rise+.025,.037,amber);
+  const background=frame(scenery,fixed,room.x+.4,room.y+.18,1,0,rise);
+  if(stage.id===3) {
+    // Bank of sorting pigeonholes behind the parcel crew.
+    background.box(1.55,0,.54,1.56,.14,.54,paint);
+    for(let column=0;column<6;column++) for(let row=0;row<2;row++)
+      background.box(.26+column*.51,.145,.31+row*.49,.19,.015,.13,ink);
+  } else {
+    // Rows of stage-light lenses hang from the prompt-side fly rail.
+    background.box(1.85,0,.69,1.9,.06,.06,wood);
+    for(let i=0;i<5;i++) {
+      background.box(.3+i*.71,0,.48,.16,.18,.16,ink);
+      background.box(.3+i*.71,.185,.47,.115,.015,.11,amber);
+    }
+  }
+  return (arena:Arena)=>{
+    // Open the deck above the crew on the lower storey. An orthographic ray
+    // intersects the gallery slightly in front of the mover on the TV.
+    const below=arena.movers.filter(m=>(m.z??0)<rise-1.6);
+    const f=frame(solid,'block',room.x,room.y,1,0);
+    for(let i=0;i<slats;i++) {
+      const x=(i+.5)*pitch;
+      for(let section=0;section<3;section++) {
+        const depth=room.h/3, y=(section+.5)*depth;
+        if(below.some(m=>Math.abs(m.x+.83-room.x-x)<1.30 && Math.abs(m.y+2.05-room.y-y)<depth/2+1.65)) continue;
+        f.box(x,y,rise-.045,pitch*.39,depth/2-.012,.045,i%4===0?post:(stage.id===3?zinc:wood));
+      }
+    }
+  };
+}
 function cart(q:Queue,route:TrafficRoute,clock:number) {
   const body=trafficBody(route,clock), x=body.x,y=body.y,dx=Math.cos(body.angle),dy=Math.sin(body.angle);
   const f=frame(q,'block',x,y,dx,dy,body.z), r=frame(q,'round',x,y,dx,dy,body.z);
@@ -283,11 +360,13 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   addDrop(scenery,job);
   const reveal=secretPassage(job,solid);
   const crossing=makeTimedCrossing(scenery,solid,job);
+  const upper=gallery(scenery,solid,job);
   const equipment=makeServiceEquipment(scenery,solid,job);
   return (arena:Arena,tick:number,reduced=false)=>{
     for(const [index,route] of routes.entries()) cart(solid,route,trafficClock(arena,index,arena.finishTick??tick));
     crossing?.(trafficClock(arena,routes.length,arena.finishTick??tick),reduced);
     reveal?.(arena,tick,reduced);
+    upper?.(arena);
     equipment(arena,tick,reduced);
   };
 }

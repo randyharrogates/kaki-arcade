@@ -55,3 +55,26 @@ it.each([3,8])('reveals the annex floor and removes the seal after discovery on 
   clearQueue(models);draw({...arena,secretOpenedAt:10},20);expect(floor()).toBe(true);expect(stamp()).toBe(true);
   clearQueue(models);draw({...arena,secretOpenedAt:10,secretFound:true},30);expect(floor()).toBe(true);expect(stamp()).toBe(false);
 });
+
+it.each([3,8])('cuts away the upper-room slats only in the crew view containing the lower mover on job %i',id=>{
+  const stage=getStage(id),models:Queue=new Map();
+  const draw=makeStageFixtures(new Map(),models,stage);
+  const arena=initLift([{id:'p',seat:1,name:'Mover',colour:'seat-1'}],{stage:id},false,null).arenas[0];
+  const cargo=arena?.items.find(i=>i.signature),worker=arena?.movers[0];
+  if(!arena || !cargo || !worker) throw Error('Missing gallery scene');
+  const count=(z:number)=>{
+    const position={...worker,x:cargo.x-.65,y:cargo.y+.65,z};
+    clearQueue(models);
+    draw({...arena,movers:[position]},30);
+    const batch=models.get('block');
+    if(!batch) throw Error('No visible gallery');
+    let slats=0;
+    for(let i=0;i<batch.count;i++)
+      if(Math.abs((batch.data[i*20+14]??0)-(cargo.z-.045))<.001) slats++;
+    return slats;
+  };
+  const full=count(cargo.z),cut=count(0);
+  expect(cut).toBeGreaterThan(0);
+  expect(cut).toBeLessThan(full);
+  expect(count(cargo.z)).toBe(full);
+});

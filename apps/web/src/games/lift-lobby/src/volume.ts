@@ -1,5 +1,6 @@
 import { solidFloorPieces } from './fall-sites';
 import { crossingFor, crossingLintel } from './timed-crossings';
+import { onGalleryStair, upperStorey } from './upper-storey';
 import { stairHeight } from './stairs';
 import { workshopSolids } from './workshop-solids';
 import { bodyOf, inside, overlaps } from './geometry';
@@ -37,6 +38,20 @@ export function obstacles(stage: Stage) {
   const crossing=crossingFor(stage);
   if(crossing) solids.push(crossingLintel(crossing));
   solids.push(...workshopSolids(stage));
+  const gallery=upperStorey(stage);
+  if(gallery) {
+    const r=gallery.room;
+    for(const x of [.12,r.w-.12]) for(const y of [.12,r.h-.12])
+      solids.push({x:r.x+x,y:r.y+y,w:.138,h:.138,z:0,height:gallery.rise,angle:0});
+    for(const height of [.32,.72]) {
+      solids.push({x:r.x+r.w/2,y:r.y+.09,w:r.w-.18,h:.068,z:gallery.rise+height-.034,height:.068,angle:0},
+        {x:r.x+.09,y:r.y+r.h/2,w:.068,h:r.h-.18,z:gallery.rise+height-.034,height:.068,angle:0});
+    }
+    const postal=stage.id===3;
+    // Sorting pigeonholes or the suspended prompt-side lighting rack.
+    solids.push({x:r.x+(postal?1.95:2.25),y:r.y+.18,w:postal?3.12:3.8,h:.38,
+      z:gallery.rise+(postal?0:.3),height:postal?1.08:.46,angle:0});
+  }
   stageSolids.set(stage,solids);
   return solids;
 }
@@ -45,10 +60,21 @@ export function groundAt(p:Point,truck:Rect) {
   return DECK_HEIGHT*Math.max(0,1-outside/.35);
 }
 
-export function floorHeight(p: Point, stage: Stage) {
-  return Math.max(groundAt(p,stage.truck),stairHeight(p,stage));
+export function floorHeight(p: Point & {z?:number}, stage: Stage, fromZ=p.z??0) {
+  return Math.max(groundAt(p,stage.truck),stairHeight(p,stage,fromZ));
 }
 
+/** The open gallery is above ground movers. Catch rising throws on its
+    underside. Carriers coming up the adjoining stair already follow its pitch. */
+export function gallerySlab(stage:Stage):Solid|undefined {
+  const storey=upperStorey(stage);
+  return storey ? {...bodyOf(storey.room),z:storey.rise-.18,height:.18} : undefined;
+}
+export function galleryCeiling(body:Solid,stage:Stage) {
+  const slab=gallerySlab(stage);
+  if(!slab || onGalleryStair(body,stage)) return;
+  return intersects(body,slab) ? slab : undefined;
+}
 function axes(s:Solid): [Vec3,Vec3,Vec3] {
   const c=Math.cos(s.angle), d=Math.sin(s.angle);
   const p=Math.cos(s.pitch??0), q=Math.sin(s.pitch??0), r=Math.cos(s.roll??0), t=Math.sin(s.roll??0);
