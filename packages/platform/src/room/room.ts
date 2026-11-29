@@ -334,7 +334,7 @@ function apply(state: RoomState, input: unknown, time: number,
         || p.deviceId === identity?.deviceId));
     if (existing) {
       if (event.type === 'resume' && event.seatToken !== existing.seatToken &&
-          !(own && event.seatToken === own.seatKey)) return finish('seat-expired');
+          event.seatToken !== own?.seatKey) return finish('seat-expired');
       if (event.type === 'join' && existing.connectionId === identity?.connectionId) {
         notice(existing, false, true);
         return finish();
