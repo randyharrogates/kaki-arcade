@@ -48,6 +48,10 @@ export default async function fourCrews(h) {
   assert.equal(await game.locator('.ll-report:visible').count(),4);
   await assertQuadRoomCodeClear(h.host);
   await h.shot('four-receipts');
+  await h.host.setViewportSize({width:1280,height:720});
+  await assertQuadRoomCodeClear(h.host);
+  await h.shot('four-receipts-720p');
+  await h.host.setViewportSize({width:1920,height:1080});
   const results=h.host.getByRole('main',{name:'Results',exact:true});
   await remotePress(h,phone,'Circle',()=>results.isVisible(),'Advance to four crew results',{expect:'group'});
   const ranks=results.locator('.results-ranking > li[data-team]');
