@@ -119,9 +119,10 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       const {z,mode,opacity}=loadPose(arena,item,tick);
       if(opacity<=0) continue;
       const transform={...item,z};
-      add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
+      const model=item.signature ? 'venue-cargo-'+String(job.id) : 'furniture-'+item.kind;
+      add(solid,model,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
-      props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
+      if(!item.signature) props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
       if(mode==='dolly') {
         const offset=dollyOffset(arena,item,tick,reduced);
         const floor=groundAt(item,job.truck);

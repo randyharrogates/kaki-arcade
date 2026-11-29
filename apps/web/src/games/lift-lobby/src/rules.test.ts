@@ -131,3 +131,19 @@ describe('Lift Lobby moving jobs',()=>{
     expect(expired.over).toBe(true);expect(expired.remaining).toBe(0);
   });
 });
+
+it('only counts fruit crates toward the Pasar loading-order challenge',()=>{
+  for(const fruitRemaining of [false,true]) {
+    const state=arenaAt(4,8), arena=first(state.arenas);
+    const chiller=first(arena.items.filter(load=>load.kind==='chiller'));
+    const crates=arena.items.filter(load=>load.kind==='crate');
+    const tiffin=crates.find(load=>load.signature) ?? first(crates);
+    for(const crate of crates) crate.delivered=crate!==tiffin && !fruitRemaining;
+    tiffin.signature=true;
+    const truck=first(STAGES.filter(stage=>stage.id===4)).truck;
+    chiller.x=truck.x+truck.w/2;chiller.y=truck.y+truck.h/2;
+    const next=first(step(state).arenas);
+    expect(next.items[chiller.id]?.delivered).toBe(true);
+    expect(next.challengeMet).toBe(!fruitRemaining);
+  }
+});

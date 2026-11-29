@@ -5,7 +5,8 @@ import { clientRectToBoard } from '@kaki/ui';
 import type { MountedHostScreen, ScreenProps } from '../../../session-adapter';
 import { eventsOf } from '../src/feedback';
 import { medalTimes } from '../src/rules';
-import { FURNITURE, getStage } from '../src/stages';
+import { cargoName } from '../src/venue-cargo';
+import { getStage } from '../src/stages';
 import type { Arena, LiftView } from '../src/types';
 import { playLiftAudio } from './audio';
 import { art, prepareArt } from './artwork';
@@ -71,7 +72,7 @@ export const LiftScreen: MountedHostScreen = {
           .map(rect => clientRectToBoard(rect,current.width,current.height));
       });
     }
-    function buildPanel(arena:Arena, split: boolean) {
+    function buildPanel(arena:Arena, split: boolean, stage:number) {
       const team=arena.team;
       const panel = node('article','ll-arena');
       panel.dataset.team = String(team);
@@ -87,8 +88,12 @@ export const LiftScreen: MountedHostScreen = {
         const row=node('span','ll-cargo');
         row.dataset.item=String(item.id);
         const icon=node('i','ll-cargo-icon');
+        if(item.signature) {
+          icon.classList.add('ll-venue-cargo-icon');
+          icon.style.backgroundPosition=String((stage-1)*100/7)+'% center';
+        }
         icon.style.setProperty('--ll-cell-row',String(art.furnitureRows[item.kind]));
-        row.append(icon,node('span','ll-cargo-name',FURNITURE[item.kind].name),node('b','ll-loaded','Loaded'));
+        row.append(icon,node('span','ll-cargo-name',cargoName(item,stage)),node('b','ll-loaded','Loaded'));
         manifest.append(row);
         return row;
       });
@@ -203,13 +208,13 @@ export const LiftScreen: MountedHostScreen = {
         if(p.report.hidden===showReport) p.report.hidden=!showReport;
         if (!p.report.hidden) {
           setText(p.heading,a.medal ? a.medal+' medal' : v.remaining===0?'Time’s up':'Race finished');
-          const receipt=receiptCargo(a);
+          const receipt=receiptCargo(a,v.stage);
           p.stamp.hidden=!receipt.record;
           setText(p.list,receipt.label+' · '+receipt.list);
           const delivered=eventsOf(a).filter(e=>e.kind==='delivery' && e.tick===v.tick && e.item!==null)
             .map(e=>a.items.find(item=>item.id===e.item)).filter(item=>item!==undefined);
           p.lastLoad.hidden=!delivered.length;
-          if(delivered.length) setText(p.lastLoad,delivered.map(item=>FURNITURE[item.kind].name).join(' · ')+'  ✓ Loaded');
+          if(delivered.length) setText(p.lastLoad,delivered.map(item=>cargoName(item,v.stage)).join(' · ')+'  ✓ Loaded');
           p.detail.textContent = 'Delivered ' + String(a.delivered) + ' of ' + String(a.total);
           const elapsed = a.finishTick ?? v.tick;
           p.report.dataset.medal = a.medal ?? '';
@@ -238,11 +243,12 @@ export const LiftScreen: MountedHostScreen = {
       setText(title,stage.name);
       for (const p of panels) p.draw?.dispose();
       boards.replaceChildren();
-      panels = v.arenas.map(a => buildPanel(a,v.mode === 'versus'));
+      panels = v.arenas.map(a => buildPanel(a,v.mode === 'versus',v.stage));
       paint(opts);
       const images = await prepareArt(v.stage);
       if (version !== request) return;
       for (const [i,p] of panels.entries()) {
+        p.panel.style.setProperty('--ll-venue-sheet','url('+images.venueCargo.src+')');
         p.hero.src = images.receipt.src;
         p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
         p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections));
