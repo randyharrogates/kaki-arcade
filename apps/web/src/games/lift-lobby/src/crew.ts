@@ -23,16 +23,11 @@ export function crewLayout(picks: CrewPick[], own: CrewPick): ControllerLayout {
   const existing = seats.get(own.id);
   if (existing) return existing;
   const holder = picks.find(p => p.choice === own.cursor && p.id !== own.id);
-  const title = own.choice !== null ? (CREW[own.choice] ?? 'Mover') + ' ready · Tap to change' :
-    holder ? 'Taken by P' + String(holder.seat) : 'Choose your mover';
+  const name = CREW[own.cursor] ?? 'Mover';
+  const title = holder ? name + ' · Taken by P' + String(holder.seat) :
+    own.choice === own.cursor ? name + ' ready' : name + ' · Press ○ to choose';
   const layout: ControllerLayout = { revision: 0, controls: [
     { kind: 'text', id: 'header-heading', text: title },
-    { kind: 'grid', id: 'crew-pick', rows: 2, cols: 4, cells: CREW.map((name, i) => {
-      const owner = picks.find(p => p.choice === i);
-      return { label: name, image: portraitId(i), focus: own.cursor === i,
-        ...(owner ? { state: owner.id === own.id ? 'selected' as const : 'disabled' as const,
-          badge: { colour: ('seat-' + String(owner.seat)) as Mover['colour'], text: 'P' + String(owner.seat), tick: true } } : {}) };
-    }) },
     { kind: 'stick', id: 'browse' },
     { kind: 'button', id: 'take', button: 'face-right', label: 'Choose' },
   ] };

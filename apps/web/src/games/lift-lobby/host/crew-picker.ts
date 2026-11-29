@@ -46,13 +46,15 @@ export function crewBoard() {
   });
   const guidance = document.createElement('p');
   guidance.className = 'll-pick-help';
-  guidance.textContent = 'Keyboard: arrows + E  ·  Gamepad: stick + ○';
+  const padHelp = 'Move the stick to browse · Press ○ to choose';
+  guidance.textContent = padHelp;
   el.append(title,status,strip,guidance);
   el.hidden = true;
   let previous = '';
   let lastPicks:LiftView['crew'];
   function paint(view: LiftView, localSeat: boolean):Mover[] {
-    if(guidance.hidden===localSeat) guidance.hidden=!localSeat;
+    const help = localSeat ? padHelp + ' · Keyboard: arrows + E' : padHelp;
+    if (guidance.textContent !== help) guidance.textContent = help;
     const picks = view.crew;
     if(el.hidden===Boolean(picks)) el.hidden=!picks;
     if (!picks) {

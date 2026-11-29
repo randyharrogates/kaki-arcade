@@ -1,3 +1,4 @@
+import { browseLiftCrew, confirmLiftCrew } from '../../tools/uat/lift-crew.js';
 import assert from 'node:assert/strict';
 import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
 import { pickGame, tvAction } from '../../tools/uat/tv-select.js';
@@ -18,8 +19,8 @@ export default async function crewPlaytest(h) {
   const portraitsReady = (/** @type {import('playwright').Locator} */ images) => images.evaluateAll(nodes =>
     nodes.length === 8 && nodes.every(node => node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0));
   await h.until(() => portraitsReady(picker.locator('img')), { timeoutMs: 15000, label: 'Eight TV portraits loaded' });
-  await h.until(() => portraitsReady(first.locator('.ka-layout-content[data-kind="grid"] img')),
-    { timeoutMs: 15000, label: 'Eight phone portraits loaded' });
+  await first.locator('[data-part="browse"] .ka-stick').waitFor();
+  assert.equal(await first.locator('[data-kind="grid"] img').count(), 0);
   const initialSize = h.host.viewportSize();
   assert.ok(initialSize);
   for (const size of [{width:1280,height:720}, initialSize]) {
@@ -34,34 +35,26 @@ export default async function crewPlaytest(h) {
   await h.shot('your-phone-character-picker', first);
 
   const cat = picker.locator('[data-character-index="3"]');
-  const taps = await Promise.all([first, second].map(async phone => {
-    const target = phone.getByRole('button', { name: /community cat/i });
-    await target.waitFor();
-    const box = await target.boundingBox();
-    assert.ok(box);
-    return () => phone.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  }));
-  await Promise.all(taps.map(tap => tap()));
+  await Promise.all([browseLiftCrew(h, first, 1, 3), browseLiftCrew(h, second, 2, 3)]);
+  await Promise.all([confirmLiftCrew(first), confirmLiftCrew(second)]);
   await h.until(async () => ['1', '2'].includes(await cat.getAttribute('data-claimed-seat') ?? ''),
     { timeoutMs: 15000, label: 'Exactly one of the simultaneous claimants has the cat' });
   const winnerSeat = Number(await cat.getAttribute('data-claimed-seat'));
   const winner = winnerSeat === 1 ? first : second;
   const other = winnerSeat === 1 ? second : first;
   await h.reloadPhone(winner);
-  const ownCat = winner.getByRole('button', { name: /community cat/i });
-  await ownCat.waitFor();
-  await h.until(async () => await ownCat.getAttribute('aria-pressed') === 'true'
-    && await other.getByRole('button', { name: /community cat/i }).isDisabled(),
-    { timeoutMs: 15000, label: 'Reconnected owner and competing phone agree on the cat' });
+  await winner.getByText('Community cat ready', {exact:true}).waitFor();
+  await other.getByText('Community cat · Taken by P' + String(winnerSeat), {exact:true}).waitFor();
   await h.until(async () => await cat.getAttribute('data-claimed-seat') === String(winnerSeat),
     { timeoutMs: 15000, label: 'The returning mover keeps the cat' });
-  const remaining = ['Water monitor', 'Myna', 'Wild boar', 'Macaque', 'Pangolin', 'Hornbill', 'Otter'];
+  const remaining = [7, 6, 5, 4, 2, 1, 0];
   const pages = [other, ...phones.slice(2)];
   for (const [i, phone] of pages.entries()) {
     const species = remaining[i];
-    assert.ok(species);
+    assert.ok(species !== undefined);
     if (i === 6) await h.shot('seven-claimed-movers');
-    await phone.getByRole('button', { name: new RegExp(species, 'i') }).click();
+    await browseLiftCrew(h, phone, i === 0 ? 3 - winnerSeat : i + 2, species);
+    await confirmLiftCrew(phone);
   }
   await picker.waitFor({ state: 'hidden' });
   const view = h.host.locator('.ll-game:visible').last();
