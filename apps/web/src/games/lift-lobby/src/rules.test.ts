@@ -72,6 +72,25 @@ describe('Lift Lobby moving jobs',()=>{
     expect(first(dropped.arenas).items[sofa.id]?.x).toBeGreaterThan(carried?.x??Infinity);
     expect(first(step(dropped).arenas).movers[1]?.connected).toBe(true);
   });
+  it('moves a sofa over twice as far per tick with two coordinated movers as on the solo dolly',()=>{
+    function distance(crew:number) {
+      const state=arenaAt(1,crew),arena=first(state.arenas);
+      const sofa=arena.items.find(item=>item.kind==='sofa');
+      if (!sofa) throw Error('Missing sofa');
+      const inputs: [string,ReturnType<typeof frame>][]=[];
+      for (const [i,mover] of arena.movers.entries()) {
+        mover.x=sofa.x+(i===0?-1:1)*(sofa.w/2+.35);
+        mover.y=sofa.y;
+        inputs.push([mover.id,frame(1,0,grip)]);
+      }
+      const next=first(step(state,inputs).arenas).items[sofa.id];
+      expect(next?.holders).toHaveLength(crew);
+      return (next?.x??sofa.x)-sofa.x;
+    }
+    const solo=distance(1);
+    expect(solo).toBeGreaterThan(0);
+    expect(distance(2)).toBeGreaterThan(2*solo);
+  });
   it('grips, throws and catches a light item',()=>{
     let state=arenaAt(); const a=first(state.arenas),item=first(a.items),m=first(a.movers);
     m.x=item.x-item.w/2-.35;m.y=item.y;
@@ -116,7 +135,7 @@ describe('Lift Lobby moving jobs',()=>{
     expect(done.arenas.map(a=>a.finishTick)).toEqual([1,1]);
     expect(liftLobby.results(done).teams?.map(t=>t.place)).toEqual([1,1]);
     const record=liftProgress(done);expect(validLiftRecord(record)).toBe(true);
-    expect(record['v2:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
+    expect(record['v3:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
     const replay=structuredClone(done);replay.previous=record;
     for(const arena of replay.arenas){arena.finishTick=50;arena.challengeMet=false;}
     expect(liftProgress(replay)).toBe(record);
@@ -168,7 +187,7 @@ it.each([9,10])('tracks the signature delivery order for job %i and saves its re
     expect(state.over).toBe(true);
     const saved=liftProgress(state);
     expect(validLiftRecord(saved)).toBe(true);
-    expect(saved['v2:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
+    expect(saved['v3:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
   }
 });
 
