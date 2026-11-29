@@ -44,9 +44,10 @@ it('projects height onto screen and depth and changes the visible sides after or
 
 it('renders each pane at its displayed physical resolution and retains the full and lower detail caps',()=>{
   expect(roomRasterWidth(933,525,1,false)).toBe(944);
-  expect(roomRasterWidth(933,525,2,false)).toBe(1600);
-  expect(roomRasterWidth(1920,1080,1,false)).toBe(1600);
+  expect(roomRasterWidth(933,525,2,false)).toBe(1872);
+  expect(roomRasterWidth(1920,1080,1,false)).toBe(1920);
+  expect(roomRasterWidth(3840,2160,1,false)).toBe(1920);
   expect(roomRasterWidth(933,525,1,true)).toBe(800);
   expect(roomRasterWidth(1400,360,1,false)).toBe(640);
-  expect(roomRasterWidth(0,0,1,false)).toBe(1600);
+  expect(roomRasterWidth(0,0,1,false)).toBe(1920);
 });

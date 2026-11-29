@@ -3,7 +3,7 @@ import {advanceLift,initLift} from '../src/rules';
 import {gripPoint3D,signal} from '../src/feedback';
 import {makeMotion} from './motion';
 import {crewEffect} from './audio';
-import {dollyOffset,openEnd,returningSeatScale} from './carry-cues';
+import {cargoCorners,dollyOffset,openEnd,returningSeatScale} from './carry-cues';
 import {earlyCatch,handoff} from '../../../../../../tools/lift-lobby/handoff';
 import {rehearsal} from '../../../../../../tools/lift-lobby/first-flat';
 
@@ -94,4 +94,16 @@ it('keeps a missed throw in the air when the receiver reaches early using real c
   const a=required(missed.at(-1)?.arenas[0]);
   expect(a.movers[1]?.holding).toBeNull();expect(a.items[0]?.z).toBeGreaterThan(.65);
   expect(a.events.findLast(e=>e.kind==='miss')?.mover).toBe('p2');
+});
+
+it('marks free cargo and removes the cue during a lift, throw, stage lock or delivery',()=>{
+  const arena=required(room().arenas[0]);
+  for(const item of arena.items) {
+    expect(cargoCorners(item,false)).toBe(true);
+    expect(cargoCorners(item,true)).toBe(false);
+    expect(cargoCorners({...item,holders:['a']},false)).toBe(false);
+    expect(cargoCorners({...item,lowering:{remaining:1,releasing:['a']}},false)).toBe(false);
+    expect(cargoCorners({...item,vz:.1},false)).toBe(false);
+    expect(cargoCorners({...item,delivered:true},false)).toBe(false);
+  }
 });
