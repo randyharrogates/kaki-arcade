@@ -150,3 +150,20 @@ it('fits a whole expanded job in its opening and tracks work on either side of t
     expect(Math.abs(u)).toBeLessThan(.90);expect(Math.abs(v)).toBeLessThan(.88);
   }
 });
+
+it('closes further on a pair in a quadrant and opens to keep both crew markers visible',()=>{
+  const arena=room(2);
+  const whole=settle(followCrew(false),arena);
+  const track=followCrew(false,undefined,true);
+  const close=settle(track,arena);
+  expect(close[0]).toBeGreaterThan((whole[0]??0)*1.15);
+  const [first,second]=arena.movers;
+  if(!first||!second) throw Error('Expected a pair of movers');
+  Object.assign(first,{x:.5,y:1});Object.assign(second,{x:18.5,y:12});
+  const wide=track(arena,321);
+  for(const m of arena.movers) for(const z of [0,2.08]) {
+    const [x,y]=screen(wide,m.x,m.y,z);
+    expect(Math.abs(x)).toBeLessThan(1);
+    expect(Math.abs(y)).toBeLessThan(1);
+  }
+});

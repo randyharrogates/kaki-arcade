@@ -52,7 +52,7 @@ export function roomRasterWidth(width:number,height:number,dpr:number,lower:bool
   return Math.min(cap,Math.max(16,Math.ceil(displayed/16)*16));
 }
 
-export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean,inspectionCamera?:typeof gameCamera) {
+export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean|'quadrant',inspectionCamera?:typeof gameCamera) {
   const camera=inspectionCamera??gameCamera;
   canvas.width=lower ? 800 : 1600; canvas.height=lower ? 450 : 900;
   function resize() {
@@ -70,7 +70,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   const field=job.field,sunView=stageSun(field),stageMesh='stage-'+String(job.id);
   const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
-  let reduced=preference.matches,motion=makeMotion(reduced),follow=followCrew(reduced,field);
+  let reduced=preference.matches,motion=makeMotion(reduced),follow=followCrew(reduced,field,split==='quadrant');
   const props=makePropMotion(job);
   const footwork=makeFootwork(()=>preference.matches,lower);
   let gpu=device(gl,assets.meshes,lower,sunView);
@@ -84,7 +84,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     if(latest) draw(latest,latestTick);
   }
   function changedMotion() {
-    reduced=preference.matches;motion=makeMotion(reduced);follow=followCrew(reduced,field);
+    reduced=preference.matches;motion=makeMotion(reduced);follow=followCrew(reduced,field,split==='quadrant');
     previous=undefined;
     if(latest) draw(latest,latestTick);
   }

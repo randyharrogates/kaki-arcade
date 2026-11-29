@@ -131,3 +131,41 @@
 .ll-receipt-loaded:not([hidden]) { display:inline-block; padding:.15cqw .4cqw; border:.1cqw solid var(--ka-ink); font:700 clamp(11px,.95cqw,20px)/1.15 var(--ka-font-mono); }
 
 .ll-venue-cargo-icon { background-image:var(--ll-venue-sheet); }
+
+.ll-race-seats { display:none; }
+.ll-game[data-lift-mode=versus] .ll-arena[data-team],
+.ll-game[data-lift-mode=versus] .ll-arena[data-team] .ll-tally { border-color:var(--ll-team); }
+.ll-game[data-quad=true] .ll-boards {
+  display:grid; inset:11% 1% 6%; grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap:.65cqh .6cqw;
+}
+.ll-game[data-quad=true] .ll-arena[data-team] {
+  display:grid; grid-template:min-content minmax(0,1fr) / minmax(0,1fr) minmax(0,5.1fr);
+  align-content:stretch; align-items:start; padding:0; border-width:.30cqh; gap:0;
+}
+.ll-game[data-quad=true] .ll-room { grid-area:1 / 2 / 3; width:100%; height:100%; }
+.ll-game[data-quad=true] .ll-arena .ll-tally {
+  display:flex; grid-area:1 / 1; flex-direction:column; align-items:flex-start; align-self:start;
+  justify-self:stretch; margin:0; padding:.8cqh .5cqw; gap:.38cqh;
+  border:0; border-left:.34cqw solid var(--ll-team); border-radius:0; box-shadow:none;
+}
+.ll-game[data-quad=true] .ll-crew { font-size:clamp(12px,1.04cqw,21px); line-height:1.1; letter-spacing:.015em; }
+.ll-game[data-quad=true] .ll-count { font-size:clamp(18px,1.65cqw,36px); }
+.ll-game[data-quad=true] .ll-race-seats { display:block; font:600 clamp(11px,.89cqw,20px)/1.18 var(--ka-font-mono); }
+.ll-game[data-quad=true] :is(.ll-parcel,.ll-challenge) { display:none; }
+.ll-game[data-quad=true] .ll-manifest { display:grid; grid-area:2 / 1; padding:.6cqh .55cqw; gap:.4cqh; }
+.ll-game[data-quad=true] .ll-remaining { font-size:clamp(10px,.83cqw,18px); }
+.ll-game[data-quad=true] .ll-cargo { line-height:1.12; flex-wrap:wrap; font-size:clamp(11px,.93cqw,18px); }
+.ll-game[data-quad=true] .ll-cargo-name { max-width:100%; }
+.ll-game[data-quad=true] .ll-cargo-icon { width:2.65cqw; height:2.65cqw; }
+.ll-game[data-quad=true] .ll-final-claims { left:18%; right:1%; top:auto; bottom:1%; }
+.ll-game[data-quad=true] .ll-claim-ticket { max-width:48%; }
+.ll-game[data-quad=true][data-finished=true] .ll-arena[data-team] {
+  grid-template:minmax(0,1fr) / minmax(0,.85fr) minmax(0,1.15fr); align-items:center; padding:.4cqw; gap:.5cqw;
+}
+.ll-game[data-quad=true][data-finished=true] .ll-arena :is(.ll-tally,.ll-manifest,.ll-challenge) { display:none; }
+.ll-game[data-quad=true][data-finished=true] .ll-arena :is(.ll-room,.ll-lorry) { grid-area:1 / 1; width:100%; height:100%; object-fit:contain; }
+.ll-game[data-quad=true][data-finished=true] .ll-report { grid-area:1 / 2; padding:.5cqw .8cqw; transform:none; min-width:0; }
+.ll-game[data-quad=true][data-finished=true] .ll-outcome { margin:.15cqh 0; font-size:1.85cqw; }
+.ll-game[data-quad=true] .ll-metrics { margin:.35cqh 0 0; font-size:clamp(12px,1.02cqw,23px); }
+.ll-game[data-quad=true] :is(.ll-key,.ll-value) { padding:.15cqh 0; }
+.ll-game[data-quad=true] :is(.ll-detail,.ll-receipt-cargo) { font-size:clamp(11px,.98cqw,22px); }
