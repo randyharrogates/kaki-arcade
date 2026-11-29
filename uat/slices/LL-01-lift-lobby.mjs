@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import stages from '../../apps/web/src/games/lift-lobby/src/stages.json' with {type:'json'};
 import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
 import { selectLiftCrew } from '../../tools/uat/lift-crew.js';
 import { writeFile } from 'node:fs/promises';
@@ -115,8 +116,7 @@ export default async function liftLobby(h) {
     await h.host.getByRole('dialog',{name:'Paused'}).getByRole('button',{name:'Back to game setup'}).click();
     await settingRow(h,'Job').waitFor();
   };
-  const jobs = ['1. First Flat', '2. Shophouse Shuffle', '3. Lift Lobby Jam','4. Pasar Packdown',
-    '5. Office Hours','6. Wedding Clear-Out','7. Rain at the Depot','8. The Last Lorry'];
+  const jobs = stages.map(stage=>String(stage.id)+'. '+stage.name);
   for (const [i,job] of jobs.entries()) {
     if (i === 0) continue;
     await backToSetup();

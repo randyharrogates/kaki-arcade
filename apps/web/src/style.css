@@ -373,7 +373,7 @@ body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .setti
 .ll-job-board { margin:0; height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:var(--ka-space-8); }
 .ll-job-board figcaption { font-family:var(--ka-font-display); font-size:var(--ka-type-55); line-height:1; }
 .ll-job-board p { margin:0; font-size:var(--ka-type-21); }
-.ll-job-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--ka-space-8); margin:0; padding:var(--ka-space-5); list-style:none; }
+.ll-job-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--ka-space-8); margin:0; padding:var(--ka-space-5); list-style:none; }
 .ll-job-card { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--ka-panel-treatment),var(--ka-panel-from); border:var(--ka-space-5) solid var(--ka-panel-secondary); border-radius:var(--ka-radius-corner); overflow:hidden; }
 .ll-job-card[aria-current=true] { border-color:var(--ka-focus, var(--ka-ink)); }
 .ll-job-card[aria-current=true] span { background:var(--ka-ink); color:var(--ka-panel-from); }

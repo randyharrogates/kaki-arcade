@@ -11,6 +11,8 @@ import {once} from 'node:events';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 
+import jobs from '../../apps/web/src/games/lift-lobby/src/stages.json' with {type:'json'};
+
 interface Studio {photograph(id:number,portrait:boolean):Promise<void>}
 
 const root=process.cwd(), destination=process.argv[2];
@@ -53,7 +55,7 @@ const child=spawn(process.execPath,[vite,'build',scratch,'--outDir',join(scratch
 if ((await once(child,'close'))[0]!==0) throw new Error('Stage photograph build failed');
 const browser=await chromium.launch({channel:'chrome'});
 try {
-  for(let id=1;id<=8;id++) for(const portrait of [false,true]) {
+  for(const {id} of jobs) for(const portrait of [false,true]) {
     const page=await browser.newPage({viewport:{width:1600,height:900}});
     try {
       await page.route('http://photo.local/**',async route=>{

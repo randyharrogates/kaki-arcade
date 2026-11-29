@@ -56,19 +56,21 @@ if mode in ('all', 'stages', 'crew-photos'):
         save(illustration, 'lorry-receipt.webp', 87)
 
 if mode == 'campaign':
-    for number in range(1,9):
+    jobs = json.loads((ART.parents[1] / 'src/stages.json').read_text())
+    for job in jobs:
+        number = job['id']
         with Image.open(scratch / f'stage-{number}.png') as image:
             save(image, f'stage-{number}.webp', 88)
             save(image.resize((800,450),Image.Resampling.LANCZOS), f'stage-{number}-half.webp', 83)
             save(image.resize((540,304),Image.Resampling.LANCZOS), f'thumb-{number}.webp', 86)
 
-    jobs = json.loads((ART.parents[1] / 'src/stages.json').read_text())
+
     # These boards sample the same live photographs that go into the stage selector.
     # Use Pillow's bundled scalable font so export works on a non-Mac build machine.
     heading = ImageFont.load_default(size=26)
     label = ImageFont.load_default(size=17)
-    for mode, title in [('stage','The eight moving jobs'), ('workshop','A workshop in every neighbourhood')]:
-        board = Image.new('RGB',(1440,890),'#FAF3E3')
+    for mode, title in [('stage','The moving jobs'), ('workshop','A workshop in every neighbourhood')]:
+        board = Image.new('RGB',(1440, 100 + 394 * ((len(jobs) + 3) // 4)),'#FAF3E3')
         draw = ImageDraw.Draw(board)
         draw.text((30,19),title,font=heading,fill='#303B39')
         for i,job in enumerate(jobs):
