@@ -14,7 +14,8 @@ it.each(STAGES)('paints the same travelling and stopped obstacle players collide
   expect(scenery.get('route-block')?.count).toBeGreaterThan(4);
   expect(scenery.has('block')).toBe(false);
   const tick=Math.round(route.period*.4), expected=trafficBody(route,tick);
-  for(const [view,time] of [[arena,tick],[{...arena,traffic:[{stoppedAt:tick,delay:0}]},tick+45]] as const) {
+  const stopped={...arena,traffic:[{stoppedAt:tick,delay:0}]};
+  for(const [view,time] of [[arena,tick],[stopped,tick+45]] as const) {
     clearQueue(models);
     draw(view,time);
     const deck=models.get('block');
