@@ -54,8 +54,8 @@ export function nextTraffic(arena:Arena,stage:Stage,tick:number) {
   for(const [i,track] of tracks.entries()) {
     const timing=arena.traffic?.[i];
     const next=trafficBody(track,trafficClock(arena,i,tick-1)+1);
-    const occupied=arena.movers.some(m=>intersects(next,{...m,w:.54,h:.54,angle:0}))
-      || arena.items.some(load=>!load.delivered && intersects(next,load));
+    const occupied=arena.movers.some(m=>!m.fall && intersects(next,{...m,w:.54,h:.54,angle:0}))
+      || arena.items.some(load=>!load.delivered && !load.fall && intersects(next,load));
     if(occupied===(timing?.stoppedAt!==undefined)) continue;
     result ??= arena.traffic ? [...arena.traffic] : tracks.map(()=>null);
     result[i]=occupied ? {delay:timing?.delay??0,stoppedAt:tick-1}

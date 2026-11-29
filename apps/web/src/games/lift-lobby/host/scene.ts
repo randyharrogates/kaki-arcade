@@ -134,7 +134,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       add(solid,model,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
       const locked=job.id===6 && item.kind==='piano' && arena.items.some(i=>i.kind==='table'&&!i.delivered);
-      if(cargoCorners(item,locked)) {
+      if(!item.fall && cargoCorners(item,locked)) {
         // Keep the floor marks below the furniture. The dark backing holds their shape
         // on pale venue floors and all four corners read from either side of the room.
         for(const sx of [-1,1]) for(const sy of [-1,1]) {
@@ -148,7 +148,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
           }
         }
       }
-      if(!item.signature) props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
+      if(!item.signature) props.cargo(solid,arena,item,transform,tick,reduced,opacity,!item.fall && (mode==='floor'||mode==='waiting'));
       if(mode==='dolly') {
         const offset=dollyOffset(arena,item,tick,reduced);
         const floor=floorHeight(item,job);
@@ -159,7 +159,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         for(const x of [-1,1]) for(const y of [-1,1])
           add(solid,'round',pose(dolly(x*item.w*.29,y*item.h*.54,.085),item.angle,0,0,.085,.055,.085),dark);
       }
-      if(!item.delivered && FURNITURE[item.kind].heavy && !locked) for(const end of [-1,1]) {
+      if(!item.fall && !item.delivered && FURNITURE[item.kind].heavy && !locked) for(const end of [-1,1]) {
         const x=end*item.w/2;
         line(at(x,-.16,.52),at(x,.16,.52),.040,dark);
         line(at(x+end*.025,-.115,.532),at(x+end*.025,.115,.532),.022,paper);
@@ -190,7 +190,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     const markerZoom=inspectionCamera?1:Math.max(1,(gameCamera.matrix[0]??1)/(view[0]??1));
     for(const mover of arena.movers) {
       const rig=motion(arena,mover,tick,job.id),index=crewIndex(mover),yaw=rig.angle-Math.PI/2;
-      const lean=footwork.update(arena,mover,rig,tick,yaw);
+      const lean=mover.fall ? {pitch:0,roll:0} : footwork.update(arena,mover,rig,tick,yaw);
       add(solid,'trunk-'+String(index),pose(rig.center,yaw+(rig.torsoTurn??0),lean.pitch,lean.roll));
       for (const side of [0,1] as const) {
         const leg=rig.legs[side],arm=rig.arms[side];
@@ -202,7 +202,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       const rejoined='rejoinedAt' in mover && typeof mover.rejoinedAt==='number' ? mover.rejoinedAt : undefined;
       const markerRadius=(split ? .25 : .19)*markerZoom;
       const scale=returningSeatScale(rejoined,mover.connected,tick,reduced);
-      marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,markerRadius*scale,mover.connected,camera);
+      marker(labels,{...rig.center,z:mover.fall?Math.max(.42,rig.center.z+2.05):rig.center.z+2.05},mover.seat,markerRadius*scale,mover.connected,camera);
     }
     footwork.draw(tick,p=>{add(effects,'round',pose(p,0,0,0,p.radius,p.radius*.78,p.radius*.63),paper,false,p.opacity);});
     props.fixtures(solid,arena,tick,reduced);
