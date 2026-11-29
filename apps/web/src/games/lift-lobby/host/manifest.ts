@@ -26,7 +26,8 @@ export function cargoState(arena:Arena,tick:number) {
   for(const e of eventsOf(arena)) if(e.kind==='delivery' && e.item!==null && e.tick<=tick && tick-e.tick<stampTicks) {
     stamped.add(e.item);nextChange=Math.min(nextChange,e.tick+stampTicks);
   }
-  return {opening,stamped,nextChange};
+  const relayStamped = arena.relayStampTick !== undefined && tick >= arena.relayStampTick && tick - arena.relayStampTick < stampTicks;
+  return {opening,stamped,nextChange,relayStamped};
 }
 export function receiptCargo(arena:Arena,stage:number) {
   const cleared=arena.finishTick!==null;

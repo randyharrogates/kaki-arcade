@@ -36,6 +36,7 @@ function startFall(entity:Entity,previous:Point,hazard:FallHazard,tick:number) {
 function releaseLoad(arena:Arena,load:Load) {
   for (const mover of arena.movers) if(mover.holding===load.id) mover.holding=null;
   load.holders=[];load.vx=load.vy=load.vz=0;
+  delete load.pass;
   delete load.snag;
   delete load.lowering;
 }
