@@ -231,13 +231,13 @@ export function playLiftAudio(previous: LiftView | null, next: LiftView, sound: 
   else if (Math.ceil(next.remaining) < Math.ceil(previous.remaining) && next.remaining > 0 && next.remaining <= 5) {
     sound.play(liftEffect('warning'),'effects');
   }
-  for (const arena of next.arenas) {
+  for (const [pane,arena] of next.arenas.entries()) {
     const before = previous.arenas.find(a => a.team === arena.team);
     if (!before) continue;
     const effect = crewEffect(before,arena,previous.tick,next);
     if (effect) {
       const local=effect.contactPan??0;
-      const side=next.arenas.length===1 ? local : (arena.team===0 ? -1 : 1)+local*.35;
+      const side=next.arenas.length===1 ? local : (pane%2===0 ? -1 : 1)+local*.35;
       sound.play(liftEffect(effect.cue,side,effect.material,effect.afterLower),'effects');
     }
   }

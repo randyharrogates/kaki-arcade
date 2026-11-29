@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
-import { startLastLorry } from '../slices/LL-07-manifest-clearance.mjs';
+import { startMovingJob } from '../slices/LL-07-manifest-clearance.mjs';
 import { stick } from '../slices/T-17-one-level.mjs';
 
-/** @param {boolean} versus @returns {import('../../tools/perf/browser.ts').Scenario} */
-export function lastLorryRound(versus) {
+/** @param {boolean} versus @param {boolean} [quad] @returns {import('../../tools/perf/browser.ts').Scenario} */
+export function lastLorryRound(versus,quad=false) {
   return {
-    name: versus ? 'lift-lobby-versus' : 'lift-lobby-coop', busiestRound:true,
+    name: quad ? 'lift-lobby-four-crews' : versus ? 'lift-lobby-versus' : 'lift-lobby-coop', busiestRound:true,
     inputReason:'Measures host frames during eight-player movement.',
     async run(h, capture) {
       assert.equal(h.maxPhones, 8);
-      const phones = await startLastLorry(h, versus, false);
+      const phones = await startMovingJob(h, versus, false, 8, quad?4:2);
       const rooms = h.host.locator('.ll-arena canvas[data-lift-renderer="webgl2"]');
       await h.until(() => rooms.evaluateAll((canvases,n) => canvases.length===n && canvases.every(node =>
-        node instanceof HTMLCanvasElement && Number(node.dataset.liftTriangles)>0), versus ? 2 : 1), {
+        node instanceof HTMLCanvasElement && Number(node.dataset.liftTriangles)>0), quad ? 4 : versus ? 2 : 1), {
         label:'Live 3D Last Lorry',timeoutMs:30000,
       });
       await h.shot('eight-movers-depart');
