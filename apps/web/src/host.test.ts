@@ -1,4 +1,4 @@
-import { roomHasFestival, roomCostume, setFestivalPicking } from './festival-costumes';
+import { roomHasFestival, roomCostume } from './festival-costumes';
 import { firstInRoom } from './first-in-room';
 import type { HostSnapshotInput } from '@kaki/platform';
 import { createSessionAdapter } from './session-adapter';
@@ -85,7 +85,10 @@ describe('host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010)', () => {
     host.stop();
   });
   it('accepts a shared unlock from a seated guest on the active cook picker only', async () => {
-    const f = fixture(), host = f.make();
+    const f = fixture();
+    let picking = false;
+    f.deps.session = { start: () => Promise.resolve(), inGamePhase: (id, phase) => id === 'tabao-rush' && phase === 'pick' && picking };
+    const host = f.make();
     const names = ['Mei', 'Nur', 'Kavi', 'Jun', 'Sora', 'Rani', 'Yue', 'Mina'];
     const roster = Object.fromEntries(names.map((name, i) => [name, String(i + 1).repeat(64)]));
     let release!: (response: Response) => void;
@@ -103,7 +106,7 @@ describe('host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010)', () => {
       for (let i = 0; i < gameMetas.length && host.picker.focus !== 'tabao-rush'; i++) { f.advance(200); host.leaderInput('a', 'next'); }
       host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
       submit('b'); expect(fetch).not.toHaveBeenCalled();
-      setFestivalPicking(true);
+      picking = true;
       submit('unknown'); expect(fetch).not.toHaveBeenCalled();
       submit('a'); submit('a'); submit('b'); submit('c');
       expect(fetch).toHaveBeenCalledTimes(2);

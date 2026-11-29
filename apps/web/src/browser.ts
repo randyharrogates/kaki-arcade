@@ -99,6 +99,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
       prefetch: session.prefetch,
       setup: (id, teams, firstInRoom) => session.setup(id, teams, firstInRoom),
       allowsRunningJoin: teams => session.allowsRunningJoin(teams),
+      inGamePhase: (id, phase) => session.inGamePhase(id, phase),
       async start(id, room, settings, options) { links.setup(room, session.buffer); try { await session.start(id, room, settings, options); } catch (error) { if (!(error instanceof Error && error.message === 'Cancelled')) counts.add('error:host:load'); throw error; } },
       updateRoom(room) { links.updateRoom(room); session.updateRoom(room); },
       control: (id, message) => { links.control(id, message); }, dropped: id => { links.dropped(id); },

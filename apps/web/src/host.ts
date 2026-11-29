@@ -1,4 +1,4 @@
-import { enterFestivalRoom, festivalPicking, setFestivalPicking, unlockFestivalRoom } from './festival-costumes';
+import { enterFestivalRoom, unlockFestivalRoom } from './festival-costumes';
 import { actionRefusal } from './action-refusal';
 import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { AppSessionEvent } from './session-adapter';
@@ -51,7 +51,7 @@ export interface HostDependencies {
   mintToken(): string;
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
-  session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit' | 'setup', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  session?: { inGamePhase?(id: string, phase: string): boolean; localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit' | 'setup', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
   phonePress?: () => void;
   menuCovered?: () => boolean;
   menuInput?: (key: string, leader: boolean) => void;
@@ -507,7 +507,6 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     deps.clock.cancel(refusalTimer);
     deps.clock.cancel(claimTimer); rejoinNotice = null;
     checkpoints?.stop(); checkpoints = undefined;
-    setFestivalPicking(false);
     roomAdapter?.stop(); roomAdapter = undefined;
     link?.stop(); link = undefined;
     stopDial?.(); stopDial = undefined;
@@ -552,9 +551,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         run(() => { pendingDrops.delete(abandoned); const value = checked.value;
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && value.data.control === 'festival-unlock') {
             const code = value.data.code;
-            const canUnlock = () => current() && picker.focus === 'tabao-rush' && roomAdapter?.room.phase === 'playing' &&
+            const canUnlock = () => current() && deps.session?.inGamePhase?.('tabao-rush', 'pick') === true && roomAdapter?.room.phase === 'playing' &&
               roomAdapter.room.players.some(p => p.connectionId === id && p.disconnectedAt === null);
-            if (festivalPicking && canUnlock() && typeof code === 'string' && code.length > 0 && code.length <= 96) {
+            if (canUnlock() && typeof code === 'string' && code.length > 0 && code.length <= 96) {
               if (unlockRequests.has(id)) return;
               if (unlockRequests.size >= 2) {
                 peers.get(id)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'festival-unlock-error', busy: true } });
