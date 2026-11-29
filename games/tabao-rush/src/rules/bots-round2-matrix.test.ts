@@ -5,7 +5,8 @@ import { chooseSize, takeCooks } from './picker.fixture';
 import { LEVELS } from '../levels/catalogue';
 import type { TabaoState } from './state';
 
-// Read-only main module probe, round 4. Stars reflect D-552; game records and floors stay pinned.
+// Seeded round records. T-87 remeasured the three layouts with relocated serving windows.
+// The original throughput floors below still apply to every layout.
 const MAIN_RECORDS: Readonly<Record<string, unknown>> = {
   "1/808/2": {"matrix": true, "level": 1, "seed": 808, "size": 2, "dishes": 8, "score": 819, "stars": 1, "expired": 1, "fullSeconds": 22.783333333333335, "served": {"chicken-rice": 8}},
   "1/808/4": {"matrix": true, "level": 1, "seed": 808, "size": 4, "dishes": 15, "score": 1558, "stars": 2, "expired": 1, "fullSeconds": 13.2, "served": {"chicken-rice": 15}},
@@ -17,14 +18,14 @@ const MAIN_RECORDS: Readonly<Record<string, unknown>> = {
   "1/810/4": {"matrix": true, "level": 1, "seed": 810, "size": 4, "dishes": 14, "score": 1421, "stars": 2, "expired": 2, "fullSeconds": 12.633333333333333, "served": {"chicken-rice": 14}},
   "1/810/8": {"matrix": true, "level": 1, "seed": 810, "size": 8, "dishes": 17, "score": 1688, "stars": 2, "expired": 3, "fullSeconds": 14.5, "served": {"chicken-rice": 17}},
   "1/811/8": {"matrix": true, "level": 1, "seed": 811, "size": 8, "dishes": 16, "score": 1585, "stars": 2, "expired": 3, "fullSeconds": 14.516666666666667, "served": {"chicken-rice": 16}},
-  "2/808/2": {"matrix": true, "level": 2, "seed": 808, "size": 2, "dishes": 10, "score": 584, "stars": 1, "expired": 3, "fullSeconds": 16.233333333333334, "served": {"chicken-rice": 3, "kopi-teh": 7}},
-  "2/808/4": {"matrix": true, "level": 2, "seed": 808, "size": 4, "dishes": 19, "score": 945, "stars": 1, "expired": 3, "fullSeconds": 12.2, "served": {"chicken-rice": 3, "kopi-teh": 16}},
-  "2/808/8": {"matrix": true, "level": 2, "seed": 808, "size": 8, "dishes": 18, "score": 773, "stars": 1, "expired": 8, "fullSeconds": 18.933333333333334, "served": {"chicken-rice": 3, "kopi-teh": 15}},
-  "2/809/2": {"matrix": true, "level": 2, "seed": 809, "size": 2, "dishes": 8, "score": 488, "stars": 0, "expired": 2, "fullSeconds": 25.516666666666666, "served": {"chicken-rice": 3, "kopi-teh": 5}},
-  "2/809/4": {"matrix": true, "level": 2, "seed": 809, "size": 4, "dishes": 16, "score": 832, "stars": 1, "expired": 4, "fullSeconds": 12.5, "served": {"kopi-teh": 12, "chicken-rice": 4}},
-  "2/809/8": {"matrix": true, "level": 2, "seed": 809, "size": 8, "dishes": 17, "score": 715, "stars": 1, "expired": 9, "fullSeconds": 14.116666666666667, "served": {"chicken-rice": 3, "kopi-teh": 14}},
-  "2/810/8": {"matrix": true, "level": 2, "seed": 810, "size": 8, "dishes": 13, "score": 526, "stars": 0, "expired": 11, "fullSeconds": 19.016666666666666, "served": {"chicken-rice": 3, "kopi-teh": 10}},
-  "2/811/8": {"matrix": true, "level": 2, "seed": 811, "size": 8, "dishes": 16, "score": 704, "stars": 1, "expired": 7, "fullSeconds": 18.833333333333332, "served": {"chicken-rice": 3, "kopi-teh": 13}},
+  "2/808/2": {"matrix": true, "level": 2, "seed": 808, "size": 2, "dishes": 10, "score": 573, "stars": 1, "expired": 3, "fullSeconds": 14.6, "served": {"chicken-rice": 3, "kopi-teh": 7}},
+  "2/808/4": {"matrix": true, "level": 2, "seed": 808, "size": 4, "dishes": 18, "score": 919, "stars": 1, "expired": 3, "fullSeconds": 14.116666666666667, "served": {"chicken-rice": 3, "kopi-teh": 15}},
+  "2/808/8": {"matrix": true, "level": 2, "seed": 808, "size": 8, "dishes": 21, "score": 943, "stars": 1, "expired": 5, "fullSeconds": 15.533333333333333, "served": {"chicken-rice": 3, "kopi-teh": 18}},
+  "2/809/2": {"matrix": true, "level": 2, "seed": 809, "size": 2, "dishes": 8, "score": 475, "stars": 0, "expired": 3, "fullSeconds": 31.416666666666668, "served": {"chicken-rice": 3, "kopi-teh": 5}},
+  "2/809/4": {"matrix": true, "level": 2, "seed": 809, "size": 4, "dishes": 17, "score": 885, "stars": 1, "expired": 4, "fullSeconds": 11.183333333333334, "served": {"kopi-teh": 13, "chicken-rice": 4}},
+  "2/809/8": {"matrix": true, "level": 2, "seed": 809, "size": 8, "dishes": 19, "score": 894, "stars": 1, "expired": 8, "fullSeconds": 19.516666666666666, "served": {"chicken-rice": 4, "kopi-teh": 15}},
+  "2/810/8": {"matrix": true, "level": 2, "seed": 810, "size": 8, "dishes": 18, "score": 1019, "stars": 1, "expired": 6, "fullSeconds": 25.683333333333334, "served": {"chicken-rice": 6, "kopi-teh": 12}},
+  "2/811/8": {"matrix": true, "level": 2, "seed": 811, "size": 8, "dishes": 19, "score": 983, "stars": 1, "expired": 6, "fullSeconds": 12.316666666666666, "served": {"chicken-rice": 5, "kopi-teh": 14}},
   "3/808/2": {"matrix": true, "level": 3, "seed": 808, "size": 2, "dishes": 9, "score": 758, "stars": 1, "expired": 1, "fullSeconds": 18.216666666666665, "served": {"kopi-teh": 2, "chicken-rice": 5, "char-kway-teow": 2}},
   "3/808/4": {"matrix": true, "level": 3, "seed": 808, "size": 4, "dishes": 13, "score": 931, "stars": 1, "expired": 5, "fullSeconds": 16.433333333333334, "served": {"kopi-teh": 4, "chicken-rice": 6, "char-kway-teow": 3}},
   "3/808/8": {"matrix": true, "level": 3, "seed": 808, "size": 8, "dishes": 14, "score": 856, "stars": 1, "expired": 9, "fullSeconds": 23.5, "served": {"kopi-teh": 5, "char-kway-teow": 5, "chicken-rice": 4}},
@@ -50,13 +51,13 @@ const MAIN_RECORDS: Readonly<Record<string, unknown>> = {
   "5/810/8": {"matrix": true, "level": 5, "seed": 810, "size": 8, "dishes": 18, "score": 1456, "stars": 2, "expired": 6, "fullSeconds": 15, "served": {"chicken-rice": 6, "char-kway-teow": 4, "kopi-teh": 3, "satay": 2, "laksa": 3}},
   "5/811/8": {"matrix": true, "level": 5, "seed": 811, "size": 8, "dishes": 16, "score": 1217, "stars": 1, "expired": 7, "fullSeconds": 15.783333333333333, "served": {"char-kway-teow": 4, "laksa": 3, "kopi-teh": 3, "satay": 5, "chicken-rice": 1}},
   "6/808/2": {"matrix": true, "level": 6, "seed": 808, "size": 2, "dishes": 5, "score": 406, "stars": 0, "expired": 5, "fullSeconds": 18.6, "served": {"laksa": 1, "char-kway-teow": 1, "satay": 2, "rojak": 1}},
-  "6/808/4": {"matrix": true, "level": 6, "seed": 808, "size": 4, "dishes": 9, "score": 700, "stars": 1, "expired": 7, "fullSeconds": 18.216666666666665, "served": {"laksa": 1, "char-kway-teow": 1, "satay": 4, "rojak": 1, "chicken-rice": 1, "kopi-teh": 1}},
-  "6/808/8": {"matrix": true, "level": 6, "seed": 808, "size": 8, "dishes": 12, "score": 999, "stars": 1, "expired": 8, "fullSeconds": 32.7, "served": {"laksa": 1, "satay": 4, "char-kway-teow": 2, "chicken-rice": 2, "kopi-teh": 1, "rojak": 2}},
-  "6/809/2": {"matrix": true, "level": 6, "seed": 809, "size": 2, "dishes": 5, "score": 392, "stars": 0, "expired": 5, "fullSeconds": 33.6, "served": {"chicken-rice": 1, "char-kway-teow": 1, "kopi-teh": 1, "rojak": 2}},
-  "6/809/4": {"matrix": true, "level": 6, "seed": 809, "size": 4, "dishes": 12, "score": 894, "stars": 1, "expired": 5, "fullSeconds": 19.583333333333332, "served": {"chicken-rice": 2, "kopi-teh": 3, "char-kway-teow": 4, "rojak": 1, "satay": 1, "laksa": 1}},
-  "6/809/8": {"matrix": true, "level": 6, "seed": 809, "size": 8, "dishes": 14, "score": 1032, "stars": 1, "expired": 6, "fullSeconds": 15.883333333333333, "served": {"kopi-teh": 4, "chicken-rice": 1, "char-kway-teow": 3, "rojak": 3, "laksa": 2, "satay": 1}},
-  "6/810/8": {"matrix": true, "level": 6, "seed": 810, "size": 8, "dishes": 10, "score": 834, "stars": 1, "expired": 9, "fullSeconds": 23.6, "served": {"char-kway-teow": 3, "rojak": 3, "laksa": 1, "satay": 2, "chicken-rice": 1}},
-  "6/811/8": {"matrix": true, "level": 6, "seed": 811, "size": 8, "dishes": 13, "score": 1055, "stars": 1, "expired": 6, "fullSeconds": 24.95, "served": {"laksa": 3, "kopi-teh": 2, "char-kway-teow": 2, "chicken-rice": 2, "rojak": 3, "satay": 1}},
+  "6/808/4": {"matrix": true, "level": 6, "seed": 808, "size": 4, "dishes": 10, "score": 839, "stars": 1, "expired": 5, "fullSeconds": 20.416666666666668, "served": {"laksa": 1, "char-kway-teow": 1, "satay": 5, "chicken-rice": 2, "kopi-teh": 1}},
+  "6/808/8": {"matrix": true, "level": 6, "seed": 808, "size": 8, "dishes": 13, "score": 1058, "stars": 1, "expired": 8, "fullSeconds": 31.266666666666666, "served": {"laksa": 2, "satay": 4, "char-kway-teow": 2, "rojak": 1, "chicken-rice": 3, "kopi-teh": 1}},
+  "6/809/2": {"matrix": true, "level": 6, "seed": 809, "size": 2, "dishes": 5, "score": 394, "stars": 0, "expired": 5, "fullSeconds": 33.6, "served": {"chicken-rice": 1, "char-kway-teow": 1, "kopi-teh": 1, "rojak": 2}},
+  "6/809/4": {"matrix": true, "level": 6, "seed": 809, "size": 4, "dishes": 13, "score": 1063, "stars": 1, "expired": 4, "fullSeconds": 21.5, "served": {"chicken-rice": 2, "kopi-teh": 3, "char-kway-teow": 3, "rojak": 2, "laksa": 1, "satay": 2}},
+  "6/809/8": {"matrix": true, "level": 6, "seed": 809, "size": 8, "dishes": 12, "score": 823, "stars": 1, "expired": 9, "fullSeconds": 22.866666666666667, "served": {"kopi-teh": 3, "chicken-rice": 3, "char-kway-teow": 3, "rojak": 1, "satay": 1, "laksa": 1}},
+  "6/810/8": {"matrix": true, "level": 6, "seed": 810, "size": 8, "dishes": 10, "score": 771, "stars": 1, "expired": 10, "fullSeconds": 20.9, "served": {"char-kway-teow": 3, "rojak": 2, "laksa": 1, "chicken-rice": 2, "satay": 2}},
+  "6/811/8": {"matrix": true, "level": 6, "seed": 811, "size": 8, "dishes": 12, "score": 985, "stars": 1, "expired": 6, "fullSeconds": 25.95, "served": {"laksa": 3, "kopi-teh": 2, "char-kway-teow": 1, "rojak": 4, "chicken-rice": 1, "satay": 1}},
   "7/808/2": {"matrix": true, "level": 7, "seed": 808, "size": 2, "dishes": 4, "score": 251, "stars": 0, "expired": 5, "fullSeconds": 33.6, "served": {"rojak": 1, "char-kway-teow": 1, "kopi-teh": 1, "satay": 1}},
   "7/808/4": {"matrix": true, "level": 7, "seed": 808, "size": 4, "dishes": 9, "score": 868, "stars": 1, "expired": 7, "fullSeconds": 28.15, "served": {"rojak": 2, "char-kway-teow": 1, "kaya-toast": 2, "laksa": 1, "satay": 2, "chicken-rice": 1}},
   "7/808/8": {"matrix": true, "level": 7, "seed": 808, "size": 8, "dishes": 13, "score": 939, "stars": 1, "expired": 8, "fullSeconds": 15.9, "served": {"rojak": 1, "char-kway-teow": 2, "laksa": 3, "kopi-teh": 3, "satay": 2, "kaya-toast": 1, "chicken-rice": 1}},
@@ -65,14 +66,14 @@ const MAIN_RECORDS: Readonly<Record<string, unknown>> = {
   "7/809/8": {"matrix": true, "level": 7, "seed": 809, "size": 8, "dishes": 15, "score": 1241, "stars": 1, "expired": 5, "fullSeconds": 23.15, "served": {"char-kway-teow": 7, "satay": 4, "laksa": 3, "chicken-rice": 1}},
   "7/810/8": {"matrix": true, "level": 7, "seed": 810, "size": 8, "dishes": 13, "score": 958, "stars": 1, "expired": 9, "fullSeconds": 11.65, "served": {"char-kway-teow": 6, "laksa": 3, "satay": 1, "rojak": 2, "kopi-teh": 1}},
   "7/811/8": {"matrix": true, "level": 7, "seed": 811, "size": 8, "dishes": 9, "score": 731, "stars": 1, "expired": 10, "fullSeconds": 28.866666666666667, "served": {"kaya-toast": 2, "satay": 3, "rojak": 2, "chicken-rice": 1, "kopi-teh": 1}},
-  "8/808/2": {"matrix": true, "level": 8, "seed": 808, "size": 2, "dishes": 3, "score": 197, "stars": 0, "expired": 6, "fullSeconds": 33.6, "served": {"rojak": 1, "char-kway-teow": 1, "satay": 1}},
-  "8/808/4": {"matrix": true, "level": 8, "seed": 808, "size": 4, "dishes": 10, "score": 922, "stars": 1, "expired": 6, "fullSeconds": 19.016666666666666, "served": {"rojak": 2, "char-kway-teow": 1, "kaya-toast": 2, "satay": 3, "kopi-teh": 1, "laksa": 1}},
-  "8/808/8": {"matrix": true, "level": 8, "seed": 808, "size": 8, "dishes": 13, "score": 974, "stars": 1, "expired": 9, "fullSeconds": 19.7, "served": {"rojak": 2, "char-kway-teow": 2, "kopi-teh": 3, "satay": 2, "kaya-toast": 1, "chicken-rice": 1, "laksa": 2}},
-  "8/809/2": {"matrix": true, "level": 8, "seed": 809, "size": 2, "dishes": 4, "score": 312, "stars": 0, "expired": 4, "fullSeconds": 30.616666666666667, "served": {"satay": 1, "kaya-toast": 1, "char-kway-teow": 2}},
-  "8/809/4": {"matrix": true, "level": 8, "seed": 809, "size": 4, "dishes": 10, "score": 776, "stars": 1, "expired": 5, "fullSeconds": 22.133333333333333, "served": {"char-kway-teow": 5, "satay": 3, "laksa": 2}},
-  "8/809/8": {"matrix": true, "level": 8, "seed": 809, "size": 8, "dishes": 10, "score": 724, "stars": 1, "expired": 9, "fullSeconds": 27.583333333333332, "served": {"char-kway-teow": 5, "satay": 2, "laksa": 2, "kaya-toast": 1}},
-  "8/810/8": {"matrix": true, "level": 8, "seed": 810, "size": 8, "dishes": 14, "score": 1060, "stars": 1, "expired": 6, "fullSeconds": 19.45, "served": {"char-kway-teow": 4, "laksa": 4, "kaya-toast": 1, "kopi-teh": 2, "satay": 1, "chicken-rice": 2}},
-  "8/811/8": {"matrix": true, "level": 8, "seed": 811, "size": 8, "dishes": 13, "score": 1129, "stars": 1, "expired": 7, "fullSeconds": 26.883333333333333, "served": {"kaya-toast": 1, "satay": 5, "rojak": 3, "kopi-teh": 2, "char-kway-teow": 1, "chicken-rice": 1}}
+  "8/808/2": {"matrix": true, "level": 8, "seed": 808, "size": 2, "dishes": 3, "score": 200, "stars": 0, "expired": 6, "fullSeconds": 33.6, "served": {"rojak": 1, "char-kway-teow": 1, "satay": 1}},
+  "8/808/4": {"matrix": true, "level": 8, "seed": 808, "size": 4, "dishes": 8, "score": 583, "stars": 0, "expired": 7, "fullSeconds": 21.3, "served": {"rojak": 1, "char-kway-teow": 1, "kaya-toast": 2, "kopi-teh": 2, "laksa": 1, "satay": 1}},
+  "8/808/8": {"matrix": true, "level": 8, "seed": 808, "size": 8, "dishes": 14, "score": 1162, "stars": 1, "expired": 7, "fullSeconds": 17.25, "served": {"rojak": 2, "char-kway-teow": 3, "kaya-toast": 2, "laksa": 3, "satay": 2, "kopi-teh": 2}},
+  "8/809/2": {"matrix": true, "level": 8, "seed": 809, "size": 2, "dishes": 4, "score": 315, "stars": 0, "expired": 4, "fullSeconds": 30.616666666666667, "served": {"satay": 1, "kaya-toast": 1, "char-kway-teow": 2}},
+  "8/809/4": {"matrix": true, "level": 8, "seed": 809, "size": 4, "dishes": 12, "score": 979, "stars": 1, "expired": 5, "fullSeconds": 17.4, "served": {"char-kway-teow": 6, "satay": 3, "laksa": 2, "chicken-rice": 1}},
+  "8/809/8": {"matrix": true, "level": 8, "seed": 809, "size": 8, "dishes": 14, "score": 1077, "stars": 1, "expired": 7, "fullSeconds": 20.733333333333334, "served": {"char-kway-teow": 6, "satay": 4, "laksa": 3, "kopi-teh": 1}},
+  "8/810/8": {"matrix": true, "level": 8, "seed": 810, "size": 8, "dishes": 14, "score": 1054, "stars": 1, "expired": 7, "fullSeconds": 17.233333333333334, "served": {"char-kway-teow": 4, "laksa": 4, "kaya-toast": 1, "rojak": 1, "satay": 1, "kopi-teh": 2, "chicken-rice": 1}},
+  "8/811/8": {"matrix": true, "level": 8, "seed": 811, "size": 8, "dishes": 13, "score": 1064, "stars": 1, "expired": 7, "fullSeconds": 22.2, "served": {"kaya-toast": 2, "rojak": 3, "satay": 3, "char-kway-teow": 2, "kopi-teh": 3}},
 };
 
 const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };

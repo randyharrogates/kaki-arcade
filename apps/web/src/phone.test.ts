@@ -1,6 +1,5 @@
 import type { JsonValue } from '@kaki/platform';
 import type { AnalogInput, PhoneMessage } from '@kaki/protocol';
-import { phoneCostume, savePhoneCostume } from './festival-costumes';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { describe, expect, it, vi } from 'vitest';
 import { createPhoneSeatStore } from '@kaki/platform';
@@ -73,34 +72,21 @@ describe('C-08 phone view (PLAT-002 to PLAT-009, CTRL-008)', () => {
     f.clock.advance(1000); f.dial.onHost(true); f.dial.onState('control-open'); f.seat();
     expect(f.view).toMatchObject({ state: 'lobby', seat: 3, name: 'Fern' }); f.phone.stop();
   });
-  it('restores the festival cook once the same admission returns to the lobby', () => {
-    vi.stubGlobal('sessionStorage', new MemoryStorage());
-    try {
-      const selected = 'b'.repeat(64);
-      const session = { roster: { Jun: selected }, selected };
-      const room = CODE + '3';
-      const action = { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'festival-cook', key: selected } };
-      savePhoneCostume(room, session);
-      const f = fixture(true);
-      f.seat();
-      const update = { v: 1, t: 'room', players: 1, leader: true, team: null } as const;
-      f.dial.onControl({ ...update, phase: 'playing' });
-      expect(f.sent).not.toContainEqual(action);
-      f.dial.onControl({ ...update, phase: 'lobby' });
-      f.dial.onControl({ ...update, phase: 'lobby' });
-      expect(f.sent).toEqual([action]);
-      f.phone.stop();
-
-      // A different admission can receive the same seat number, even via a claim.
-      const next = fixture(true);
-      next.dial.onControl({ v: 1, t: 'seat', seat: 3, colour: 2, name: 'Fern', nameReplaced: false, resumed: true, seatToken: 'c'.repeat(32) });
-      next.dial.onControl({ ...update, phase: 'lobby' });
-      expect(next.sent).not.toContainEqual(action);
-      expect(phoneCostume(room).roster).toBeNull();
-      next.phone.stop();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it('submits an unlock only during the character picker and delivers errors privately', () => {
+    const f = fixture(true); f.seat();
+    expect(f.phone.unlockFestival('example')).toBe(false);
+    f.dial.onControl({ v: 1, t: 'room', players: 1, leader: true, team: null, phase: 'playing' });
+    f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen: 'starting', game: { id: 'tabao-rush', name: 'Wok', blurb: 'Cook', min: 1, max: 8 }, leaderName: 'Fern', reason: null, failed: false });
+    f.dial.onControl({ v: 1, t: 'layout', rev: 1, layout: { revision: 1, controls: [
+      { kind: 'button', id: 'circle', button: 'face-right', label: 'Choose' },
+      { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Back' },
+    ] } });
+    expect(f.phone.unlockFestival('example')).toBe(true);
+    expect(f.sent.at(-1)).toMatchObject({ data: { control: 'festival-unlock', code: 'example' } });
+    f.dial.onControl({ v: 1, t: 'view', rev: 0, view: { kind: 'festival-unlock-error' } });
+    expect(f.view.festivalError).toBe(1);
+    expect(JSON.stringify(f.view)).not.toContain('example');
+    f.phone.stop();
   });
   it('paces unreachable attempts at 1, 2, 4 seconds and honours Retry-After', () => {
     const f = fixture(); f.phone.join(CODE, 'Fern');

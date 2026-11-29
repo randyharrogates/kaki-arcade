@@ -124,8 +124,8 @@
       "kind": "crate",
       "ingredient": "kway-teow",
       "id": "crate-3",
-      "tile": 87,
-      "facing": 6,
+      "tile": 74,
+      "facing": 4,
       "kitchen": "coop"
     },
     {
@@ -242,8 +242,8 @@
     {
       "kind": "serving",
       "id": "serving-19",
-      "tile": 74,
-      "facing": 4,
+      "tile": 87,
+      "facing": 6,
       "kitchen": "coop"
     },
     {

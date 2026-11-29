@@ -28,3 +28,8 @@
 /* PLAT-034: keep the heading and controller hint out of the room-code corner. */
 
 .tr-cook-status { white-space: nowrap; }
+.tr-cook-grid[data-expanded='true'] { grid-template-rows: repeat(4,minmax(0,1fr)); }
+.tr-cook-grid[data-expanded='true'] .tr-cook-taken { font-size: var(--ka-type-21); min-height: var(--ka-space-34); }
+.tr-cook-art svg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; max-width: 100%; aspect-ratio: 128 / 170; }
+.tr-cook-grid[data-expanded='true'] .tr-cook-cursor .tr-cook-seat { width: var(--ka-space-34); min-width: var(--ka-space-34); height: var(--ka-space-34); font-size: var(--ka-type-21); outline-width: var(--ka-space-2); }
+.tr-cook-cursor { z-index: 1; }

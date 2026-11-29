@@ -15,7 +15,11 @@ export function drawFood(part,x,y,z,ingredient,state='raw',scale=1,heat=0,fold=0
         }
         break;
     case 'cucumber':
-        if(!cut){piece('oval',0,.075,0,.39,.14,.15,'447743',.35);break;}
+        if(!cut){
+            piece('oval',0,.075,0,.39,.14,.15,'447743',.35);
+            piece('oval',0,.128,0,.31,.025,.056,'739653',.35);
+            break;
+        }
         for(let n=0;n<4;n++){
             const dx=(n-1.5)*.057, dz=Math.sin(n)*.06;
             piece('roll',dx,.033+n*.014,dz,.15,.05,.15,'527c3b');
@@ -31,7 +35,11 @@ export function drawFood(part,x,y,z,ingredient,state='raw',scale=1,heat=0,fold=0
         break;
     case 'bread':
         piece('box',0,.05,0,.34,.10,.26,cooked?'a46336':'aa7548');
-        piece('box',0,.10,0,.30,.018,.22,state==='spread'?'a2ad55':cooked?'d1985b':'f0d8a5');break;
+        piece('box',0,.10,0,.30,.018,.22,state==='spread'?'a2ad55':cooked?'d1985b':'f0d8a5');
+        if(cooked && state!=='spread'){
+            for(let n=0;n<3;n++)piece('box',(n-1)*.07,.11,0,.014,.006,.18,'95633e',.16);
+        }
+        break;
     case 'satay':
         for(let n=0;n<2;n++){
             const dz=(n-.5)*.10;
@@ -50,6 +58,26 @@ export function drawFood(part,x,y,z,ingredient,state='raw',scale=1,heat=0,fold=0
         piece('oval',0,.066,0,.31,.13,.26,'f4e6c3');
         for(let n=0;n<8;n++)piece('oval',Math.sin(n*2.4)*.104,.105+(n%3)*.009,Math.cos(n*2.4)*.08,.06,.025,.027,'fff3d7',n);
         break;
+    case 'kopi': case 'teh':
+        if(state==='raw'){
+            if(ingredient==='kopi'){
+                for(let n=0;n<3;n++){
+                    const dx=(n-1)*.09,dz=(n%2-.5)*.11,yaw=n*.8;
+                    piece('oval',dx,.055,dz,.16,.10,.11,'68402d',yaw);
+                    piece('oval',dx,.102,dz,.10,.012,.016,'38291f',yaw);
+                }
+            }else{
+                for(let n=0;n<3;n++){
+                    const dx=(n-1)*.064,dz=(n%2-.5)*.06,yaw=n*1.1;
+                    piece('oval',dx,.052+n*.015,dz,.23,.036,.10,'6c8043',yaw);
+                    piece('box',dx,.07+n*.015,dz,.18,.009,.012,'a4a86a',yaw);
+                }
+            }
+            break;
+        }
+        // A brewed portion stays in its tumbler until poured into the serving cup.
+        piece('roll',0,.11,0,.21,.22,.21,'ddcdb2');
+        piece('roll',0,.223,0,.19,.014,.19,ingredient==='teh'?'ad734e':'613c2b');break;
     default:{
         const liquid=ingredient==='laksa-broth'?'d36b38':ingredient==='teh'?'ad734e':'613c2b';
         piece('bowl',0,.065,0,.25,.13,.25,'e8ddbb');piece('roll',0,.115,0,.21,.016,.21,liquid);

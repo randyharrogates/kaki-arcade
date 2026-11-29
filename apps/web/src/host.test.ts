@@ -1,4 +1,4 @@
-import { festivalCostumes } from './festival-costumes';
+import { roomHasFestival, roomCostume, setFestivalPicking } from './festival-costumes';
 import { firstInRoom } from './first-in-room';
 import type { HostSnapshotInput } from '@kaki/platform';
 import { createSessionAdapter } from './session-adapter';
@@ -84,40 +84,38 @@ describe('host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010)', () => {
     expect(f.views.at(-1)?.seats[0]?.occupied).toBe(false);
     host.stop();
   });
-  it('applies a checked festival selection only to its current seat owner', async () => {
-    const f = fixture();
-    const host = f.make();
-    const token = 'ab'.repeat(32);
-    let acceptOld!: (response: Response) => void;
-    const pending = new Promise<Response>(resolve => { acceptOld = resolve; });
-    const fetch = vi.fn<typeof globalThis.fetch>()
-      .mockReturnValueOnce(pending)
-      .mockResolvedValueOnce(new Response(null, { status: 204 }));
-    vi.stubGlobal('isSecureContext', false);
-    vi.stubGlobal('fetch', fetch);
-    const select = (id: string) => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'festival-cook', key: token } }); };
+  it('accepts a shared unlock from a seated guest on the active cook picker only', async () => {
+    const f = fixture(), host = f.make();
+    const names = ['Mei', 'Nur', 'Kavi', 'Jun', 'Sora', 'Rani', 'Yue', 'Mina'];
+    const roster = Object.fromEntries(names.map((name, i) => [name, String(i + 1).repeat(64)]));
+    let release!: (response: Response) => void;
+    const fetch = vi.fn<typeof globalThis.fetch>().mockReturnValueOnce(new Promise(resolve => { release = resolve; }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 })).mockResolvedValueOnce(Response.json(roster));
+    vi.stubGlobal('isSecureContext', false); vi.stubGlobal('fetch', fetch);
+    const submit = (id: string) => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'festival-unlock', code: 'example' } }); };
     try {
       await host.start();
-      f.callbacks.peer('a', f.peer());
-      select('a');
-      expect(fetch).not.toHaveBeenCalled();
-      f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
-      select('a');
-      f.callbacks.control('a', { v, t: 'leave' });
-      f.callbacks.peer('b', f.peer());
-      f.callbacks.control('b', { v, t: 'hello', name: 'Sam' });
-      expect(host.room.players[0]?.seat).toBe(1);
-      acceptOld(new Response(null, { status: 204 }));
+      for (const [id, name] of [['a', 'Fern'], ['b', 'Sam'], ['c', 'Bo']] as const) {
+        f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name });
+      }
+      submit('a'); expect(fetch).not.toHaveBeenCalled();
+      host.leaderInput('a', 'open');
+      for (let i = 0; i < gameMetas.length && host.picker.focus !== 'tabao-rush'; i++) { f.advance(200); host.leaderInput('a', 'next'); }
+      host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+      submit('b'); expect(fetch).not.toHaveBeenCalled();
+      setFestivalPicking(true);
+      submit('unknown'); expect(fetch).not.toHaveBeenCalled();
+      submit('a'); submit('a'); submit('b'); submit('c');
+      expect(fetch).toHaveBeenCalledTimes(2);
       await new Promise(resolve => setTimeout(resolve, 0));
-      expect(festivalCostumes.has(1)).toBe(false);
-      select('b');
-      await vi.waitFor(() => { expect(festivalCostumes.get(1)).toBe(token); });
-      expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/local-festival-check', '/local-festival-check']);
-      expect(f.values.get(HOST_STORAGE_KEY) ?? '').not.toContain(token);
-    } finally {
-      host.stop();
-      vi.unstubAllGlobals();
-    }
+      submit('b'); await vi.waitFor(() => { expect(roomHasFestival()).toBe(true); });
+      expect(fetch).toHaveBeenCalledTimes(3);
+      release(new Response(null, { status: 403 }));
+      expect(roomCostume('jun')).toBe(roster.Jun);
+      f.callbacks.control('b', { v, t: 'leave' });
+      expect(roomHasFestival()).toBe(true);
+      expect(f.values.get(HOST_STORAGE_KEY) ?? '').not.toContain('example');
+    } finally { host.stop(); vi.unstubAllGlobals(); }
   });
   it('restores seats, names, colours and leader on reload with the same credentials', async () => {
     const f = fixture(); const host = f.make(); await host.start();

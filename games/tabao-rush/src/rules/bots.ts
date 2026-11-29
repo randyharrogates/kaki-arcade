@@ -478,7 +478,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
       // while ingredients are held strands supply for the previous recipe.
       const recorded = state.botJobs?.[station.tile];
       const previous = recorded?.auxiliary || !station.content && recorded?.portion !== undefined ? undefined : recorded;
-      const fresh = available.filter(o => o.remaining >= STEPS_PER_SECOND * (RECIPES.find(r => r.id === o.dish)?.patienceSeconds ?? 60) / 2);
+      const fresh = available.filter(o => o.remaining >= o.total / 2);
       const menu = state.level.allowedDishes ?? [];
       const preferred = menu.find(dish => !served[dish] && !readyHeld.includes(dish) && !Object.values(jobs).some(j => j.dish === dish) && available.some(o => o.dish === dish)) ?? (menu.includes('kopi-teh') ? 'kopi-teh' : menu[0]);
       if (serial && menu.every(dish => !availableRecipes.has(dish) || !!served[dish] || readyHeld.includes(dish))) fresh.sort((a,b) => {

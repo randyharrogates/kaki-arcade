@@ -19,6 +19,7 @@ export interface View {
   readonly levelSelect?: { readonly teams?: boolean; readonly index: number; readonly leader: string; readonly best: Readonly<Record<string, number>> };
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
+  readonly festivalUnlocked?: boolean;
   readonly pickLeader?: string | null;
   readonly heads?: Readonly<Record<string,string>>;
   readonly level: Level;

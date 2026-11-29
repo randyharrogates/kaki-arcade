@@ -1,4 +1,3 @@
-import { phoneCostume, savePhoneCostume, validCostume } from './festival-costumes';
 /** PERF-030 / NFR-REL: optional DEV receipt observer, before rendering can replace a view. */
 declare global {
   var __kakiSoakReceipt: ((kind: 'layout' | 'view', revision: number, at: number) => void) | undefined;
@@ -74,6 +73,8 @@ export const phoneCopy = {
 export type PhoneState = keyof typeof phoneCopy;
 export interface PhoneView {
   actionReceipt?: Extract<HostMessage, { t: 'action-receipt' }>;
+  festivalError?: number;
+  festivalBusy?: boolean;
   settings?: PhoneSettings | null;
   rejoinSeats?: RejoinSeat[] | undefined;
   waiting?: { message: string | null; countdown: number | null } | undefined;
@@ -117,12 +118,6 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let relayAdviceShown = false;
   let relayAttemptEnded = false;
   let naming = false;
-  let awaitingAdmission = false;
-  let previousSeatToken: string | null = null;
-  let restoreFestivalCook = false;
-  function sendFestivalCook(key: string): boolean {
-    return peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'festival-cook', key } }) ?? false;
-  }
   let peer: { sendPhone(message: PhoneMessage): boolean; inputSender?: { change(buttons: number, analog: AnalogInput): void } | null } | undefined;
   const heldControls = new Map<string, number>();
   let heldStick: string | undefined;
@@ -146,7 +141,6 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     sendHeld();
   }
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
-    if(view.seat!==null&&['left','removed','seat-expired','room-gone'].includes(state))savePhoneCostume(view.code+String(view.seat),null);
     if (stopped) return;
     // Signalling retries must not hide the advice; a host seat still proceeds normally.
     if (view.state === 'could-not-connect' && (state === 'connecting' || (relayAdviceShown && ['host-disconnected', 'hold-over', 'unreachable'].includes(state)))) state = 'could-not-connect';
@@ -187,17 +181,15 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     }
     else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [], roomLeaderName: message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.leaderName === 'string' ? message.view.leaderName : undefined }; changed(view); }
     else if (message.t === 'seat') {
-      // Renaming also emits a seat message. Only a new channel needs its selection restored.
-      if (awaitingAdmission) {
-        awaitingAdmission = false;
-        restoreFestivalCook = message.resumed && message.seatToken === previousSeatToken;
-        if (!restoreFestivalCook) savePhoneCostume(view.code + String(message.seat), null);
-      }
       view = { ...view, rejoinSeats: undefined };
       naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false; relayLimited = false; relayAdviceShown = false;
       const notice = message.nameReplaced ? 'Your name was changed by the room.' : !message.resumed && message.name !== requestedName ? 'Name taken. The room added a number to your name.' : '';
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
     } else if (message.t === 'view') {
+      if (message.view && typeof message.view === 'object' && !Array.isArray(message.view) && message.view.kind === 'festival-unlock-error') {
+        publish(view.state, { festivalError: (view.festivalError ?? 0) + 1, festivalBusy: message.view.busy === true });
+        return;
+      }
       const settings = phoneSettings(message.view);
       if (settings) {
         // Preserve join notices; naming survives the remote so its draft can resume.
@@ -219,10 +211,6 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     else if (message.t === 'picker-state' && message.screen === 'lobby' && message.reason === CLOSED_ROOM_REASON) publish('room-gone', { layout: false, picker: null });
     else if (message.t === 'picker-state') publish(view.state, { picker: message, ...(message.screen === 'picker' || message.screen === 'lobby' || message.screen === 'start' ? { layout: false, gamePrivateView: null } : {}) });
     else if (message.t === 'room') {
-      if (restoreFestivalCook && view.seat !== null && message.phase === 'lobby') {
-        const { selected } = phoneCostume(view.code + String(view.seat));
-        if (!validCostume(selected) || sendFestivalCook(selected)) restoreFestivalCook = false;
-      }
       publish(view.state, { resultStats: message.phase === 'results' ? view.gamePrivateView?.blocks.flatMap(block => block.kind === 'stat' && (block.label === 'Place' || block.label === 'Score') ? [{ label: block.label, value: block.value }] : []) ?? (view.phase === 'results' ? view.resultStats ?? [] : []) : [], leader: message.leader, phase: message.phase, ...(message.phase === 'lobby' || message.phase === 'results' ? { layout: false, gamePrivateView: null } : {}) });
     } else if (message.t === 'name-refused') {
       if (view.seat === null) { generation++; driver?.stop(); } else naming = true;
@@ -283,10 +271,6 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
               options.onState(state);
             },
             onPeer(next) {
-              const savedSeat = store.read();
-              previousSeatToken = savedSeat?.code === code ? savedSeat.seatToken : null;
-              awaitingAdmission = true;
-              restoreFestivalCook = false;
               peer = next; neutral(); options.onPeer(next);
             },
           }, {
@@ -321,8 +305,9 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     publish(codeQuery !== null && !query ? 'invalid-code' : 'entry', { code: query || (codeQuery ?? '') });
   }
   return {
-    festivalCook(key:string):void {
-      if (view.connected && sendFestivalCook(key)) restoreFestivalCook = false;
+    unlockFestival(code: string): boolean {
+      if (!view.connected || view.phase !== 'playing' || view.picker?.game?.id !== 'tabao-rush' || !view.gameLayout?.controls.some(c => c.kind === 'button' && c.id === 'cross' && c.label === 'Back') || !view.gameLayout.controls.some(c => c.kind === 'button' && c.id === 'circle' && c.label === 'Choose')) return false;
+      return peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'festival-unlock', code } }) ?? false;
     },
     claimSeat(seat: number | null): void {
       peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat } });

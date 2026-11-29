@@ -51,16 +51,6 @@
       ]
     },
     {
-      "id": "tutorial-serving",
-      "tile": 14,
-      "kind": "serving",
-      "facing": 2,
-      "screen": [
-        1260.0,
-        358.36
-      ]
-    },
-    {
       "id": "cucumber",
       "tile": 30,
       "kind": "crate",
@@ -108,6 +98,16 @@
       "facing": 2,
       "screen": [
         1020.0,
+        774.04
+      ]
+    },
+    {
+      "id": "tutorial-serving",
+      "tile": 45,
+      "kind": "serving",
+      "facing": 6,
+      "screen": [
+        1140.0,
         774.04
       ]
     }

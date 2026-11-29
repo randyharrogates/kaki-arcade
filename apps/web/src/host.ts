@@ -1,4 +1,4 @@
-import { festivalCostumes, knownFestivalCook, validCostume } from './festival-costumes';
+import { enterFestivalRoom, festivalPicking, setFestivalPicking, unlockFestivalRoom } from './festival-costumes';
 import { actionRefusal } from './action-refusal';
 import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { AppSessionEvent } from './session-adapter';
@@ -183,14 +183,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     retry = deps.clock.schedule(() => { void start(); }, delay);
   }
   const unsubscribeOnline = deps.online?.subscribe(() => { if (pairing === 'unreachable') void start(); });
-  const costumeOwners=new Map<number,string>();
-  const costumeRequests=new Map<number,symbol>();
   function publish(): void {
-    if(roomAdapter)for(const [seat,owner] of costumeOwners){
-      if(!roomAdapter.room.players.some(p=>p.seat===seat&&(p.seatKey??p.deviceId)===owner)){
-        festivalCostumes.delete(seat);costumeOwners.delete(seat);costumeRequests.delete(seat);
-      }
-    }
     if (!stopped) changed({ room: roomAdapter?.room ?? createRoom(), links, pairing, code, picker, teamSetup, rejoinNotice });
   }
   function sendTeams(): void {
@@ -514,7 +507,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     deps.clock.cancel(refusalTimer);
     deps.clock.cancel(claimTimer); rejoinNotice = null;
     checkpoints?.stop(); checkpoints = undefined;
-    festivalCostumes.clear();costumeOwners.clear();costumeRequests.clear();
+    setFestivalPicking(false);
     roomAdapter?.stop(); roomAdapter = undefined;
     link?.stop(); link = undefined;
     stopDial?.(); stopDial = undefined;
@@ -533,6 +526,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     pairing = store.read() && !fresh ? 'restoring' : 'creating'; code = ''; publish();
     const pending: (() => void)[] = [];
     const pendingDrops = new Set<() => void>();
+    const unlockRequests = new Set<string>();
     const current = (): boolean => !stopped && generation === attempt;
     const run = (action: () => void): void => {
       if (!current() || terminal()) return;
@@ -556,21 +550,20 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         const abandoned = (): void => { drop('host-start-abandoned'); };
         if (!roomAdapter) pendingDrops.add(abandoned);
         run(() => { pendingDrops.delete(abandoned); const value = checked.value;
-          if(value.t==='action' && value.data && typeof value.data==='object' && !Array.isArray(value.data) && value.data.control==='festival-cook'){
-            const player=roomAdapter?.room.players.find(p=>p.connectionId===id&&p.disconnectedAt===null);
-            if(player && roomAdapter?.room.phase==='lobby'){
-              const token=value.data.key, request=Symbol(), owner=player.seatKey??player.deviceId;
-              costumeRequests.set(player.seat,request);
-              if(token===''){
-                festivalCostumes.delete(player.seat);
-                costumeOwners.delete(player.seat);
-              } else if(validCostume(token)){
-                void knownFestivalCook(token).then(known=>{
-                  if(known&&costumeRequests.get(player.seat)===request&&roomAdapter?.room.players.some(p=>p.seat===player.seat&&(p.seatKey??p.deviceId)===owner)){
-                    festivalCostumes.set(player.seat,token);costumeOwners.set(player.seat,owner);
-                  }
-                }).catch(()=>{ /* An invalid capability cannot replace the selected cook. */ });
+          if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && value.data.control === 'festival-unlock') {
+            const code = value.data.code;
+            const canUnlock = () => current() && picker.focus === 'tabao-rush' && roomAdapter?.room.phase === 'playing' &&
+              roomAdapter.room.players.some(p => p.connectionId === id && p.disconnectedAt === null);
+            if (festivalPicking && canUnlock() && typeof code === 'string' && code.length > 0 && code.length <= 96) {
+              if (unlockRequests.has(id)) return;
+              if (unlockRequests.size >= 2) {
+                peers.get(id)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'festival-unlock-error', busy: true } });
+                return;
               }
+              unlockRequests.add(id);
+              void unlockFestivalRoom(code, canUnlock).catch(() => false).then(ok => {
+                if (!ok && canUnlock()) peers.get(id)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'festival-unlock-error' } });
+              }).finally(() => { unlockRequests.delete(id); });
             }
             return;
           }
@@ -633,6 +626,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       }
       if (terminal()) { retire(); return; }
       code = link.credentials.code;
+      enterFestivalRoom(link.credentials.hostToken);
       const captured = snapshot;
       let previousRoom = captured.room;
       roomAdapter = createReconnectRoom({ room: captured.room, clock: deps.clock, mintToken: () => deps.mintToken(),

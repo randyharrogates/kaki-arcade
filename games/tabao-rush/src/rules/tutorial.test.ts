@@ -7,7 +7,7 @@ import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
 import { makePlayers } from '@kaki/platform/kit';
 import { tabaoRush } from './game';
-import { TUTORIAL_LEVEL, TUTORIAL_STEPS } from './tutorial';
+import { TUTORIAL_LEVEL, TUTORIAL_SERVING_TILE, TUTORIAL_STEPS } from './tutorial';
 import { inventory, type Item, type TabaoState, type Tile } from './state';
 import { COOK_STEPS, WORK_STEPS } from './stations';
 import { checkRecipe } from './recipes';
@@ -30,7 +30,7 @@ function chop(state: TabaoState,id:string,tile=11){
 it.each([1,4,8])('TR-055 any one of %i cooks completes a real satay, with cucumber, plate and serve',count=>{
   let state=begin(count);const id=state.cooks.at(-1)?.id ?? '';
   expect(state.phase).toBe('tutorial');expect(state.level).toBe(TUTORIAL_LEVEL);
-  expect(TUTORIAL_LEVEL.tiles[14]).toMatchObject({stationType:'serving'});
+  expect(TUTORIAL_LEVEL.tiles[TUTORIAL_SERVING_TILE]).toMatchObject({stationType:'serving'});
   expect((tabaoRush.publicView(step(state)) as {stations:{fire:boolean}[]}).stations.every(s=>!s.fire)).toBe(true);
   state=step(state);expect(state.tutorial?.step).toBe(0); // Waiting never advances a lesson.
   state=press(aim(state,id,9),id);expect(state.tutorial?.step).toBe(1);
@@ -52,7 +52,7 @@ it.each([1,4,8])('TR-055 any one of %i cooks completes a real satay, with cucumb
   state=press(aim(state,id,11),id);state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(8);
   state=press(state,id);const dish=state.inventory.held[id];if(!dish)throw new Error('Missing practice dish');
   expect(checkRecipe(dish)).toEqual({dish:'satay'});
-  state=press(aim(state,id,14),id);
+  state=press(aim(state,id,TUTORIAL_SERVING_TILE),id);
   expect(state.phase).toBe('play');expect(state.tick).toBe(0);expect(state.tutorial).toBeUndefined();
   expect(state.inventory.held).toEqual({});expect(state.cooks).toHaveLength(count);
 });
@@ -100,7 +100,7 @@ it.each([3,8])('TR-055 Serve never consumes the old loose-cucumber practice item
   const base=begin(1),id=base.cooks[0]?.id ?? '';
   const cucumber={id:99,kind:'chopped' as const,ingredient:'cucumber',processes:['chop' as const],place:{kind:'held' as const,cook:id}};
   const state={...base,tutorial:{step:lesson},inventory:{...base.inventory,held:{[id]:cucumber}}};
-  const next=press(aim(state,id,14),id);
+  const next=press(aim(state,id,TUTORIAL_SERVING_TILE),id);
   expect(next.phase).toBe('tutorial');expect(next.tutorial?.step).toBe(lesson);
   expect(next.inventory.held[id]).toEqual(cucumber);expect(next.serviceEvents ?? []).toEqual([]);
 });
@@ -128,7 +128,7 @@ it.each([4,8])('TR-055 %i cooks can recover a full incorrect plate using Bin',co
   const recovered={...empty,contents:[satay,side]};
   state={...state,inventory:inventory([recovered])};
   state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(8);
-  state=press(state,id);state=press(aim(state,id,14),id);expect(state.phase).toBe('play');
+  state=press(state,id);state=press(aim(state,id,TUTORIAL_SERVING_TILE),id);expect(state.phase).toBe('play');
 });
 
 
@@ -208,7 +208,6 @@ it('TR-053 TR-055 one human walks every lesson with seven bot seats reserved for
     if (cook.x > 6 && cook.y > 4) walk(5.5, cook.y);
     walk(human().x, 3.5);
     if (tile === 30) { walk(5.5, 3.5); walk(5.5, 4.5); walk(6.5, 4.5); }
-    else if (tile === 14) { walk(5.5, 3.5); walk(5.5, 2.5); walk(6.5, 2.5); }
     else walk(tile % 8 + 0.5, 3.5);
     const south = tile >= 40;
     walk(tile % 8 + 0.5, Math.floor(tile / 8) + (south ? -0.5 : 1.5));
@@ -232,7 +231,7 @@ it('TR-053 TR-055 one human walks every lesson with seven bot seats reserved for
   lesson(5); approach(42); state = press(state, id); approach(41); state = press(state, id); lesson(6);
   approach(43); state = press(state, id); approach(41); state = press(state, id); lesson(7);
   approach(11); state = press(state, id); approach(41); state = press(state, id); lesson(8);
-  state = press(state, id); approach(14); state = press(state, id);
+  state = press(state, id); approach(TUTORIAL_SERVING_TILE); state = press(state, id);
   expect(state.phase).toBe('play'); expect(state.cooks).toHaveLength(8);
   expect(state.players.filter(p => p.bot)).toHaveLength(7);
 });
@@ -257,7 +256,7 @@ function finishFromCrates(state: TabaoState, id: string, disconnected: string[] 
   state=hit(aim(state,id,43),id); state=hit(aim(state,id,41),id);
   state=hit(aim(state,id,11),id); state=hit(aim(state,id,41),id);
   expect(state.tutorial?.step).toBe(8);
-  state=hit(state,id); state=hit(aim(state,id,14),id);
+  state=hit(state,id); state=hit(aim(state,id,TUTORIAL_SERVING_TILE),id);
   expect(state.phase).toBe('play');
   return state;
 }
@@ -273,7 +272,7 @@ it('TR-055 recovers a bad plate through crate, chop, grill, plate and serve inpu
   let state=step(begin(1)); const id=state.cooks[0]?.id ?? '';
   const plate:Item={id:99,kind:'plate',container:'plate',contents:[{id:100,kind:'raw',ingredient:'satay',processes:[]}],place:{kind:'held',cook:id}};
   state={...state,tutorial:{step:7},inventory:inventory([plate]),nextItemId:101};
-  state=press(aim(state,id,14),id);
+  state=press(aim(state,id,TUTORIAL_SERVING_TILE),id);
   expect(state.phase).toBe('tutorial');
   const rejected=state.inventory.held[id];
   expect(rejected).toEqual(plate);

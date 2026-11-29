@@ -27,7 +27,7 @@ Copy only the eight original masters to `assets/src/models/cooks`. Copy the eigh
 reads the festival passcode on standard input. Run it against an empty staging directory,
 then replace the published festival directory as one unit. It encrypts each GLB separately
 with a random AES-256-GCM key and seals the selection manifest with PBKDF2-SHA-256 and
-AES-GCM. The host receives only the selected cook's capability from the paired controller.
+AES-GCM. During character selection, any seated player can enter the code on their phone. The host decrypts the catalogue for that room and shows the eight additional cooks to every seat. Only the host loads the selected models.
 
 
 ## Confirmed roster and editable action libraries

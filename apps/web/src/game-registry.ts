@@ -1,3 +1,4 @@
+import { roomHasFestival } from './festival-costumes';
 import type * as TabaoModule from '../../../games/tabao-rush/src/index';
 import { THEMES } from '@kaki/ui';
 import { createRng, nextFloat } from '@kaki/sim-core';
@@ -20,6 +21,11 @@ export { loadControllerImages } from './controller-image-declarations';
 let tabaoModule: typeof TabaoModule | undefined;
 let lastTabaoLevel: string | undefined;
 const selectionChecks = new Map<string, (id: string, settings: JsonValue) => boolean>();
+function withRoomCooks(game: ReturnType<typeof TabaoModule.createRound>) {
+  return { ...game, sampleHostData(state: TabaoModule.TabaoState) {
+    return state.phase === 'pick' && !state.festivalUnlocked && roomHasFestival() ? 'festival-unlocked' : undefined;
+  } };
+}
 /** Called only by the host start adapter; phones and the picker import metadata alone. */
 export async function loadGame(id: string) {
   switch (id) {
@@ -28,7 +34,7 @@ export async function loadGame(id: string) {
       const module = await import('../../../games/tabao-rush/src/index');
       tabaoModule = module;
       const levelId = import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('level') : null;
-      return levelId ? module.createRound({ levelId }) : module.createLevelSelect(lastTabaoLevel);
+      return withRoomCooks(levelId ? module.createRound({ levelId }) : module.createLevelSelect(lastTabaoLevel));
     }
     case 'peek-poker': return register((await import('../../../games/peek-poker/src/index')).peekPoker);
     case 'lift-lobby': return register((await import('./games/lift-lobby/src/index')).liftLobby);
@@ -93,7 +99,7 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
     roundAfterSelection: view => {
       const round = tabaoModule?.roundAfterSelection(view);
       if (round && view && typeof view === 'object' && 'roundLevelId' in view && typeof view.roundLevelId === 'string') lastTabaoLevel = view.roundLevelId;
-      return round as LoadedGame | null ?? null;
+      return round ? withRoomCooks(round) : null;
     },
     finalHintTheme: THEMES['tabao-rush'], data: {},
     record: async () => {

@@ -38,6 +38,7 @@ async function buildFixture(fullScreen: boolean) {
       const picker=createCookPicker(root,new Map(${JSON.stringify(portraits)}));
       const measureContent=()=>wokContentBounds(root,innerWidth,innerHeight,()=>[],'pick');
       const screen={update(options){picker.update(options.view,options.width,options.height);code.contentBounds(measureContent);},destroy(){code.contentBounds(null);picker.destroy();}};`}
+      window.renderFestival=()=>screen.update({view:{...view,festivalUnlocked:true,picks:view.picks.map(p=>({...p,cursor:15}))},width:innerWidth,height:innerHeight,contentBounds:code.contentBounds});
       window.renderReadyBot=()=>screen.update({view:{...view,players:view.players.map((p,i)=>({...p,bot:i===7})),picks:view.picks.map((p,i)=>({...p,head:i,ready:true}))},width:innerWidth,height:innerHeight,contentBounds:code.contentBounds});
       let count=8;
       window.renderTV=(next)=>{count=next;screen.update({view:{...view,players:view.players.slice(0,count),picks:view.picks.slice(0,count)},width:innerWidth,height:innerHeight,contentBounds:code.contentBounds});};
@@ -289,3 +290,34 @@ it('TR-064 D-489 Bot 8 Songkok keeps the tick and Ready on one line at full type
     }
   } finally {await browser.close();}
 }, 120000);
+
+it('keeps eight cursors inside a shared festival card at HD and full HD', async () => {
+  const { chunk, path } = await buildFixture(false);
+  const browser = await chromium.launch();
+  try {
+    for (const [width, height] of [[1280, 720], [1920, 1080]] as const) {
+      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+      for (const file of ['../../../packages/ui/tokens.css', './cook-picker.css', '../../../apps/web/src/style.css', '../../../apps/web/src/room-code.css']) {
+        await page.addStyleTag({ content: await readFile(path(file), 'utf8') });
+      }
+      await page.addScriptTag({ type: 'module', content: chunk.code });
+      await page.waitForSelector('.tr-cook-card');
+      await page.evaluate(() => { (Reflect.get(window, 'renderFestival') as () => void)(); });
+      const cards = page.locator('.tr-cook-card');
+      expect(await cards.count()).toBe(16);
+      const card = await cards.last().boundingBox();
+      if (!card) throw new Error('Missing festival card');
+      const badges = await page.locator('.tr-cook-cursor:not([hidden]) .tr-cook-seat').evaluateAll(nodes =>
+        nodes.map(n => { const b = n.getBoundingClientRect(); return { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; }));
+      expect(badges).toHaveLength(8);
+      for (const [i, b] of badges.entries()) {
+        expect(b.x).toBeGreaterThanOrEqual(card.x);
+        expect(b.y).toBeGreaterThanOrEqual(card.y);
+        expect(b.right).toBeLessThanOrEqual(card.x + card.width);
+        expect(b.bottom).toBeLessThanOrEqual(card.y + card.height);
+        expect(badges.slice(i + 1).every(c => c.x >= b.right || c.y >= b.bottom)).toBe(true);
+      }
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

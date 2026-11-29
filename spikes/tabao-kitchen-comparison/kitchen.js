@@ -25,7 +25,9 @@ export function kitchen(canvas) {
         if (tile.ingredient) {
             part('box', x, .67, z, .77, .15, .64, '875941');
             for(const side of [-1,1])part('box',x+side*.36,.755,z,.045,.12,.64,'a57450');
-            for(let n=0;n<3;n++)food(x+(n-1)*.20,.745,z+(n%2-.5)*.13,tile.ingredient,'raw',.73);
+            // Two larger portions leave their silhouettes visible inside the crate rim.
+            food(x-.13,.745,z-.09,tile.ingredient,'raw',1.08);
+            food(x+.13,.745,z+.09,tile.ingredient,'raw',1.08);
         }
         else if (type === 'chop') {
             part('box', x, .63, z, .78, .09, .61, 'b58456');
@@ -315,17 +317,17 @@ export function kitchen(canvas) {
                             piece.ingredient,piece.processes?.includes('spread')?'spread':piece.kind,.74*scale);
                         if(piece.ingredient==='bread' && station?.type==='plating' && station.progress>0 && !piece.processes?.includes('spread')){
                             const coverage=Math.min(1,station.progress/Math.max(1,station.total));
-                            part('box',cx+offset-.11*(1-coverage),base+h*.93+.081,cz,.22*coverage,.014,.15,'9bab51');
+                            part('box',cx+offset-.11*(1-coverage),base+h*.93+.081*scale,cz,.22*coverage*scale,.014*scale,.15*scale,'9bab51');
                         }
                     }
                 }
                 if(v.kind==='dirty-plate')part('oval',cx,base+h*.96,cz,.22*scale,.03*scale,.14*scale,'937149');
             }
-            vessel(i,x,z,y,1);
+            vessel(i,x,z,y,1.18);
             if(i.cup){
                 const seat=history.clips.get('cup'+i.id);
                 const settle=seat?(1-progress(seat,view.tick))**2:0;
-                vessel(i.cup,x+.16+.10*settle,z+.075,y+.09+.22*settle,.72);
+                vessel(i.cup,x+.19+.10*settle,z+.085,y+.106+.22*settle,.85);
             }
             if(fill<1){
                 const tip=Math.sin(fill*Math.PI), height=.95+.09*tip;
@@ -337,7 +339,7 @@ export function kitchen(canvas) {
         else if(i.kind==='extinguisher'){
             part('roll',x,y+.21,z,.22,.42,.22,'b84632');part('box',x,y+.45,z,.24,.07,.08,dark);
         }else if(station?.type==='pot' && i.ingredient==='laksa-broth'){
-            part('roll',x,y,z,.45,.02,.43,i.kind==='burnt'?dark:'c46736');
+            part('roll',x,y,z,.50,.02,.48,i.kind==='burnt'?dark:'c46736');
             if(i.kind!=='burnt'){
                 const heat=station.progress/Math.max(1,station.total),count=2+Math.floor(heat*5);
                 for(let n=0;n<count;n++){
@@ -346,7 +348,7 @@ export function kitchen(canvas) {
                     part('oval',x+Math.sin(n*4)*.15,y+.007+t*.028,z+Math.cos(n*2)*.13,radius,radius*.55,radius,'eab178');
                 }
             }
-            for(const piece of i.contents??[])food(x,y+.01+.22*drop,z,piece.ingredient,piece.kind,.84);
+            for(const piece of i.contents??[])food(x,y+.01+.22*drop,z,piece.ingredient,piece.kind,1.02);
         }else{
             const cooking=station?.type==='wok', heat=cooking?station.progress/Math.max(1,station.total):0;
             const toss=cooking && station.worker!=null && !station.fire && i.kind!=='burnt' && !reduced.matches ? Math.max(0,Math.sin(view.tick*.33)) : 0;
@@ -356,9 +358,9 @@ export function kitchen(canvas) {
                 if(cook){const board=boardPosition(cook,station,view.level.width);x=board.x;z=board.z;}
                 const cuts=Math.floor(4*station.progress/Math.max(1,station.total));
                 const rest=1-cuts*.17;
-                food(x-.06*(1-rest),y,z,i.ingredient,'raw',rest);
-                for(let n=0;n<cuts;n++)food(x+.09+n*.058,y,z+(n%2)*.04,i.ingredient,'chopped',.36);
-            }else food(x+toss*.07,y+toss*.18,z,i.ingredient,i.kind,cooking?1.28:1,heat,toss);
+                food(x-.06*(1-rest),y,z,i.ingredient,'raw',1.22*rest);
+                for(let n=0;n<cuts;n++)food(x+.09+n*.058,y,z+(n%2)*.04,i.ingredient,'chopped',.47);
+            }else food(x+toss*.07,y+toss*.18,z,i.ingredient,i.kind,cooking?1.44:1.32,heat,toss);
         }
     }
     function draw(view) {
@@ -382,6 +384,18 @@ export function kitchen(canvas) {
             }
             if (tile.kind !== 'floor')
                 counter(x, z, tile,woks.get(i));
+        }
+        const pantry = view.level.twists?.find(t => t.kind === 'shared-pantry');
+        if(pantry && view.pantry){
+            const [foodTile,plateTile]=pantry.tiles;
+            const x=foodTile%width+.5,z=Math.floor(foodTile/width)+.5;
+            // Empty shelves remain visible between refills.
+            for(let n=0;n<Math.min(2,view.pantry.ingredient);n++){
+                food(x+(n-.5)*.27,.60,z+(n-.5)*.18,pantry.ingredient,'raw',1.22);
+            }
+            for(let n=0;n<Math.min(4,view.pantry.plates);n++){
+                part('bowl',plateTile%width+.5,.64+n*.045,Math.floor(plateTile/width)+.5,.54,.09,.54,cream);
+            }
         }
         view.cooks.forEach((c, i) => cook(c, i, view));
         const stock=new Set();

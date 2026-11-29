@@ -1,9 +1,11 @@
 import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
+import { resolve, sep } from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const root=new URL('../../',import.meta.url).pathname;
-const output=new URL('../../uat/evidence/T-86-kitchen-comparison/3d-only-maps/',import.meta.url);
+const output=process.env.KITCHEN_MAP_OUTPUT ? pathToFileURL(resolve(process.env.KITCHEN_MAP_OUTPUT)+sep) : new URL('../../uat/evidence/T-86-kitchen-comparison/3d-only-maps/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal']});
 try{

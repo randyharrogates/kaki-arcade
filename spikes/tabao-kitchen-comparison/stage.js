@@ -84,12 +84,13 @@ function marks(ctx,canvas,v,accepted) {
         }
     }
     for(const twist of v.level.twists??[]){
-        if(!v.versus && twist.kind!=='pass-counter')continue;
+        if(!v.versus || twist.kind==='pass-counter')continue;
         for(const [index,tile] of (twist.tiles??[]).entries()){
-            const [px,py]=point(tile%v.level.width+.5,.75,Math.floor(tile/v.level.width)+.5);
+            const pantry=twist.kind==='shared-pantry';
+            const [px,py]=point(tile%v.level.width+.5,pantry?.47:.75,Math.floor(tile/v.level.width)+(pantry?.93:.5));
             const label=twist.kind==='shared-pantry'?(index===0?title(twist.ingredient)+' '+(v.pantry?.ingredient??0):'Plates '+(v.pantry?.plates??0)):
                 twist.kind==='gold-order'?(v.gold?.dish?'Gold · '+title(v.gold.dish):'Gold order'):
-                twist.kind==='pass-counter'?'Pass':twist.kind==='trade-across'?'Trade':twist.kind==='sabo'?'Sabo':'';
+                twist.kind==='trade-across'?'Trade':twist.kind==='sabo'?'Sabo':'';
             if(label)chip(ctx,px,py,label,ink,paper,15);
         }
     }

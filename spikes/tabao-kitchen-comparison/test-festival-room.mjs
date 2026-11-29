@@ -1,4 +1,5 @@
 import '../../tools/perf/hooks.mjs';
+import {unlockFestival,highlightCook} from './phone-fixture.mjs';
 import {captureJunActions} from './capture-jun-actions.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -24,28 +25,34 @@ try{
     });
     const phone=phones[1],pass=readFileSync(0,'utf8').trim();
     assert.ok(pass,'Supply the testing passcode on stdin');
-    await phone.getByRole('button',{name:'Options',exact:true}).click();
-    await phone.getByText('Festival cooks',{exact:true}).click();
-    const fieldPass=phone.getByLabel('Festival passcode');
-    await fieldPass.fill(pass);await phone.getByRole('button',{name:'Unlock',exact:true}).click();
-    await phone.getByLabel('Wok Kaki character').selectOption({label:'Jun'});
-    const actorKey=await phone.getByLabel('Wok Kaki character').inputValue();
-    await phone.getByRole('button',{name:'Options',exact:true}).click();
-    await page.waitForTimeout(400);
-    await phone.getByRole('button',{name:'Options',exact:true}).click();
-    await phone.getByText('Festival cooks',{exact:true}).click();
-    assert.equal(await phone.getByLabel('Wok Kaki character').inputValue(),actorKey);
-    await phone.getByRole('button',{name:'Options',exact:true}).click();
+    assert.equal(await leader.getByLabel('Festival passcode').count(),0);
+    assert.equal(await phone.getByRole('button',{name:'Unlock Festival cooks',exact:true}).count(),0);
     await leader.locator('.phone-game-page[data-lobby-home] [data-part="console-menu-choose"] button').click();
     await page.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await tvAction(h,leader,'Select');await tvAction(h,leader,'Teams');await tvAction(h,leader,'Start');
     await page.locator('.team-screen').waitFor();
     await remotePress(h,leader,'Circle',()=>page.getByRole('region',{name:'Pick a level'}).isVisible(),'Team level selector',{expect:'group'});
     await chooseLevel(h,leader,'arena-2');
+    const cards=page.locator('.tr-cook-card');
+    assert.equal(await cards.count(),8);
+    await unlockFestival(phone,'incorrect-test-code');
+    await phone.getByText('Could not unlock the cooks. Check the code and try again.',{exact:true}).waitFor();
+    assert.equal(await cards.count(),8);
+    await phone.getByLabel('Festival passcode').fill(pass);
+    await phone.getByRole('button',{name:'Unlock for everyone',exact:true}).click();
+    await cards.nth(15).waitFor();
+    assert.equal(await cards.count(),16);
+    if(process.env.KITCHEN_FESTIVAL_PICKER_SCREENSHOT)
+        await page.screenshot({path:process.env.KITCHEN_FESTIVAL_PICKER_SCREENSHOT});
+    await highlightCook(leader,[[0,1,'Bun'],[0,1,'Mei']]);
+    await highlightCook(phone,[[0,1,'Specs'],[0,1,'Nur'],[1,0,'Kavi'],[1,0,'Jun']]);
     assert.deepEqual(hostModels,[],'Lobby, level selection and cook selection should not download a character model');
     await readyPhones(phones,page);
     const field=page.locator('[data-full-stage][data-teams=true]');await field.waitFor();
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/local-festival-model')||/festival\/[0-9a-f]{64}\.bin/.test(e.name)));
+    const selected=await field.evaluate(n=>n.currentView.cooks.map(c=>n.currentView.heads[c.id]));
+    assert.deepEqual(selected,['mei','jun']);
+    assert.equal(await leader.getByLabel('Festival passcode').count(),0);
     const positions=()=>field.evaluate(n=>n.currentView.cooks.map(c=>[c.x,c.y]));
     const before=await positions();
     await stick(phones[0],0,1,250);await stick(phones[1],0,1,250);
@@ -54,7 +61,7 @@ try{
     assert.equal(await field.locator('.shift-queue').count(),2);
     assert.equal(await field.locator('.shift-title strong').textContent(),'Pasar trade');
     const captureFolder=process.env.ROSTER_ACTION_CAPTURE;
-    const shot=captureFolder?join(captureFolder,'teams.jpg'):new URL('../../uat/evidence/T-86-kitchen-comparison/anime-cooks/kitchen.jpg',import.meta.url).pathname;
+    const shot=captureFolder?join(captureFolder,'teams.jpg'):new URL('../../uat/evidence/T-87-room-kitchen/teams.jpg',import.meta.url).pathname;
     await field.screenshot({path:process.env.KITCHEN_FESTIVAL_SCREENSHOT ?? shot});
     if(process.env.ROSTER_FRAME_SAMPLE){
         const result=await field.evaluate(async stage=>{
@@ -141,8 +148,10 @@ try{
         },'/@fs'+new URL('./kitchen.js',import.meta.url).pathname);
         frames.forEach((data,i)=>writeFileSync(process.env.KITCHEN_FESTIVAL_STROKES+'/'+i+'.png',Buffer.from(data,'base64')));
     }
+    const catalog=(process.env.ROSTER_ACTION_CAPTURE || process.env.JUN_ACTION_CAPTURE)
+        ? await phone.evaluate(async ({pass,url})=>(await import(url)).festivalCatalogue(pass),
+            {pass,url:'/@fs'+new URL('../../apps/web/src/festival-costumes.ts',import.meta.url).pathname}) : {};
     if(process.env.ROSTER_ACTION_CAPTURE){
-        const catalog=await phone.evaluate(()=>JSON.parse(Object.entries(sessionStorage).find(([key])=>key.startsWith('festival:'))[1]).roster);
         const originals=['Cap','Uncle','Auntie','Makcik','Bun','Specs','Turban','Songkok'];
         const all=[...originals,...Object.keys(catalog)];
         const selected=process.env.ROSTER_CAPTURE_COOKS?.split(',')??all;
@@ -155,7 +164,7 @@ try{
         }
     }
     if(process.env.JUN_ACTION_CAPTURE){
-        const clips=await page.evaluate(captureJunActions,{actorKey,renderer:'/@fs'+new URL('./kitchen.js',import.meta.url).pathname});
+        const clips=await page.evaluate(captureJunActions,{actorKey:catalog.Jun,renderer:'/@fs'+new URL('./kitchen.js',import.meta.url).pathname});
         writeFileSync(process.env.JUN_ACTION_CAPTURE,JSON.stringify(clips));
     }
     console.log('Regular host · Pasar trade · two independent phone controllers moved');

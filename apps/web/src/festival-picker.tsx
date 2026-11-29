@@ -1,23 +1,39 @@
-import { useState } from 'preact/hooks';
-import { festivalCatalogue, phoneCostume, savePhoneCostume } from './festival-costumes';
-export function FestivalPicker({choose,room}:{choose:(key:string)=>void,room:string}) {
-  const [session]=useState(()=>phoneCostume(room));
-  const [selected,setSelected]=useState(session.selected);
-  const [pass,setPass]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
-  const [roster,setRoster]=useState<Record<string,string>|null>(session.roster);
-  async function unlock(){
-    if(busy)return;
-    setBusy(true);
-    try{session.roster=await festivalCatalogue(pass);setRoster(session.roster);savePhoneCostume(room,session);setPass('');setMessage('');}
-    catch{setMessage('Could not unlock the cooks. Check your passcode and connection.');}
-    finally{setBusy(false);}
-  }
-  return <details><summary>Festival cooks</summary>{roster?
-    <label>Wok Kaki character <select value={selected} onChange={e=>{session.selected=e.currentTarget.value;setSelected(session.selected);savePhoneCostume(room,session);choose(session.selected);}}>
-      <option value="">Original cook</option>{Object.entries(roster).map(([name,key])=><option key={name} value={key}>{name}</option>)}
-    </select></label>:
-    <form onSubmit={e=>{e.preventDefault();void unlock();}}>
-      <label>Festival passcode <input type="password" maxLength={96} value={pass} onInput={e=>{setPass(e.currentTarget.value);}}/></label>
-      <button disabled={!pass||busy}>{busy?'Unlocking…':'Unlock'}</button><span role="status">{message}</span>
-    </form>}</details>;
+import { useEffect, useRef, useState } from 'preact/hooks';
+
+export function FestivalPicker({ unlock, errorRevision, busy }: { unlock: (code: string) => boolean; errorRevision: number; busy: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [code, setCode] = useState('');
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState('');
+  const seen = useRef(errorRevision);
+  useEffect(() => {
+    if (seen.current === errorRevision) return;
+    seen.current = errorRevision;
+    setMessage(busy ? 'Another unlock is in progress. Try again.' : 'Could not unlock the cooks. Check the code and try again.');
+    setPending(false);
+  }, [errorRevision, busy]);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => {
+      setMessage('The host did not respond. Try again.');
+      setPending(false);
+    }, 10000);
+    return () => { clearTimeout(timer); };
+  }, [pending]);
+  return <>
+    <button class="phone-header-action ka-panel ka-pressable" onClick={() => dialog.current?.showModal()}><span class="phone-session-pill">Unlock Festival cooks</span></button>
+    <dialog class="festival-code-dialog ka-panel" ref={dialog} aria-label="Unlock Festival cooks">
+      <form class="phone-fields" onSubmit={event => {
+        event.preventDefault();
+        if (!code || pending) return;
+        if (unlock(code)) { setMessage('Unlocking…'); setPending(true); }
+        else setMessage('Reconnect to the host and try again.');
+      }}>
+        <label>Festival passcode <input type="password" maxLength={96} value={code} onInput={event => { setCode(event.currentTarget.value); }}/></label>
+        <button class="ka-panel ka-pressable" disabled={!code || pending}>Unlock for everyone</button>
+        <button class="ka-panel ka-pressable" type="button" onClick={() => dialog.current?.close()}>Close</button>
+        <span role="status">{message}</span>
+      </form>
+    </dialog>
+  </>;
 }

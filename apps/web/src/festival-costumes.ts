@@ -1,13 +1,14 @@
-// Only the paired host learns the selected asset capability.
+// Model capabilities stay on the paired host.
 export const festivalCostumes = new Map<number,string>();
 export const validCostume = (key: unknown): key is string => typeof key === 'string' && /^[a-f0-9]{64}$/.test(key);
 export async function festivalCatalogue(passcode: string): Promise<Record<string,string>> {
+  const signal = AbortSignal.timeout(9000);
   if (!globalThis.isSecureContext) {
-    const reply = await fetch('/local-festival-unlock', {method:'POST', headers:{'Content-Type':'text/plain'},body:passcode});
+    const reply = await fetch('/local-festival-unlock', {method:'POST', headers:{'Content-Type':'text/plain'},body:passcode,signal});
     if (!reply.ok) throw Error('Unlock failed');
     return await reply.json() as Record<string,string>;
   }
-  const bytes = new Uint8Array(await (await fetch('/festival/catalog.bin')).arrayBuffer());
+  const bytes = new Uint8Array(await (await fetch('/festival/catalog.bin', { signal })).arrayBuffer());
   const crypto = globalThis.crypto.subtle;
   const material = await crypto.importKey('raw', new TextEncoder().encode(passcode),'PBKDF2',false,['deriveKey']);
   const key = await crypto.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes.slice(0,16),iterations:310000},material,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -60,16 +61,49 @@ export async function festivalModel(token:string):Promise<ArrayBuffer>{
   return crypto.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
 }
 
-export function phoneCostume(room:string):{roster:Record<string,string>|null,selected:string}{
-  try{
-    const stored=JSON.parse(sessionStorage.getItem('festival:'+room)??'null') as {roster:Record<string,string>,selected:string}|null;
-    if(stored?.roster && Object.values(stored.roster).every(validCostume))return stored;
-  }catch{ /* Storage may be unavailable on a private controller. */ }
-  return {roster:null,selected:''};
+const roomStorageKey = 'kaki:wok:festival-room';
+let roomIdentity = '';
+let roomCatalogue: Record<string, string> | undefined;
+export let festivalPicking = false;
+
+export function setFestivalPicking(picking: boolean) {
+  festivalPicking = picking;
 }
-export function savePhoneCostume(room:string,value:unknown):void {
-  try{
-    if(value===null)sessionStorage.removeItem('festival:'+room);
-    else sessionStorage.setItem('festival:'+room,JSON.stringify(value));
-  }catch{ /* The current picker continues to work in memory. */ }
+
+function validCatalogue(value: unknown): value is Record<string, string> {
+  if (!value || typeof value !== 'object') return false;
+  const names = ['Mei', 'Nur', 'Kavi', 'Jun', 'Sora', 'Rani', 'Yue', 'Mina'];
+  const entries = Object.entries(value);
+  return entries.length === names.length && entries.every(([name, key]) => names.includes(name) && validCostume(key))
+    && new Set(Object.values(value)).size === names.length;
+}
+
+export function enterFestivalRoom(identity: string) {
+  roomIdentity = identity;
+  roomCatalogue = undefined;
+  festivalPicking = false;
+  festivalCostumes.clear();
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(roomStorageKey) ?? 'null');
+    if (stored && typeof stored === 'object' && 'identity' in stored && stored.identity === identity &&
+        'roster' in stored && validCatalogue(stored.roster)) roomCatalogue = stored.roster;
+    else sessionStorage.removeItem(roomStorageKey);
+  } catch { /* Private browsing can still use the in-memory room unlock. */ }
+}
+
+export function roomHasFestival(): boolean { return roomCatalogue !== undefined; }
+export function roomCostume(head: string): string | undefined {
+  return roomCatalogue?.[head.charAt(0).toUpperCase() + head.slice(1)];
+}
+
+export async function unlockFestivalRoom(code: string, stillAdmitted: () => boolean): Promise<boolean> {
+  const identity = roomIdentity;
+  const active = () => Boolean(identity) && roomIdentity === identity && festivalPicking && stillAdmitted();
+  if (!active()) return false;
+  if (roomCatalogue) return true;
+  const roster = await festivalCatalogue(code);
+  if (!active() || !validCatalogue(roster)) return false;
+  roomCatalogue = roster;
+  try { sessionStorage.setItem(roomStorageKey, JSON.stringify({ identity, roster })); } catch { /* Memory remains available. */ }
+  return true;
 }
