@@ -75,7 +75,7 @@ export interface Best extends Record<string, string | number | boolean> {
 }
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
-  courseVersion?:2;
+  courseVersion?:2|3;
   previous: LiftRecord;
 }
 export interface CrewSave { records: LiftRecord; characters: number[] }
@@ -86,13 +86,13 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[23]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2,arenas:readonly Arena[]) {
-  const prefix=version===2?'v2:':'';
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3,arenas:readonly Arena[]) {
+  const prefix=version===1?'':'v'+String(version)+':';
   if (mode==='versus' && arenas.length>2) {
     const manifestCrew=Math.max(...arenas.map(a=>a.startingCrew));
     return prefix+[stage,mode+String(arenas.length),crew,manifestCrew].join(':');
@@ -180,9 +180,9 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
   for (const arena of arenas) {
-    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,2,arenas)]?.ticks ?? null;
+    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,3,arenas)]?.ticks ?? null;
   }
-  return { courseVersion:2, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
+  return { courseVersion:3, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
 }
 function detach(mover: Mover, arena: Arena) {
   if (mover.holding === null)
@@ -450,7 +450,10 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
     if (buttons & (1 << BUTTON.FACE_LEFT))
       spin -= .032;
   }
-  const speed = (FURNITURE[item.kind].heavy ? (holders.length === 1 ? .52 : .80) : .90) * WALK / holders.length;
+  // A dolly keeps a solo job finishable. A coordinated pair covers the same route
+  // at more than twice its speed, including when carrying the larger venue loads.
+  const heavySpeed = holders.length === 1 ? 1.56 / 60 : 3.6 / 60;
+  const speed = (FURNITURE[item.kind].heavy ? heavySpeed : .90 * WALK) / holders.length;
   const dx = x * speed, dy = y * speed;
   spin = Math.max(-.055, Math.min(.055, spin));
   // A carrier raises their own end. Raising both keeps the load level.
