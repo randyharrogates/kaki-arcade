@@ -27,7 +27,7 @@ it('reports ordered, world-space contact, a partner lift and a supported set-dow
 it('identifies the actual colliding end and keeps ordered histories bounded',()=>{
   const body={x:1,y:4,w:3,h:1,angle:0};
   expect(impactPoint(body,{x:2.55,y:4.5,w:.2,h:.3,angle:0})).toMatchObject({end:1});
-  expect(impactPoint(body,undefined)).toMatchObject({end:-1});
+  expect(impactPoint(body,undefined,undefined,{x:0,y:0,w:20,h:14,tag:"test"})).toMatchObject({end:-1});
   const a=initLift(players,{stage:1},false,null).arenas[0];if(!a)throw Error('Missing crew');
   for(let n=1;n<=70;n++)signal(a,n,'reach',body,'a');
   expect(a.events).toHaveLength(48);expect(a.events.at(-1)?.seq).toBe(70);

@@ -6,10 +6,10 @@ import { BUTTON } from '@kaki/platform';
 import type { PlayerInfo, StepInputs } from '@kaki/platform';
 import { bodyOf, distanceToBody, inside, overlaps, pointInside } from './geometry';
 import type { Body } from './geometry';
-import { collisionParts, descentContact, groundAt, insideField, intersects, nearestSurface, obstacles, verticalSpan } from './volume';
+import { collisionParts, descentContact, groundAt, insideField, insideStage, intersects, nearestSurface, obstacles, offPlanContact, verticalSpan } from './volume';
 import type { Solid } from './volume';
 import { FURNITURE, getStage } from './stages';
-import type { Kind, Point, Rect, Stage } from './stages';
+import type { Kind, Point, Stage } from './stages';
 export type Medal = 'gold' | 'silver' | 'bronze';
 export interface LiftSettings {
   stage: number;
@@ -27,6 +27,7 @@ export interface Mover extends PlayerInfo, Point {
   hintRevision: number;
 }
 export interface Load extends Body {
+  signature?:boolean;
   id: number;
   snag?: {x:number; y:number; z:number; end:GripEnd; tick:number; dx:number; dy:number; spin:number};
   lowering?: {remaining:number; releasing:string[]};
@@ -73,6 +74,7 @@ export interface Best extends Record<string, string | number | boolean> {
 }
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
+  courseVersion?:2;
   previous: LiftRecord;
 }
 export interface CrewSave { records: LiftRecord; characters: number[] }
@@ -83,22 +85,22 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^[1-8]:(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?[1-8]:(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-const FIELD: Rect = { x: 0, y: 0, w: 20, h: 14, tag: 'field' };
+const courseKey = (stage:number,mode:string,crew:number,version:1|2) => (version===2?'v2:':'')+[stage,mode,crew].join(':');
 const RADIUS = .27;
 const WALK = 4.5 / 60;
 const still: Point = { x: 0, y: 0 };
 function blocker(body: Solid, stage: Stage, arena: Arena, except: number) {
-  return obstacles(stage).find(w=>intersects(body,w))
+  return offPlanContact(body,stage) ?? obstacles(stage).find(w=>intersects(body,w))
     ?? (stage.fold && !arena.folded && intersects(body,{...bodyOf(stage.fold),height:.96}) ? bodyOf(stage.fold) : undefined)
     ?? arena.items.find(i=>i.id!==except && !i.delivered && intersects(body,i));
 }
 function clear(body: Solid, stage: Stage, arena: Arena, except = -1) {
-  return insideField(body,FIELD) && !blocker(body,stage,arena,except);
+  return insideField(body,stage.field) && !blocker(body,stage,arena,except);
 }
 function person(p: Point & {z?:number}): Solid { return { ...p, w: RADIUS * 2, h: RADIUS * 2, angle: 0 }; }
 // Find the highest surface below a footprint. A downward sweep cannot skip a shelf or another load.
@@ -152,7 +154,7 @@ function makeMover(player: PlayerInfo, stage: Stage, index: number, joinedMidGam
   return { ...player, ...(stage.spawns[index % stage.spawns.length] ?? { x: 1, y: 7 }), angle: 0, holding: null, connected: true, hint: "Grip a load · deliver to the lorry", hintRevision: 0, joinedMidGame };
 }
 function makeArena(team: 0 | 1, players: readonly PlayerInfo[], stage: Stage, crewScale: number, spawnOffset: number): Arena {
-  const items = stage.items.slice(0, Math.min(8, 3 + Math.floor(crewScale / 2) + (stage.id >= 5 ? 1 : 0))).map((load, id) => {
+  const items = stage.items.slice(0, Math.min(8, 3 + Math.floor(crewScale / 2) + (stage.id >= 5 ? 1 : 0))).concat(stage.wingCargo).map((load, id) => {
     const { w, h } = FURNITURE[load.kind];
     return { ...load, id, w, h, z: 0, vx: 0, vy: 0, vz: 0, delivered: false, holders: [] };
   });
@@ -168,9 +170,9 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
   for (const arena of arenas) {
-    arena.bestTicks = record[[stage.id,mode,arena.startingCrew].join(':')]?.ticks ?? null;
+    arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,2)]?.ticks ?? null;
   }
-  return { stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
+  return { courseVersion:2, stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
 }
 function detach(mover: Mover, arena: Arena) {
   if (mover.holding === null)
@@ -372,7 +374,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
 // outward step through that existing overlap while keeping walls and other loads solid.
 function walkClear(from: Point, to: Point, stage: Stage, arena: Arena) {
   const next = person({...to,z:groundAt(to,stage.truck)});
-  if (!inside(next,FIELD) || obstacles(stage).some(w=>intersects(next,w))
+  if (!insideStage(next,stage) || obstacles(stage).some(w=>intersects(next,w))
     || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
   const prior=person({...from,z:groundAt(from,stage.truck)});
   return arena.items.every(item=>{
@@ -455,13 +457,13 @@ function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, ti
     return holders.map(m=>({x:next.x+(m.x-item.x)*c-(m.y-item.y)*s,y:next.y+(m.x-item.x)*s+(m.y-item.y)*c}));
   };
   const contactAt=(next:Load,positions:Point[])=>{
-    if(!clear(next,stage,arena,item.id)) return impactPoint(next,blocker(next,stage,arena,item.id));
+    if(!clear(next,stage,arena,item.id)) return impactPoint(next,blocker(next,stage,arena,item.id),undefined,stage.field);
     for(const point of positions) {
       const body=person({...point,z:groundAt(point,stage.truck)});
       if(!clear(body,stage,arena,item.id)) {
         const wall=blocker(body,stage,arena,item.id);
         const edge=wall ? nearestSurface(wall,{...point,z:body.z??0}) : point;
-        return impactPoint(next,undefined,edge);
+        return impactPoint(next,undefined,edge,stage.field);
       }
     }
     return undefined;
@@ -530,7 +532,7 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
     } else {
       const obstacle=blocker(next,stage,arena,item.id);
       const point=obstacle ? nearestSurface(obstacle,{...next,z:next.z+.3}) : undefined;
-      impact(arena,tick,item,impactPoint(next,obstacle,point));
+      impact(arena,tick,item,impactPoint(next,obstacle,point,stage.field));
       item.vx=0;item.vy=0;
     }
     const before=verticalSpan(item),base=support(item,stage,arena);
@@ -694,7 +696,7 @@ export function liftProgress(state: LiftState): LiftRecord {
   for (const a of state.arenas) {
     if (a.finishTick === null || !a.medal)
       continue;
-    const key = [state.stage, state.mode, a.startingCrew].join(':'), old = record[key];
+    const key = courseKey(state.stage,state.mode,a.startingCrew,state.courseVersion??1), old = record[key];
     const best = old && old.ticks <= a.finishTick ? old : { ticks: a.finishTick, medal: a.medal, challenge: false };
     const challenge = (old?.challenge ?? false) || a.challengeMet;
     if (best !== old || best.challenge !== challenge)

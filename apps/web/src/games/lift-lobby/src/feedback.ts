@@ -2,7 +2,7 @@ import type { Body } from './geometry';
 import { transformPoint } from './volume';
 import type { Arena, Load } from './rules';
 import { FURNITURE } from './stages';
-import type { Point } from './stages';
+import type { Point, Rect } from './stages';
 
 export type LiftEventKind = 'reach' | 'grip' | 'miss' | 'lift' | 'release' | 'land' |
   'impact' | 'transfer' | 'blocked' | 'fold' | 'unlock' | 'delivery' | 'throw' | 'catch';
@@ -98,10 +98,10 @@ function contactPolygon(item: Body, obstacle: Body) {
   }
   return polygon.map(p=>worldPoint(obstacle,p.x,p.y));
 }
-export function impactPoint(item: Body, obstacle: Body | undefined, mover?: Point): Point & {end: GripEnd} {
-  const contacts=obstacle ? contactPolygon(item,obstacle) : corners(item)
-    .filter(p=>p.x<0 || p.y<0 || p.x>20 || p.y>14)
-    .map(p=>({x:Math.max(0,Math.min(20,p.x)),y:Math.max(0,Math.min(14,p.y))}));
+export function impactPoint(item: Body, obstacle: Body | undefined, mover?: Point, field?:Rect): Point & {end: GripEnd} {
+  const contacts=obstacle ? contactPolygon(item,obstacle) : field ? corners(item)
+    .filter(p=>p.x<field.x || p.y<field.y || p.x>field.x+field.w || p.y>field.y+field.h)
+    .map(p=>({x:Math.max(field.x,Math.min(field.x+field.w,p.x)),y:Math.max(field.y,Math.min(field.y+field.h,p.y))})) : [];
   const point=mover ?? (contacts.length ? {
     x:contacts.reduce((sum,p)=>sum+p.x,0)/contacts.length,
     y:contacts.reduce((sum,p)=>sum+p.y,0)/contacts.length,

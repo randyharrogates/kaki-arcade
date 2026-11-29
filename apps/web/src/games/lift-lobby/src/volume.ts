@@ -1,3 +1,4 @@
+import { workshopSolids } from './workshop-solids';
 import { bodyOf, inside, overlaps } from './geometry';
 import type { Body } from './geometry';
 import type { Kind, Point, Rect, Stage } from './stages';
@@ -27,9 +28,10 @@ const stageSolids = new WeakMap<Stage, Solid[]>();
 export function obstacles(stage: Stage) {
   const cached=stageSolids.get(stage);
   if(cached) return cached;
-  const solids=stage.walls.map(r=>({...bodyOf(r),height:
+  const solids:Solid[]=stage.walls.map(r=>({...bodyOf(r),height:r.height ?? (
     stage.id===7 && r.tag==='shelf' ? 1.63 : stage.id===4 && r.tag==='counter' ? 1.29 :
-    fixtures[r.tag] ?? (r.w<r.h ? 1.40 : .96)}));
+    fixtures[r.tag] ?? (r.w<r.h ? 1.40 : .96))}));
+  solids.push(...workshopSolids(stage));
   stageSolids.set(stage,solids);
   return solids;
 }
@@ -60,6 +62,41 @@ export function insideField(s:Solid,field:Rect) {
   const dy=(Math.abs(a.y)*s.w+Math.abs(b.y)*s.h+Math.abs(c.y)*h)/2;
   return center.x-dx>=field.x && center.x+dx<=field.x+field.w &&
     center.y-dy>=field.y && center.y+dy<=field.y+field.h;
+}
+// Remove the empty cells between wings from the playing field at every elevation.
+// A cargo's projected box may cross adjacent rooms while passing through an open door.
+const outsideRooms=new WeakMap<Stage,Body[]>();
+function outsideFootprint(stage:Stage) {
+  const previous=outsideRooms.get(stage);
+  if(previous) return previous;
+  const xs=[...new Set(stage.rooms.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b);
+  const ys=[...new Set(stage.rooms.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+  const gaps:Body[]=[];
+  for(const [column,x] of xs.entries()) for(const [row,y] of ys.entries()) {
+    const right=xs[column+1],bottom=ys[row+1];
+    if(right===undefined || bottom===undefined)continue;
+    if(!stage.rooms.some(r=>r.x<=x && right<=r.x+r.w && r.y<=y && bottom<=r.y+r.h))
+      gaps.push({x:(x+right)/2,y:(y+bottom)/2,w:right-x,h:bottom-y,angle:0});
+  }
+  outsideRooms.set(stage,gaps);
+  return gaps;
+}
+export function offPlanContact(s:Solid,stage:Stage):Solid|undefined {
+  const gaps=outsideFootprint(stage);
+  if(!gaps.length)return;
+  const core=stage.rooms.at(-1);
+  if(core && insideField(s,core))return;
+  for(const gap of gaps) {
+    // An excluded floor cell remains solid at the altitude of a throw. Return
+    // the actual touched cell for contact feedback at concave corners.
+    if(!s.pitch && !s.roll && !overlaps(s,gap))continue;
+    const span=verticalSpan(s),prism={...gap,z:span.lo-1,height:span.hi-span.lo+2};
+    if((!s.pitch && !s.roll) || boxesIntersect(s,prism))return prism;
+  }
+  return undefined;
+}
+export function insideStage(s:Solid,stage:Stage) {
+  return insideField(s,stage.field) && !offPlanContact(s,stage);
 }
 function dot(a:Vec3,b:Vec3) { return a.x*b.x+a.y*b.y+a.z*b.z; }
 function cross(a:Vec3,b:Vec3):Vec3 { return {x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}; }
