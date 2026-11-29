@@ -1,0 +1,186 @@
+{
+  "slice": "LL-40-office-window",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- LL-40-office-window --phones 1 --out tossed-shortcut",
+  "commit": "b80418f390cf8b825cd2d0abdbafc4161879f8b2",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1432.557417,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 337.04275000000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 136.3466669999998,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 174.12158399999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 165.133417,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 164.0759579999999,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 180.29974999999968,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 200.5822909999997,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 164.05641699999978,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 183.03308300000026,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 185.214833,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 5. Office Hours",
+      "ms": 173.73525000000063,
+      "status": "completed",
+      "notes": {
+        "Change Job to 5. Office Hours presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.92125000000033,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.7706249999992,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 184.44958300000053,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 184.45916699999998
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-office-before-the-throw.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-through-the-open-window.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-office-before-the-throw.jpg",
+    "02-host-through-the-open-window.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-office-before-the-throw.jpg",
+      "bytes": 408934
+    },
+    {
+      "file": "02-host-through-the-open-window.jpg",
+      "bytes": 408660
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2565
+    },
+    {
+      "file": "run.json",
+      "bytes": 4103
+    }
+  ],
+  "totalBytes": 824299,
+  "maxBytes": 12582912
+}

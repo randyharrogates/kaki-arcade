@@ -70,3 +70,7 @@ Use the standard controller for crew selection and draw cargo indicators on the 
 [LL-38](../slices/LL-38-moving-stages.md) adds moving crossings, selected second floors, hidden rooms and distinct delivery tasks to the ten jobs, with TV resolution checks.
 
 [LL-39](../slices/LL-39-falls.md) adds recoverable falls for movers and freight to the rain depot and theatre.
+
+## Shortcut and teamwork playtests
+
+Check that the Office Hours partition blocks both people and cargo until a thrown light load hits the glass. A rival crew keeps its own pane. A co-op catch counts toward the Relay stamp only when a different mover catches the thrown item in flight and the crew delivers it. At a tight doorway, follow both carriers’ instructions through a stalled turn and retreat while retaining both handles. [Window](../slices/LL-40-glass-shortcut.md) · [Relay](../slices/LL-41-relay-stamp.md) · [Wedged loads](../slices/LL-42-wedge-recovery.md)

@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Lift Lobby crews can open a dispatch shortcut in **Office Hours** by throwing light furniture through the striped pane. Empty-handed movers can vault the opening. In **First Flat**, two paired phone controllers earned a Relay stamp by catching and delivering the same airborne carton. Paired carriers can pivot a wedged load around a planted partner and receive a shared direction to back away when the pivot stalls. [Office playtest](../uat/evidence/LL-40-office-window/tossed-shortcut/REPORT.md) · [Relay playtest](../uat/evidence/LL-41-relay-delivery/waiting-receiver/REPORT.md) · [Doorway regression](slices/LL-42-wedge-recovery.md)
+
 A single phone can unlock all sixteen Wok cooks for the room during character selection. Two controllers selected Mei and Jun and moved them on Pasar trade. [Shared roster](../uat/evidence/T-87-room-kitchen/picker.png) · [Paired play](../uat/evidence/T-87-room-kitchen/teams.jpg)
 
 Wok Kaki’s tutorial, eight co-op levels and three Teams arenas render live in WebGL. A paired Teams playtest exercised original and passcode-selected cooks. [Stage gallery](../uat/evidence/T-86-kitchen-comparison/3d-only-maps/catalogue.jpg)

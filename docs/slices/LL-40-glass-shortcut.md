@@ -9,3 +9,7 @@ The route regression drives the real grip, throw, movement and Use inputs, check
 ## Requests
 
 Run the integrated controller session and inspect Office Hours at TV play distance.
+
+Review: clean
+
+[Paired-controller playtest](../../uat/evidence/LL-40-office-window/tossed-shortcut/REPORT.md). Confirmed an intact pane, a successful throw and the mover on the other side of the partition.

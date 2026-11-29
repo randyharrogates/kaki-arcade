@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-29 — Wok Kaki
 
+- LL-003–006. Break the striped Office Hours window with a thrown load and vault the sill. Catch a teammate’s throw and deliver the item to earn a Relay stamp. If paired furniture wedges, one carrier can anchor a turn and both get a retreat cue when the turn stalls.
+
 - TR-034, TR-050, TR-051, TR-052, TR-055, TR-064. A shared Festival unlock, bottom-row service, larger ingredients, kitchen action sounds and crew-specific order deadlines are available across Wok kitchens. [Paired play and calibration](docs/slices/T-87-room-kitchen.md)
 - TR-060, TR-064. The tutorial and all eleven kitchens use live 3D cooks and scenery. The festival passcode unlocks eight additional animated cooks. [All stages](uat/evidence/T-86-kitchen-comparison/3d-only-maps/catalogue.jpg)
 

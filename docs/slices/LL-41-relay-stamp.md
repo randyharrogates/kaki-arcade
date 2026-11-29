@@ -7,3 +7,7 @@ A crew can earn one Relay stamp per job. Throw a light load, have another crew m
 ## Requests
 
 Check a paired throw, catch and delivery on the integrated TV build.
+
+Review: clean
+
+[Paired-controller playtest](../../uat/evidence/LL-41-relay-delivery/waiting-receiver/REPORT.md). Confirmed the other mover held the carton and the delivery incremented the count by one with the relay stamp.
