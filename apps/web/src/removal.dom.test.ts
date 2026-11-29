@@ -12,7 +12,7 @@ it('PLAT-011 confirms on the same card, cancels, supports keyboard, and renders 
     load(id) {
       if (id === fixture) return `import {render} from 'preact'; import {RemovePlayer} from '${remove}'; import {PhonePage} from '${route}'; render(<article><RemovePlayer name="Fern" remove={() => {document.body.dataset.removed='true';}}/></article>, document.body); window.removedScreen=()=>render(<PhonePage/>,document.body);`;
       if (id.endsWith('/phone-browser.ts')) return 'export const phoneBrowserDependencies=()=>({});';
-      if (id.endsWith('/phone.ts')) return `const view={state:'removed',title:'You were removed from this game',detail:"You can't rejoin this room.",action:'Join another room',seat:null,connected:false}; export const phoneView=()=>view; export const phoneController=()=>null; export const offersTeamChoice=()=>false; export const createPhone=(_deps,_code,present)=>{present(view);return {stop(){}};};`;
+      if (id.endsWith('/phone.ts')) return `const view={state:'removed',title:'You were removed from this game',detail:"Join again to take a new seat.",action:'Join again',seat:null,connected:false}; export const phoneView=()=>view; export const phoneController=()=>null; export const offersTeamChoice=()=>false; export const createPhone=(_deps,_code,present)=>{present(view);return {stop(){}};};`;
       return undefined;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
@@ -39,7 +39,7 @@ it('PLAT-011 confirms on the same card, cancels, supports keyboard, and renders 
     expect(await page.getAttribute('body', 'data-removed')).toBe('true');
     await page.evaluate(() => { const show = Reflect.get(window, 'removedScreen') as () => void; show(); });
     await page.getByText('You were removed from this game', { exact: true }).waitFor();
-    await page.getByText("You can't rejoin this room.", { exact: true }).waitFor();
-    expect(await page.getByRole('button', { name: 'Join another room', exact: true }).count()).toBe(1);
+    await page.getByText("Join again to take a new seat.", { exact: true }).waitFor();
+    expect(await page.getByRole('button', { name: 'Join again', exact: true }).count()).toBe(1);
   } finally { await browser.close(); }
 });

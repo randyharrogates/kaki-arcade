@@ -3,7 +3,7 @@ import type { HostMessage } from '@kaki/protocol';
 import { createRoom } from '../room/room';
 import { createReconnectRoom } from './host-room';
 import { Clock } from './testing.fixture';
-it('PLAT-011 routes authorised phone removal, notifies and closes only the target, and refuses new connections', () => {
+it('PLAT-011 routes authorised phone removal, notifies and closes only the target, and permits a fresh seat on the same browser', () => {
   const clock = new Clock(); let token = 0;
   const updated: number[][] = [];
   const host = createReconnectRoom({ room: createRoom(), clock, mintToken: () => String(++token).repeat(32), session: { updateRoom: room => { updated.push(room.players.map(p => p.seat)); } } });
@@ -23,9 +23,9 @@ it('PLAT-011 routes authorised phone removal, notifies and closes only the targe
   const fresh: HostMessage[] = [];
   host.attach('fresh', { sendHost: m => { fresh.push(m); return true; }, bindIdentity() { /* No input binding in this fake. */ }, close() { /* Refused peer has no resources. */ } });
   host.receive('fresh', { v: 1, t: 'hello', name: null, browserId: '2'.repeat(32) });
-  expect(fresh).toContainEqual({ v: 1, t: 'refused', reason: 'removed' });
+  expect(fresh).toContainEqual(expect.objectContaining({ t: 'seat', seat: 3, resumed: false }));
   host.receive('fresh', { v: 1, t: 'resume', seatToken: '3'.repeat(32), browserId: '9'.repeat(32) });
-  expect(fresh.filter(m => m.t === 'refused')).toHaveLength(2);
+  expect(fresh.filter(m => m.t === 'refused')).toHaveLength(1);
   for (const list of messages) for (const message of list) {
     expect(JSON.stringify(message)).not.toContain('browserId');
     expect(JSON.stringify(message)).not.toContain('blocked');

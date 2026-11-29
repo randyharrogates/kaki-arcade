@@ -323,7 +323,7 @@ function apply(state: RoomState, input: unknown, time: number,
   }
   if (event.type === 'resume' || event.type === 'join' || event.type === 'claim') {
     if (event.type === 'claim' && !identity?.browserId) return finish('seat-expired');
-    if (next.blocked?.some(p => ('seatToken' in event && p.seatToken === event.seatToken) || p.browserId !== '' && p.browserId === identity?.browserId || p.claimedBy !== undefined && p.claimedBy === identity?.browserId || p.formerClaimers?.some(id => id === identity?.browserId))) return finish('removed');
+    if (event.type === 'resume' && next.blocked?.some(p => p.seatToken === event.seatToken)) return finish('removed');
     const own = identity?.browserId ? next.players.find(p => !isLocalSeat(p) && p.browserId === identity.browserId) : undefined;
     const currentClaimer = identity?.browserId ? next.players.find(p => p.claimedBy === identity.browserId) : undefined;
     const existing = own ?? currentClaimer ?? (event.type === 'claim'
@@ -333,6 +333,8 @@ function apply(state: RoomState, input: unknown, time: number,
       : next.players.find((p) => p.connectionId === identity?.connectionId
         || p.deviceId === identity?.deviceId));
     if (existing) {
+      if (event.type === 'resume' && event.seatToken !== existing.seatToken &&
+          !(own && event.seatToken === own.seatKey)) return finish('seat-expired');
       if (event.type === 'join' && existing.connectionId === identity?.connectionId) {
         notice(existing, false, true);
         return finish();
@@ -376,7 +378,7 @@ function apply(state: RoomState, input: unknown, time: number,
     const removed = next.players.find(p => p.seat === event.seat);
     if (!removed) return finish('player-missing');
     if (isLocalSeat(removed)) return finish('bad-event');
-    next = { ...next, players: next.players.filter(p => p !== removed), blocked: [...(next.blocked ?? []), { browserId: removed.browserId ?? '', ...(removed.claimedBy ? { claimedBy: removed.claimedBy } : {}), formerClaimers: removed.formerClaimers ?? [], seatToken: removed.seatToken }].slice(-64) };
+    next = { ...next, players: next.players.filter(p => p !== removed), blocked: [...(next.blocked ?? []), { browserId: '', seatToken: removed.seatToken }].slice(-64) };
     effects.push({ type: 'player-left', seat: removed.seat }, { type: 'close', connectionId: removed.connectionId, reason: 'removed' });
     return finish();
   }

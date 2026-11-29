@@ -99,7 +99,7 @@ it('PLAT-011 refuses a name claim without a browser identity', () => {
   expect(f.sent.get('anonymous')).toContainEqual({ v: 1, t: 'refused', reason: 'seat-expired' });
   expect(f.host.room.players[1]?.disconnectedAt).not.toBeNull(); f.host.stop();
 });
-it.each([false, true])('PLAT-011 removed claimer receives no name list after owner retake=%s', retake => {
+it.each([false, true])('PLAT-011 returning browser has the ordinary seat choices after owner retake=%s', retake => {
   const f = setup(); f.host.dropped('two'); f.attach('fresh');
   const browserId = 'fresh-browser-123456';
   f.host.receive('fresh', { v: 1, t: 'hello', name: 'New', browserId });
@@ -109,11 +109,10 @@ it.each([false, true])('PLAT-011 removed claimer receives no name list after own
   }
   f.host.host({ type: 'remove', seat: 2 }); f.host.dropped('three');
   f.attach('removed'); f.host.receive('removed', { v: 1, t: 'hello', name: 'New', browserId });
-  expect(f.sent.get('removed')).toContainEqual({ v: 1, t: 'refused', reason: 'removed' });
-  expect(f.sent.get('removed')?.some(m => m.t === 'view')).toBe(false);
+  expect(f.sent.get('removed')?.some(m => m.t === 'view')).toBe(true);
   f.host.stop();
 });
-it('PLAT-011 sends removed refusal when removal races a pending name choice', () => {
+it('PLAT-011 refreshes the choices when removal races a pending name choice', () => {
   const f = setup(); f.host.dropped('two'); f.attach('fresh');
   const browserId = 'fresh-browser-123456';
   f.host.receive('fresh', { v: 1, t: 'hello', name: 'New', browserId });
@@ -124,8 +123,8 @@ it('PLAT-011 sends removed refusal when removal races a pending name choice', ()
   f.host.receive('pending', { v: 1, t: 'hello', name: 'New', browserId });
   f.host.host({ type: 'remove', seat: 2 });
   f.sent.set('pending', []); f.host.receive('pending', claim);
-  expect(f.sent.get('pending')).toContainEqual({ v: 1, t: 'refused', reason: 'removed' });
-  expect(f.sent.get('pending')?.some(m => m.t === 'view')).toBe(false); f.host.stop();
+  expect(f.host.room.players.some(p => p.connectionId === 'pending')).toBe(false);
+  expect(f.sent.get('pending')?.some(m => m.t === 'view')).toBe(true); f.host.stop();
 });
 
 it('PLAT-034 restores simultaneous long absences in reverse order after match end', () => {

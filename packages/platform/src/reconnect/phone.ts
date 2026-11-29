@@ -81,10 +81,10 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
     scheduleHold();
     if (saved) { saved = { ...saved, droppedAt }; o.store.write(saved); }
   }
-  function expire(): void {
+  function expire(reason: 'seat-expired' | 'removed' = 'seat-expired'): void {
     cancel(); retry = undefined; disconnect();
     saved = null; o.clock.cancel(holdTimer); holdTimer = undefined;
-    o.store.clear(); state('seat-expired');
+    o.store.clear(); roomToken = null; state(reason);
   }
   function endHold(): void {
     // The host decides expiry. Keep the token while retrying slowly.
@@ -134,7 +134,7 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
       o.store.write(saved, true); cancel(); o.clock.cancel(holdTimer); holdTimer = undefined;
       retry = undefined; state('back-in-seat');
     } else if (message.t === 'refused') {
-      if (message.reason === 'removed') terminal('removed', false);
+      if (message.reason === 'removed') expire('removed');
       else if (message.reason === 'seat-expired') expire();
       else if (message.reason === 'room-full') terminal('room-full', false);
       else { awaiting = 'hello'; cancel(); state('waiting-for-lobby'); }
@@ -211,7 +211,7 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
   }
   let lastWake = -Infinity;
   const unsubscribe = o.lifecycle?.subscribe(event => {
-    if (stopped || current === 'seat-expired') return;
+    if (stopped || current === 'seat-expired' || current === 'removed') return;
     if (event === 'sleep') { lastWake = -Infinity; rememberDrop(); cancel(); o.clock.cancel(holdTimer); holdTimer = undefined; retry = undefined; disconnect(); }
     else if (!inSeat && (!link || now() - lastWake >= 500)) { lastWake = now(); connect(); }
   });
@@ -220,7 +220,7 @@ export function createPhoneReconnect(o: PhoneReconnectOptions) {
   return {
     get state(): PhoneReconnectState { return current; },
     rejoin(): void { if (!stopped) { failures = 0; if (!saved) droppedAt = null; connect(); } },
-    wake(): void { if (!stopped && current !== 'seat-expired') connect(); },
+    wake(): void { if (!stopped && current !== 'seat-expired' && current !== 'removed') connect(); },
     leave(): void {
       peer?.sendPhone({ v, t: 'leave' }); terminal('left', true); unsubscribe?.();
     },
