@@ -1,3 +1,4 @@
+import {savePhoneCostume} from './festival-costumes';
 /** PERF-030 / NFR-REL: optional DEV receipt observer, before rendering can replace a view. */
 declare global {
   var __kakiSoakReceipt: ((kind: 'layout' | 'view', revision: number, at: number) => void) | undefined;
@@ -139,6 +140,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     sendHeld();
   }
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
+    if(view.seat!==null&&['left','removed','seat-expired','room-gone'].includes(state))savePhoneCostume(view.code+String(view.seat),null);
     if (stopped) return;
     // Signalling retries must not hide the advice; a host seat still proceeds normally.
     if (view.state === 'could-not-connect' && (state === 'connecting' || (relayAdviceShown && ['host-disconnected', 'hold-over', 'unreachable'].includes(state)))) state = 'could-not-connect';
@@ -296,6 +298,9 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     publish(codeQuery !== null && !query ? 'invalid-code' : 'entry', { code: query || (codeQuery ?? '') });
   }
   return {
+    festivalCook(key:string):void {
+      if(view.connected)peer?.sendPhone({v:1,t:'action',rev:0,viewRev:null,data:{control:'festival-cook',key}});
+    },
     claimSeat(seat: number | null): void {
       peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat } });
       if (seat === null) { view = { ...view, rejoinSeats: undefined }; changed(view); }

@@ -115,3 +115,9 @@ Chrome mounted all twelve maps through the registered host screen. On each arena
 [All twelve maps](../../uat/evidence/T-86-kitchen-comparison/all-maps/catalogue.jpg) · [Two-phone team room](../../uat/evidence/T-86-kitchen-comparison/all-maps/team-room.jpg)
 
 Review: clean
+
+## Anime cook studies
+
+The ImageGen original crew and the approved festival reference are paired with sixteen rigged studies in the [native Blender workbench](../../design-gate/wok-kaki-anime/README.md). The web kitchen loads reduced versions of these meshes through its shared renderer. The expansion uses the selected cook's encrypted asset capability from the joined phone, and the original crew uses rendered portraits. The two-phone team test selects Jun from the connected phone, reopens the picker, starts Pasar trade and moves both cooks independently. Studio proof verifies that the elbow deforms vertices on every imported rig.
+
+The boards define the art standard; the studies still need more individually sculpted facial expressions, hair masses and cloth folds. This slice does not close final-art acceptance.

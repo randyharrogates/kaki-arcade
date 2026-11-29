@@ -1,3 +1,4 @@
+import { festivalCostumes } from '../../apps/web/src/festival-costumes';
 import { heldPosition, motionHistory, progress } from './kitchen-motion.js';
 import { drawFood } from './food.js';
 import { action, flightPose, saboPose, TILE } from '../../games/tabao-rush/host/model.ts';
@@ -108,10 +109,13 @@ export function kitchen(canvas) {
             part('oval',launch.x-ca*back-sa*side,.04+.11*t,launch.z-sa*back+ca*side,
                 (.18+.13*t)*alpha,.085*alpha,.11*alpha,n%2?'e6c89a':'f4dfb8',launch.angle);
         }
+        const style=view.heads?.[c.id]??'cap';
+        const model=scene.cook(style,festivalCostumes.get(seat),{x:c.x,z:c.y,c:dx,s:dz,bob,lean:drive*.32-brake*.08+(station?.22:0)});
+        const limbs=[];
         for(const side of [-1,1]){
             const swing=stride*side, foot=point(.15*swing+side*(drive*.43+brake*.22),side*.13,.082+.085*Math.max(0,swing)+(side<0?.12*drive:.035*brake));
-            link(point(0,side*.12,.31),foot,.115,'55534b');
-            part('oval',...foot,.24,.13,.145,dark,angle);
+            if(!model){link(point(0,side*.12,.31),foot,.115,'55534b');
+            part('oval',...foot,.24,.13,.145,dark,angle);}
             let hand=point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
             if(pose==='carry-walk')hand=point(.32,side*.16,.51+bob);
             if(carry && (held.cup||held.container==='bowl'||history.clips.has('carry'+held.id))){
@@ -138,17 +142,26 @@ export function kitchen(canvas) {
                 const panBeat=station.type==='wok'&&!reduced.matches?Math.sin(view.tick*.33):0;
                 const offset=stir&&side===1?(station.type==='wok'?Math.cos(tick*.33):Math.cos(phase))*.15:0;
                 hand=[c.x+(tx-c.x)*near-dz*(side*.11+offset),chop?.77+(side===1?chopLift*.32:0):stir?.99+.10*panBeat:.76+.06*beat,c.y+(tz-c.y)*near+dx*(side*.11+offset)];
-                if(station.type==='wok'&&side<0)hand=[tx+.40,.94-.11*Math.max(0,panBeat),tz+.07];
+                if(station.type==='wok'&&side<0){
+                    hand=[tx+.40,.94-.11*Math.max(0,panBeat),tz+.07];
+                    if(model){
+                        const rim=[tx-dx*.27,.91,tz-dz*.27];
+                        hand=model.grip(side,rim);
+                        link(hand,rim,.047,wood,'box');
+                    }
+                }
                 if(chop&&side<0)hand=[tx+dz*.13,.775,tz-dx*.13];
                 const spreading=station.type==='plating'&&station.contents?.contents?.some(f=>f.ingredient==='bread'&&!f.processes?.includes('spread'));
                 if(spreading&&side===1){
                     hand=[tx-.17+beat*.18,.83,tz+.10];
                     const tip=[tx-.09+beat*.22,.80,tz+.015];
+                    if(model)hand=model.grip(side,hand);
                     link(hand,tip,.04,wood,'box');
                     part('box',...tip,.14,.022,.055,steel,angle);
                 }
                 if(side===1&&(chop||stir||station.type==='grill')){
                     const end=[tx+dx*.025-dz*offset,chop?.73+chopLift*.32:stir?.92+.15*Math.max(0,panBeat):.77,tz+dz*.025+dx*offset];
+                    if(model)hand=model.grip(side,hand);
                     link(hand,end,.047,'865736','box');
                     part(chop?'box':'oval',...end,chop?.24:.16,chop?.14:.035,chop?.033:.12,steel,angle+(chop?.57:0),chop?chopLift*.5:panBeat*.46);
                 }
@@ -161,15 +174,16 @@ export function kitchen(canvas) {
             const elbow=station
                 ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
                 : point(.06-swing*.09,side*.28,.445+bob);
+            if(model){limbs.push([side,{hand,foot}]);continue;}
             link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,throwing?.065:.13,.13,skin,angle);
             if(throwing)for(let n=-1;n<2;n++)
                 part('oval',hand[0]+dx*.07-dz*n*.039,hand[1],hand[2]+dz*.07+dx*n*.039,.11,.035,.031,skin,angle);
         }
+        if(model){model(limbs);return;}
         at('oval', 0, 0, .40, .47, .56, .49, cream);
         at('oval', .12, 0, .37, .31, .44, .47, colour);
         at('oval', -.13, 0, .78, .30, .32, .49, '473528');
         at('oval', .018, 0, .83, .51, .50, .51, skin);
-        const style=view.heads?.[c.id]??'cap';
         if(style==='bun'||style==='auntie'){
             at('oval',-.04,0,1.01,.49,.18,.52,'514034');
             if(style==='bun')at('oval',-.23,0,1.08,.22,.22,.22,'514034');

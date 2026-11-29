@@ -135,7 +135,7 @@ function marks(ctx,canvas,v,accepted) {
     v.cooks.forEach((cook,index)=>{
         const player=v.players.find(p=>p.id===cook.id);
         if(!player)return;
-        const [x,y]=point(cook.x,1.24,cook.y);
+        const [x,y]=point(cook.x,1.53,cook.y);
         const carry=v.items.find(item=>item.place.kind==='held'&&item.place.cook===cook.id);
         const cargo=carry?.ingredient??carry?.container??carry?.kind;
         chip(ctx,x,y,String(player.botSeat??player.seat)+(cargo?' · '+title(cargo):''),colourFor(v,index),'#211810',17);

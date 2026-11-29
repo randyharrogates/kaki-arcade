@@ -1,0 +1,630 @@
+{
+  "browser": "158.0.8127.37",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "samples": [
+    {
+      "seat": "seat-1",
+      "sequence": 0,
+      "apply": 3.89990234375,
+      "feedback": 10.60009765625
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 8,
+      "apply": 2.599853515625,
+      "feedback": 8.7001953125
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 16,
+      "apply": 3.39990234375,
+      "feedback": 9.599853515625
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 24,
+      "apply": 1.19970703125,
+      "feedback": 9
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 32,
+      "apply": 4.2998046875,
+      "feedback": 10.89990234375
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 40,
+      "apply": 5.89990234375,
+      "feedback": 12
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 48,
+      "apply": 4.699951171875,
+      "feedback": 11
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 56,
+      "apply": 5.099853515625,
+      "feedback": 11.60009765625
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 64,
+      "apply": 4.499755859375,
+      "feedback": 11.199951171875
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 72,
+      "apply": 2.099853515625,
+      "feedback": 8.39990234375
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 80,
+      "apply": 2.800048828125,
+      "feedback": 9.10009765625
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 88,
+      "apply": 4.899658203125,
+      "feedback": 11.5
+    },
+    {
+      "seat": "seat-1",
+      "sequence": 96,
+      "apply": 3.599853515625,
+      "feedback": 10.199951171875
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 1,
+      "apply": 14.199951171875,
+      "feedback": 2.89990234375
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 9,
+      "apply": 6.2998046875,
+      "feedback": 11.5
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 17,
+      "apply": 6.599853515625,
+      "feedback": 11.800048828125
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 25,
+      "apply": 6,
+      "feedback": 12.300048828125
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 33,
+      "apply": 6.5,
+      "feedback": 11.199951171875
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 41,
+      "apply": 5.39990234375,
+      "feedback": 11.5
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 49,
+      "apply": 8.39990234375,
+      "feedback": 13.699951171875
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 57,
+      "apply": 6.699951171875,
+      "feedback": 11.60009765625
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 65,
+      "apply": 7.300048828125,
+      "feedback": 12.2001953125
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 73,
+      "apply": 7.7001953125,
+      "feedback": 13
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 81,
+      "apply": 5.800048828125,
+      "feedback": 10.89990234375
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 89,
+      "apply": 5.10009765625,
+      "feedback": 11.699951171875
+    },
+    {
+      "seat": "seat-2",
+      "sequence": 97,
+      "apply": 6.199951171875,
+      "feedback": 10.699951171875
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 2,
+      "apply": 13.5,
+      "feedback": 1.7001953125
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 10,
+      "apply": 8.300048828125,
+      "feedback": 13.400146484375
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 18,
+      "apply": 6.5,
+      "feedback": 12.800048828125
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 26,
+      "apply": 6.7001953125,
+      "feedback": 13
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 34,
+      "apply": 7.699951171875,
+      "feedback": 12.60009765625
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 42,
+      "apply": 8.5,
+      "feedback": 13.5
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 50,
+      "apply": 8.5,
+      "feedback": 13.300048828125
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 58,
+      "apply": 9.699951171875,
+      "feedback": 14.699951171875
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 66,
+      "apply": 9.300048828125,
+      "feedback": 14.300048828125
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 74,
+      "apply": 9.699951171875,
+      "feedback": 14.5
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 82,
+      "apply": 6.7001953125,
+      "feedback": 12.5
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 90,
+      "apply": 8.199951171875,
+      "feedback": 13.199951171875
+    },
+    {
+      "seat": "seat-3",
+      "sequence": 98,
+      "apply": 8.5,
+      "feedback": 13.300048828125
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 3,
+      "apply": 10.300048828125,
+      "feedback": 9.300048828125
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 11,
+      "apply": 5.89990234375,
+      "feedback": 3.39990234375
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 19,
+      "apply": 5.099853515625,
+      "feedback": 2.599853515625
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 27,
+      "apply": 8.199951171875,
+      "feedback": 6.39990234375
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 35,
+      "apply": 7.7998046875,
+      "feedback": 6
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 43,
+      "apply": 6,
+      "feedback": 3.400146484375
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 51,
+      "apply": 6.7998046875,
+      "feedback": 4.699951171875
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 59,
+      "apply": 5.400146484375,
+      "feedback": 3.2001953125
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 67,
+      "apply": 7.39990234375,
+      "feedback": 5.39990234375
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 75,
+      "apply": 6,
+      "feedback": 4.099853515625
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 83,
+      "apply": 6.800048828125,
+      "feedback": 4.5
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 91,
+      "apply": 6.300048828125,
+      "feedback": 3.89990234375
+    },
+    {
+      "seat": "seat-4",
+      "sequence": 99,
+      "apply": 6.5,
+      "feedback": 4.199951171875
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 4,
+      "apply": 8.10009765625,
+      "feedback": 6.699951171875
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 12,
+      "apply": 1.300048828125,
+      "feedback": 16.2001953125
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 20,
+      "apply": 12.89990234375,
+      "feedback": 11.89990234375
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 28,
+      "apply": 13.300048828125,
+      "feedback": 12
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 36,
+      "apply": 14.099853515625,
+      "feedback": 12.7998046875
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 44,
+      "apply": 14.199951171875,
+      "feedback": 13
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 52,
+      "apply": 14.60009765625,
+      "feedback": 13.2001953125
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 60,
+      "apply": 14.300048828125,
+      "feedback": 13
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 68,
+      "apply": 14.7998046875,
+      "feedback": 13.39990234375
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 76,
+      "apply": 15,
+      "feedback": 13.60009765625
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 84,
+      "apply": 14.300048828125,
+      "feedback": 12.800048828125
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 92,
+      "apply": 13.699951171875,
+      "feedback": 12.60009765625
+    },
+    {
+      "seat": "seat-5",
+      "sequence": 100,
+      "apply": 15.89990234375,
+      "feedback": 14.599853515625
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 5,
+      "apply": 5.7998046875,
+      "feedback": 2.699951171875
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 13,
+      "apply": 1.60009765625,
+      "feedback": 16.60009765625
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 21,
+      "apply": 14,
+      "feedback": 10.599853515625
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 29,
+      "apply": 15.199951171875,
+      "feedback": 11.39990234375
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 37,
+      "apply": 14.099853515625,
+      "feedback": 10.5
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 45,
+      "apply": 14.2998046875,
+      "feedback": 12.5
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 53,
+      "apply": 16.60009765625,
+      "feedback": 15.10009765625
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 61,
+      "apply": 15.60009765625,
+      "feedback": 13.89990234375
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 69,
+      "apply": 14.300048828125,
+      "feedback": 11.199951171875
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 77,
+      "apply": 14.800048828125,
+      "feedback": 13
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 85,
+      "apply": 16.199951171875,
+      "feedback": 12.89990234375
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 93,
+      "apply": 14.60009765625,
+      "feedback": 12.800048828125
+    },
+    {
+      "seat": "seat-6",
+      "sequence": 101,
+      "apply": 14.5,
+      "feedback": 12.7001953125
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 6,
+      "apply": 6,
+      "feedback": 17.900146484375
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 14,
+      "apply": 2.099853515625,
+      "feedback": 13.5
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 22,
+      "apply": 1.5,
+      "feedback": 13.300048828125
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 30,
+      "apply": 16.199951171875,
+      "feedback": 11.400146484375
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 38,
+      "apply": 16.599853515625,
+      "feedback": 11.800048828125
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 46,
+      "apply": 15.39990234375,
+      "feedback": 8.800048828125
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 54,
+      "apply": 0.5,
+      "feedback": 12.199951171875
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 62,
+      "apply": 16.999755859375,
+      "feedback": 12.199951171875
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 70,
+      "apply": 15.39990234375,
+      "feedback": 10.60009765625
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 78,
+      "apply": 14.5,
+      "feedback": 7.800048828125
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 86,
+      "apply": 17.199951171875,
+      "feedback": 10.60009765625
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 94,
+      "apply": 1.199951171875,
+      "feedback": 11.300048828125
+    },
+    {
+      "seat": "seat-7",
+      "sequence": 102,
+      "apply": 15.2998046875,
+      "feedback": 10.5
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 7,
+      "apply": 11.5,
+      "feedback": 4.89990234375
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 15,
+      "apply": 4,
+      "feedback": 14
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 23,
+      "apply": 2.199951171875,
+      "feedback": 12
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 31,
+      "apply": 2.39990234375,
+      "feedback": 12.199951171875
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 39,
+      "apply": 2.699951171875,
+      "feedback": 12.5
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 47,
+      "apply": 4.10009765625,
+      "feedback": 15.300048828125
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 55,
+      "apply": 3.60009765625,
+      "feedback": 13.39990234375
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 63,
+      "apply": 3.199951171875,
+      "feedback": 12.89990234375
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 71,
+      "apply": 3.300048828125,
+      "feedback": 13.10009765625
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 79,
+      "apply": 3.60009765625,
+      "feedback": 13.5
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 87,
+      "apply": 2.800048828125,
+      "feedback": 12.7001953125
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 95,
+      "apply": 4.199951171875,
+      "feedback": 14.10009765625
+    },
+    {
+      "seat": "seat-8",
+      "sequence": 103,
+      "apply": 2.39990234375,
+      "feedback": 12.199951171875
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { cookMeshes } from './cook-mesh.js';
 // Each instance carries its centre, dimensions, yaw and matte albedo.
 const vertex = `#version 300 es
 in vec3 point,normal,centre,size,tint;
@@ -167,8 +168,10 @@ export function geometry(canvas) {
         a.set(rgb, i + 7);
         a[i+10] = pitch;
     }
-    return { part, destroy(){ gl.getExtension('WEBGL_lose_context')?.loseContext(); }, draw(width, height) {
+    const cooks=cookMeshes(gl);
+    return { part, cook:cooks.enqueue, destroy(){ cooks.dispose(); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, draw(width, height) {
             const scale = Math.min(1.52 / width, 1.55 / (height * .74 + 1.5) * canvas.height / canvas.width);
+            gl.useProgram(program);
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.uniform4f(camera, width / 2, height / 2 - .6, scale, scale * canvas.width / canvas.height);
             gl.clearColor(.115, .086, .075, 1);
@@ -188,6 +191,8 @@ export function geometry(canvas) {
                     gl.drawArraysInstanced(gl.TRIANGLES, 0, group.vertices, group.count);
                     if (!shadow) group.count = 0;
                 }
+                cooks.draw([width/2,height/2-.6,scale,scale*canvas.width/canvas.height],shadow);
+                gl.useProgram(program);
             }
         } };
 }
