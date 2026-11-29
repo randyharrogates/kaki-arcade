@@ -39,7 +39,8 @@ export async function startMovingJob(h,versus,photograph,stage,crewCount) {
   await changeSetting(h,phone,'Job',jobs[stage-1] ?? '',jobs);
   const teamsEnabled = /^On\b/.test(await settingRow(h,'Teams').locator('dd').innerText());
   if (teamsEnabled !== versus) await tvAction(h,phone,'Teams');
-  if (crewCount===4) await changeSetting(h,phone,'Crew count','4 crews',['2 crews','4 crews']);
+  if (versus && h.maxPhones>=4) await changeSetting(h,phone,'Crew count',String(crewCount)+' crews',['2 crews','4 crews']);
+  else assert.equal(crewCount,2);
   await tvAction(h,phone,'Start');
   if (versus) {
     const teams = h.host.getByRole('main',{name:'Team setup',exact:true});
