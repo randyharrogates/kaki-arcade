@@ -1,5 +1,5 @@
 import { crewName,crewColour,raceHeadline } from './race-layout';
-import { cargoState, receiptCargo } from './manifest';
+import { cargoState, nextRaceCargo, receiptCargo } from './manifest';
 import { CREW } from '../src/crew';
 import { claimFigure, crewBoard } from './crew-picker';
 import { clientRectToBoard } from '@kaki/ui';
@@ -198,10 +198,10 @@ export const LiftScreen: MountedHostScreen = {
           const {opening,stamped,nextChange}=cargoState(a,visualTick);
           p.nextManifest=nextChange;
           let visible=false;
-          const next=quad?a.items.find(item=>!item.delivered)?.id:undefined;
+          const next=quad?nextRaceCargo(a,v.stage):undefined;
           a.items.forEach((item,j)=>{
             const row=p.cargoRows[j];if(!row) return;
-            const status=stamped.has(item.id)?'loaded':item.id===opening?'first':'pending';
+            const status=stamped.has(item.id)?'loaded':opening!==undefined && item.id===(quad?next:opening)?'first':'pending';
             row.dataset.status=status;
             row.hidden=quad ? !(stamped.size?stamped.has(item.id):item.id===next) : split ? item.delivered && status!=='loaded' : status==='pending';
             visible ||= !row.hidden;

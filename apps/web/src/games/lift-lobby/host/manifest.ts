@@ -3,6 +3,22 @@ import { cargoName } from '../src/venue-cargo';
 import type { Arena } from '../src/types';
 
 const stampTicks=48;
+
+/** Preserve manifest order unless that load would break a delivery sequence or is locked. */
+export function nextRaceCargo(arena:Arena,stage:number) {
+  const pending=arena.items.filter(item=>!item.delivered);
+  const first=pending[0];
+  if(!first) return undefined;
+  if(stage===4 && first.kind==='chiller')
+    return pending.find(item=>item.kind==='crate' && !item.signature)?.id ?? first.id;
+  if(stage===6 && first.kind==='piano')
+    return pending.find(item=>item.kind==='table')?.id ?? first.id;
+  if(stage===9 && first.signature)
+    return pending.find(item=>item.kind==='chiller')?.id ?? first.id;
+  if((stage===8 && first.kind==='sofa') || (stage===10 && first.signature))
+    return pending.find(item=>item.id!==first.id)?.id ?? first.id;
+  return first.id;
+}
 export function cargoState(arena:Arena,tick:number) {
   const opening=tick<OPENING_CUE_TICKS?arena.items.find(item=>!item.delivered)?.id:undefined;
   const stamped=new Set<number>();
