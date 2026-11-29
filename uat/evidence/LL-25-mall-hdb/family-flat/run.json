@@ -1,0 +1,243 @@
+{
+  "slice": "LL-25-mall-hdb",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "A paired mover walks from the loading floor into the selected moving job and collects its remote cargo.",
+  "commit": "b43ff3a2ced8837e9045dac81242958556a1fd9e",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1387.1225839999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 335.78470800000014,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 139.5550830000002,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 173.8539169999999,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 164.82916699999987,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 160.5886660000001,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 169.54749999999967,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 205.9876250000002,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 164.2597910000004,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 184.0235419999999,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 179.30566700000054,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 178.34720899999957,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 178.05925000000025,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 184.0303329999997,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 179.15512499999932,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 175.2401660000005,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 10. Keys to the Flat",
+      "ms": 177.76008400000046,
+      "status": "completed",
+      "notes": {
+        "Change Job to 10. Keys to the Flat presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 154.39616699999988,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 186.76641699999982,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 183.74841599999945,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 181.53433300000006
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-selected-job.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-loading-floor.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-signature-pickup.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-selected-job.jpg",
+    "02-host-loading-floor.jpg",
+    "03-host-signature-pickup.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-selected-job.jpg",
+      "bytes": 337183
+    },
+    {
+      "file": "02-host-loading-floor.jpg",
+      "bytes": 358511
+    },
+    {
+      "file": "03-host-signature-pickup.jpg",
+      "bytes": 322731
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3388
+    },
+    {
+      "file": "walk.json",
+      "bytes": 456
+    },
+    {
+      "file": "walk.webm",
+      "bytes": 1444758
+    },
+    {
+      "file": "run.json",
+      "bytes": 5478
+    }
+  ],
+  "totalBytes": 2472542,
+  "maxBytes": 12582912
+}

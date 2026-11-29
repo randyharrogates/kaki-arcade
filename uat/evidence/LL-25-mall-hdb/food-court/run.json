@@ -1,0 +1,235 @@
+{
+  "slice": "LL-25-mall-hdb",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "A paired mover walks from the loading floor into the selected moving job and collects its remote cargo.",
+  "commit": "b43ff3a2ced8837e9045dac81242958556a1fd9e",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1225.1699999999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 361.7254170000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 147.91287499999999,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 175.9607920000003,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 167.33395900000005,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 178.05745800000022,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 181.1498330000004,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 201.24729200000002,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 159.31954099999984,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 181.61937500000022,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 182.89429199999995,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 181.18575000000055,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 180.61616700000013,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 180.42733300000054,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 193.45191700000032,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 9. Last Orders at the Mall",
+      "ms": 176.57837500000005,
+      "status": "completed",
+      "notes": {
+        "Change Job to 9. Last Orders at the Mall presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 147.7172500000006,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.26529200000004,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 168.79483299999993,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 199.58237499999996
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-selected-job.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-loading-floor.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-signature-pickup.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-selected-job.jpg",
+    "02-host-loading-floor.jpg",
+    "03-host-signature-pickup.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-selected-job.jpg",
+      "bytes": 340107
+    },
+    {
+      "file": "02-host-loading-floor.jpg",
+      "bytes": 298571
+    },
+    {
+      "file": "03-host-signature-pickup.jpg",
+      "bytes": 339108
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3389
+    },
+    {
+      "file": "walk.json",
+      "bytes": 508
+    },
+    {
+      "file": "walk.webm",
+      "bytes": 1923516
+    },
+    {
+      "file": "run.json",
+      "bytes": 5371
+    }
+  ],
+  "totalBytes": 2910607,
+  "maxBytes": 12582912
+}

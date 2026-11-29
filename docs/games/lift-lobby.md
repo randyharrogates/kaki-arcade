@@ -9,20 +9,22 @@ A moving crew clears Singapore flats, shops and event spaces. Each job begins wi
 | LL-001 | One to eight phone controllers can play co-op. One shared camera introduces the whole job, then frames all active movers and their loads. Solo movers can transport a heavy load with a dolly. Bigger crews receive parallel work. |
 | LL-002 | Two teams compete on equivalent copies of the same job, with one view per team and a shared clock. Objects and deliveries belong to one team. The winning team is determined by delivery performance, with equal results shown as ties. |
 | LL-003 | Players can move, take and release a handle, pivot a load and throw light items. Heavy objects support paired grips. Visible floor contact, grip markers and team/player identifiers communicate what players control. A disconnect releases the absent mover’s grip safely. |
-| LL-004 | All eight jobs are selectable and playable. Their collision geometry, manifest, routes and signature tasks differ. Test solo, two, four and eight players and asymmetric teams. |
+| LL-004 | All ten jobs are selectable and playable. Their collision geometry, manifest, routes and signature tasks differ. Test solo, two, four and eight players and asymmetric teams. |
 | LL-005 | Finishing the manifest earns a clear. Show elapsed time, delivery count, an applicable medal and the job’s optional challenge result. Keep personal-host bests between visits. Tune medal targets with actual crew-size runs. |
 | LL-006 | Match the five supplied references in finish and readability. Use original authored cutaway environments, dimensional props and movers, directional light and contact shadows. Keep handles, door clearance and loading areas legible on the TV, including each versus pane. Stage selection should use imagery from the corresponding job. Results need a clear delivery/time/medal hierarchy. Acceptance includes an actual gameplay capture from each stage and both modes, assessed against the reference set. |
 | LL-007 | Original looping background music and action effects are mandatory. Cues cover grips, release/throw, collisions, delivery, time pressure and results. Honour the host’s music and effects settings, avoid doubled versus music, and pair important audio with a visible cue. |
 | LL-008 | Use the existing arcade room, shared selection, manual pause, reconnect and results flow. Preserve the current host performance and preload budgets. Measure a full eight-player co-op room and two busy versus panes on supported hardware before release. |
-| LL-009 | Render live 3D geometry and simulate solid height, lifting, tilt, throws and stacking in all eight stages and both camera modes. See the live 3D gameplay criteria below. |
+| LL-009 | Render live 3D geometry and simulate solid height, lifting, tilt, throws and stacking in all ten stages and both camera modes. See the live 3D gameplay criteria below. |
+
+Jobs 9 and 10 expand the campaign into a mall F&B tenancy and a family HDB flat. Load the mall chiller before the dim sum steamers for its optional challenge. In the apartment, move the family crockery chest last. Give each job its own recognisable equipment, furnishings and music.
 
 ## Live 3D gameplay
 
-LL-009 applies on all eight stages, to shared co-op and both versus views. Draw the world from live, lit, depth-tested meshes for the building, movers, furniture and fixtures. Menus may use rendered portraits and job photographs. The cutaway keeps its viewing angle as it pans across the floor and adjusts its framing to the crew. Players can move continuously in every ground direction. The eight movers share reach, speed and strength.
+LL-009 applies on all ten stages, to shared co-op and both versus views. Draw the world from live, lit, depth-tested meshes for the building, movers, furniture and fixtures. Menus may use rendered portraits and job photographs. The cutaway keeps its viewing angle as it pans across the floor and adjusts its framing to the crew. Players can move continuously in every ground direction. The eight movers share reach, speed and strength.
 
 Furniture occupies a solid volume. Height, support, tilt and orientation come from the authoritative simulation. Gripping lifts a load to the hands. Rotating a sofa can catch its corner on a doorway. Throwing a carton gives it horizontal velocity and a vertical arc. It can strike a raised obstacle or land on another load. A stable stack settles, and removing its support lets it fall. Show floor contact, both carriers’ hands and the moment a load settles. Preserve existing scoring, job-specific mechanics, reconnection, reduced-motion support, music and effects.
 
-Acceptance requires actual gameplay captures of all eight stages in co-op and versus, a paired sofa carry through a doorway, a throw over a low obstacle, a blocked higher obstacle and a box settling on another box. Check depth occlusion and grip attachment from the actual 4v4 camera. Confirm the physical outcomes from the simulation and the visible outcomes from the production renderer. Keep the existing hardware, transfer and frame-time budgets.
+Acceptance requires actual gameplay captures of all ten stages in co-op and versus, a paired sofa carry through a doorway, a throw over a low obstacle, a blocked higher obstacle and a box settling on another box. Check depth occlusion and grip attachment from the actual 4v4 camera. Confirm the physical outcomes from the simulation and the visible outcomes from the production renderer. Keep the existing hardware, transfer and frame-time budgets.
 
 ### Camera and footwork
 
@@ -61,7 +63,7 @@ Use the five owner-supplied images as a quality target for the cutaway action ca
 
 Test the sofa in a doorway from both sides of the doorway. Then verify a dark object crossing a shadow, two carriers exchanging grips and all eight mover identifiers together. For sound, test the loop seam, quiet television playback, simultaneous deliveries on opposite teams, and separate music and effects muting. A render or mix preview alone does not satisfy gameplay acceptance.
 
-## Animation requirements for all eight jobs
+## Animation requirements for all ten jobs
 
 LL-003 and LL-006 apply to each original mover and each piece of furniture in both camera layouts. Randy reviewed the November 28 examples and found the visual finish below the supplied reference standard. The current Blender renders and four mover poses are a prototype. Visual acceptance is open.
 

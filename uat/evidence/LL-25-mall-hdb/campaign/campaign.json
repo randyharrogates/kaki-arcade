@@ -1,0 +1,1445 @@
+[
+  {
+    "stage": 1,
+    "mode": "coop",
+    "field": {
+      "x": -16,
+      "y": 0,
+      "w": 36,
+      "h": 14,
+      "tag": "field"
+    },
+    "rooms": [
+      "Bamboo laundry yard",
+      "Bedroom with breeze blocks",
+      "Family passage",
+      "Loading floor"
+    ],
+    "eventTick": 531,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 336,
+        "item": 5,
+        "x": -12.36,
+        "y": 3.679986275666153
+      },
+      {
+        "tick": 531,
+        "item": 6,
+        "x": -12.475,
+        "y": 10.69975555192446
+      }
+    ],
+    "finalTick": 1951,
+    "delivered": 7,
+    "total": 7,
+    "score": 9549,
+    "reduced": false
+  },
+  {
+    "stage": 1,
+    "mode": "versus",
+    "field": {
+      "x": -16,
+      "y": 0,
+      "w": 36,
+      "h": 14,
+      "tag": "field"
+    },
+    "rooms": [
+      "Bamboo laundry yard",
+      "Bedroom with breeze blocks",
+      "Family passage",
+      "Loading floor"
+    ],
+    "eventTick": 531,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 336,
+        "item": 5,
+        "x": -12.36,
+        "y": 3.679986275666153
+      },
+      {
+        "tick": 531,
+        "item": 6,
+        "x": -12.475,
+        "y": 10.69975555192446
+      }
+    ],
+    "finalTick": 1951,
+    "delivered": 7,
+    "total": 7,
+    "score": 9549,
+    "reduced": false
+  },
+  {
+    "stage": 1,
+    "mode": "solo",
+    "field": {
+      "x": -16,
+      "y": 0,
+      "w": 36,
+      "h": 14,
+      "tag": "field"
+    },
+    "rooms": [
+      "Bamboo laundry yard",
+      "Bedroom with breeze blocks",
+      "Family passage",
+      "Loading floor"
+    ],
+    "eventTick": 2529,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1574,
+        "item": 3,
+        "x": -12.36,
+        "y": 3.6799853631340276
+      },
+      {
+        "tick": 2529,
+        "item": 4,
+        "x": -12.475,
+        "y": 10.699553444400008
+      }
+    ],
+    "finalTick": 3026,
+    "delivered": 5,
+    "total": 5,
+    "score": 8274,
+    "reduced": false
+  },
+  {
+    "stage": 2,
+    "mode": "coop",
+    "field": {
+      "x": -6,
+      "y": -13,
+      "w": 26,
+      "h": 27,
+      "tag": "field"
+    },
+    "rooms": [
+      "Kopitiam coffee roastery",
+      "Five-foot arcade",
+      "Porcelain storeroom",
+      "Rear tea court",
+      "Loading floor"
+    ],
+    "eventTick": 1162,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 448,
+        "item": 5,
+        "x": -1.525,
+        "y": -4.788730063223835
+      },
+      {
+        "tick": 571,
+        "item": 6,
+        "x": 7.525,
+        "y": -8.824539879619106
+      },
+      {
+        "tick": 1162,
+        "item": 7,
+        "x": 15.64,
+        "y": -8.813879353231117
+      }
+    ],
+    "finalTick": 2143,
+    "delivered": 8,
+    "total": 8,
+    "score": 10957,
+    "reduced": false
+  },
+  {
+    "stage": 2,
+    "mode": "versus",
+    "field": {
+      "x": -6,
+      "y": -13,
+      "w": 26,
+      "h": 27,
+      "tag": "field"
+    },
+    "rooms": [
+      "Kopitiam coffee roastery",
+      "Five-foot arcade",
+      "Porcelain storeroom",
+      "Rear tea court",
+      "Loading floor"
+    ],
+    "eventTick": 1162,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 448,
+        "item": 5,
+        "x": -1.525,
+        "y": -4.788730063223835
+      },
+      {
+        "tick": 571,
+        "item": 6,
+        "x": 7.525,
+        "y": -8.824539879619106
+      },
+      {
+        "tick": 1162,
+        "item": 7,
+        "x": 15.64,
+        "y": -8.813879353231117
+      }
+    ],
+    "finalTick": 2143,
+    "delivered": 8,
+    "total": 8,
+    "score": 10957,
+    "reduced": false
+  },
+  {
+    "stage": 2,
+    "mode": "solo",
+    "field": {
+      "x": -6,
+      "y": -13,
+      "w": 26,
+      "h": 27,
+      "tag": "field"
+    },
+    "rooms": [
+      "Kopitiam coffee roastery",
+      "Five-foot arcade",
+      "Porcelain storeroom",
+      "Rear tea court",
+      "Loading floor"
+    ],
+    "eventTick": 3154,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1694,
+        "item": 3,
+        "x": -1.525,
+        "y": -4.788732486245332
+      },
+      {
+        "tick": 2513,
+        "item": 4,
+        "x": 7.525,
+        "y": -8.824436281483116
+      },
+      {
+        "tick": 3154,
+        "item": 5,
+        "x": 15.64,
+        "y": -8.813879612967593
+      }
+    ],
+    "finalTick": 3435,
+    "delivered": 6,
+    "total": 6,
+    "score": 9465,
+    "reduced": false
+  },
+  {
+    "stage": 3,
+    "mode": "coop",
+    "field": {
+      "x": -18,
+      "y": -4,
+      "w": 38,
+      "h": 24,
+      "tag": "field"
+    },
+    "rooms": [
+      "Parcel sorting hall",
+      "Residents’ mailroom",
+      "Parcel crossing",
+      "Cycle workshop",
+      "Loading floor"
+    ],
+    "eventTick": 1929,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1894,
+        "item": 6,
+        "x": -5.025,
+        "y": 0.18299231902208035
+      },
+      {
+        "tick": 1929,
+        "item": 5,
+        "x": -13.975,
+        "y": 7.249461078392762
+      },
+      {
+        "tick": 2923,
+        "item": 7,
+        "x": -4.975,
+        "y": 16.22466781427854
+      }
+    ],
+    "finalTick": 3441,
+    "delivered": 8,
+    "total": 8,
+    "score": 11459,
+    "reduced": false
+  },
+  {
+    "stage": 3,
+    "mode": "versus",
+    "field": {
+      "x": -18,
+      "y": -4,
+      "w": 38,
+      "h": 24,
+      "tag": "field"
+    },
+    "rooms": [
+      "Parcel sorting hall",
+      "Residents’ mailroom",
+      "Parcel crossing",
+      "Cycle workshop",
+      "Loading floor"
+    ],
+    "eventTick": 1929,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1894,
+        "item": 6,
+        "x": -5.025,
+        "y": 0.18299231902208035
+      },
+      {
+        "tick": 1929,
+        "item": 5,
+        "x": -13.975,
+        "y": 7.249461078392762
+      },
+      {
+        "tick": 2923,
+        "item": 7,
+        "x": -4.975,
+        "y": 16.22466781427854
+      }
+    ],
+    "finalTick": 3441,
+    "delivered": 8,
+    "total": 8,
+    "score": 11459,
+    "reduced": false
+  },
+  {
+    "stage": 3,
+    "mode": "solo",
+    "field": {
+      "x": -18,
+      "y": -4,
+      "w": 38,
+      "h": 24,
+      "tag": "field"
+    },
+    "rooms": [
+      "Parcel sorting hall",
+      "Residents’ mailroom",
+      "Parcel crossing",
+      "Cycle workshop",
+      "Loading floor"
+    ],
+    "eventTick": 1411,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1411,
+        "item": 3,
+        "x": -13.975,
+        "y": 7.223614829260826
+      },
+      {
+        "tick": 2311,
+        "item": 4,
+        "x": -5.025,
+        "y": 0.18297077968702938
+      },
+      {
+        "tick": 3199,
+        "item": 5,
+        "x": -4.975,
+        "y": 16.224702839724376
+      }
+    ],
+    "finalTick": 3717,
+    "delivered": 6,
+    "total": 6,
+    "score": 10983,
+    "reduced": false
+  },
+  {
+    "stage": 4,
+    "mode": "coop",
+    "field": {
+      "x": -8,
+      "y": 0,
+      "w": 28,
+      "h": 29,
+      "tag": "field"
+    },
+    "rooms": [
+      "Satay grill pavilion",
+      "Night market square",
+      "Spice merchants",
+      "Wet goods hall",
+      "Loading floor"
+    ],
+    "eventTick": 2519,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2442,
+        "item": 6,
+        "x": 15.525,
+        "y": 17.649458117536902
+      },
+      {
+        "tick": 2519,
+        "item": 5,
+        "x": -4.525,
+        "y": 22.163296697505423
+      },
+      {
+        "tick": 3292,
+        "item": 7,
+        "x": 15.475,
+        "y": 25.161559868878253
+      }
+    ],
+    "finalTick": 3805,
+    "delivered": 8,
+    "total": 8,
+    "score": 9895,
+    "reduced": false
+  },
+  {
+    "stage": 4,
+    "mode": "versus",
+    "field": {
+      "x": -8,
+      "y": 0,
+      "w": 28,
+      "h": 29,
+      "tag": "field"
+    },
+    "rooms": [
+      "Satay grill pavilion",
+      "Night market square",
+      "Spice merchants",
+      "Wet goods hall",
+      "Loading floor"
+    ],
+    "eventTick": 2519,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2442,
+        "item": 6,
+        "x": 15.525,
+        "y": 17.649458117536902
+      },
+      {
+        "tick": 2519,
+        "item": 5,
+        "x": -4.525,
+        "y": 22.163296697505423
+      },
+      {
+        "tick": 3292,
+        "item": 7,
+        "x": 15.475,
+        "y": 25.161559868878253
+      }
+    ],
+    "finalTick": 3805,
+    "delivered": 8,
+    "total": 8,
+    "score": 9895,
+    "reduced": false
+  },
+  {
+    "stage": 4,
+    "mode": "solo",
+    "field": {
+      "x": -8,
+      "y": 0,
+      "w": 28,
+      "h": 29,
+      "tag": "field"
+    },
+    "rooms": [
+      "Satay grill pavilion",
+      "Night market square",
+      "Spice merchants",
+      "Wet goods hall",
+      "Loading floor"
+    ],
+    "eventTick": 1802,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1802,
+        "item": 3,
+        "x": -4.525,
+        "y": 22.16329327709537
+      },
+      {
+        "tick": 2518,
+        "item": 4,
+        "x": 15.525,
+        "y": 17.699391839962193
+      },
+      {
+        "tick": 3207,
+        "item": 5,
+        "x": 15.475,
+        "y": 25.161567792240803
+      }
+    ],
+    "finalTick": 3743,
+    "delivered": 6,
+    "total": 6,
+    "score": 9757,
+    "reduced": false
+  },
+  {
+    "stage": 5,
+    "mode": "coop",
+    "field": {
+      "x": -9,
+      "y": -14,
+      "w": 29,
+      "h": 28,
+      "tag": "field"
+    },
+    "rooms": [
+      "Print production studio",
+      "Project gallery",
+      "Sound editing suite",
+      "Skybridge",
+      "Loading floor"
+    ],
+    "eventTick": 3872,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 538,
+        "item": 6,
+        "x": -3.975,
+        "y": -9.299374286052023
+      },
+      {
+        "tick": 664,
+        "item": 7,
+        "x": 15.14,
+        "y": -9.286939266908238
+      },
+      {
+        "tick": 1512,
+        "item": 8,
+        "x": 6.025,
+        "y": -9.272738852628327
+      },
+      {
+        "tick": 3314,
+        "item": 9,
+        "x": -6.4,
+        "y": -6.7
+      },
+      {
+        "tick": 3872,
+        "item": 9,
+        "x": -4.199999999999999,
+        "y": -6.7
+      }
+    ],
+    "finalTick": 5405,
+    "delivered": 10,
+    "total": 10,
+    "score": 11795,
+    "reduced": false
+  },
+  {
+    "stage": 5,
+    "mode": "versus",
+    "field": {
+      "x": -9,
+      "y": -14,
+      "w": 29,
+      "h": 28,
+      "tag": "field"
+    },
+    "rooms": [
+      "Print production studio",
+      "Project gallery",
+      "Sound editing suite",
+      "Skybridge",
+      "Loading floor"
+    ],
+    "eventTick": 3872,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 538,
+        "item": 6,
+        "x": -3.975,
+        "y": -9.299374286052023
+      },
+      {
+        "tick": 664,
+        "item": 7,
+        "x": 15.14,
+        "y": -9.286939266908238
+      },
+      {
+        "tick": 1512,
+        "item": 8,
+        "x": 6.025,
+        "y": -9.272738852628327
+      },
+      {
+        "tick": 3314,
+        "item": 9,
+        "x": -6.4,
+        "y": -6.7
+      },
+      {
+        "tick": 3872,
+        "item": 9,
+        "x": -4.199999999999999,
+        "y": -6.7
+      }
+    ],
+    "finalTick": 5405,
+    "delivered": 10,
+    "total": 10,
+    "score": 11795,
+    "reduced": false
+  },
+  {
+    "stage": 5,
+    "mode": "solo",
+    "field": {
+      "x": -9,
+      "y": -14,
+      "w": 29,
+      "h": 28,
+      "tag": "field"
+    },
+    "rooms": [
+      "Print production studio",
+      "Project gallery",
+      "Sound editing suite",
+      "Skybridge",
+      "Loading floor"
+    ],
+    "eventTick": 2439,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2439,
+        "item": 4,
+        "x": -3.975,
+        "y": -9.299376979842023
+      },
+      {
+        "tick": 3427,
+        "item": 5,
+        "x": 15.14,
+        "y": -9.286930520956686
+      },
+      {
+        "tick": 4486,
+        "item": 7,
+        "x": -6.4,
+        "y": -6.7
+      },
+      {
+        "tick": 6002,
+        "item": 6,
+        "x": 6.025,
+        "y": -9.27270544460238
+      }
+    ],
+    "finalTick": 6432,
+    "delivered": 8,
+    "total": 8,
+    "score": 10568,
+    "reduced": false
+  },
+  {
+    "stage": 6,
+    "mode": "coop",
+    "field": {
+      "x": -17,
+      "y": 0,
+      "w": 37,
+      "h": 23,
+      "tag": "field"
+    },
+    "rooms": [
+      "Bridal dressing suite",
+      "Floral workroom",
+      "Garden cloister",
+      "Tea ceremony gallery",
+      "Loading floor"
+    ],
+    "eventTick": 3760,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2737,
+        "item": 6,
+        "x": -12.86,
+        "y": 4.186112310134049
+      },
+      {
+        "tick": 2920,
+        "item": 7,
+        "x": -2.475,
+        "y": 19.675077693133467
+      },
+      {
+        "tick": 3760,
+        "item": 8,
+        "x": -13.025,
+        "y": 12.182895045317313
+      }
+    ],
+    "finalTick": 4274,
+    "delivered": 9,
+    "total": 9,
+    "score": 11326,
+    "reduced": false
+  },
+  {
+    "stage": 6,
+    "mode": "versus",
+    "field": {
+      "x": -17,
+      "y": 0,
+      "w": 37,
+      "h": 23,
+      "tag": "field"
+    },
+    "rooms": [
+      "Bridal dressing suite",
+      "Floral workroom",
+      "Garden cloister",
+      "Tea ceremony gallery",
+      "Loading floor"
+    ],
+    "eventTick": 3760,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2737,
+        "item": 6,
+        "x": -12.86,
+        "y": 4.186112310134049
+      },
+      {
+        "tick": 2920,
+        "item": 7,
+        "x": -2.475,
+        "y": 19.675077693133467
+      },
+      {
+        "tick": 3760,
+        "item": 8,
+        "x": -13.025,
+        "y": 12.182895045317313
+      }
+    ],
+    "finalTick": 4274,
+    "delivered": 9,
+    "total": 9,
+    "score": 11326,
+    "reduced": false
+  },
+  {
+    "stage": 6,
+    "mode": "solo",
+    "field": {
+      "x": -17,
+      "y": 0,
+      "w": 37,
+      "h": 23,
+      "tag": "field"
+    },
+    "rooms": [
+      "Bridal dressing suite",
+      "Floral workroom",
+      "Garden cloister",
+      "Tea ceremony gallery",
+      "Loading floor"
+    ],
+    "eventTick": 4338,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2441,
+        "item": 4,
+        "x": -12.86,
+        "y": 4.186094471552289
+      },
+      {
+        "tick": 3384,
+        "item": 5,
+        "x": -2.475,
+        "y": 19.64996239056367
+      },
+      {
+        "tick": 4338,
+        "item": 6,
+        "x": -13.025,
+        "y": 12.182898495352958
+      }
+    ],
+    "finalTick": 4867,
+    "delivered": 7,
+    "total": 7,
+    "score": 10533,
+    "reduced": false
+  },
+  {
+    "stage": 7,
+    "mode": "coop",
+    "field": {
+      "x": -7,
+      "y": 0,
+      "w": 31,
+      "h": 31,
+      "tag": "field"
+    },
+    "rooms": [
+      "Container wash bay",
+      "Freight apron",
+      "Dispatch office",
+      "Reefer store",
+      "Loading floor"
+    ],
+    "eventTick": 1146,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1146,
+        "item": 6,
+        "x": -2.525,
+        "y": 24.198962649794794
+      },
+      {
+        "tick": 1239,
+        "item": 7,
+        "x": 18.525,
+        "y": 17.650135052606654
+      },
+      {
+        "tick": 1961,
+        "item": 8,
+        "x": 18.6,
+        "y": 26.210250177940367
+      }
+    ],
+    "finalTick": 2666,
+    "delivered": 9,
+    "total": 9,
+    "score": 11434,
+    "reduced": false
+  },
+  {
+    "stage": 7,
+    "mode": "versus",
+    "field": {
+      "x": -7,
+      "y": 0,
+      "w": 31,
+      "h": 31,
+      "tag": "field"
+    },
+    "rooms": [
+      "Container wash bay",
+      "Freight apron",
+      "Dispatch office",
+      "Reefer store",
+      "Loading floor"
+    ],
+    "eventTick": 1146,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1146,
+        "item": 6,
+        "x": -2.525,
+        "y": 24.198962649794794
+      },
+      {
+        "tick": 1239,
+        "item": 7,
+        "x": 18.525,
+        "y": 17.650135052606654
+      },
+      {
+        "tick": 1961,
+        "item": 8,
+        "x": 18.6,
+        "y": 26.210250177940367
+      }
+    ],
+    "finalTick": 2666,
+    "delivered": 9,
+    "total": 9,
+    "score": 11434,
+    "reduced": true
+  },
+  {
+    "stage": 7,
+    "mode": "solo",
+    "field": {
+      "x": -7,
+      "y": 0,
+      "w": 31,
+      "h": 31,
+      "tag": "field"
+    },
+    "rooms": [
+      "Container wash bay",
+      "Freight apron",
+      "Dispatch office",
+      "Reefer store",
+      "Loading floor"
+    ],
+    "eventTick": 2030,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2030,
+        "item": 4,
+        "x": -2.525,
+        "y": 24.198972753168633
+      },
+      {
+        "tick": 2730,
+        "item": 5,
+        "x": 18.525,
+        "y": 17.700164266009995
+      },
+      {
+        "tick": 3169,
+        "item": 6,
+        "x": 18.6,
+        "y": 26.21024999818138
+      }
+    ],
+    "finalTick": 3465,
+    "delivered": 7,
+    "total": 7,
+    "score": 10435,
+    "reduced": false
+  },
+  {
+    "stage": 8,
+    "mode": "coop",
+    "field": {
+      "x": -16,
+      "y": -8,
+      "w": 36,
+      "h": 28,
+      "tag": "field"
+    },
+    "rooms": [
+      "Wayang rehearsal stage",
+      "Scenery workshop",
+      "Backstage crossover",
+      "Costume loft",
+      "Promenade",
+      "Loading floor"
+    ],
+    "eventTick": 451,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 243,
+        "item": 9,
+        "x": -13.625,
+        "y": 3.8
+      },
+      {
+        "tick": 451,
+        "item": 9,
+        "x": -11.375,
+        "y": 3.8
+      },
+      {
+        "tick": 2826,
+        "item": 6,
+        "x": -11.525,
+        "y": -3.2700689433080026
+      },
+      {
+        "tick": 2923,
+        "item": 7,
+        "x": 4.14,
+        "y": -3.83986660630045
+      },
+      {
+        "tick": 3884,
+        "item": 8,
+        "x": -11.475,
+        "y": 6.2247134223584375
+      }
+    ],
+    "finalTick": 4542,
+    "delivered": 10,
+    "total": 10,
+    "score": 12658,
+    "reduced": false
+  },
+  {
+    "stage": 8,
+    "mode": "versus",
+    "field": {
+      "x": -16,
+      "y": -8,
+      "w": 36,
+      "h": 28,
+      "tag": "field"
+    },
+    "rooms": [
+      "Wayang rehearsal stage",
+      "Scenery workshop",
+      "Backstage crossover",
+      "Costume loft",
+      "Promenade",
+      "Loading floor"
+    ],
+    "eventTick": 451,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 243,
+        "item": 9,
+        "x": -13.625,
+        "y": 3.8
+      },
+      {
+        "tick": 451,
+        "item": 9,
+        "x": -11.375,
+        "y": 3.8
+      },
+      {
+        "tick": 2826,
+        "item": 6,
+        "x": -11.525,
+        "y": -3.2700689433080026
+      },
+      {
+        "tick": 2923,
+        "item": 7,
+        "x": 4.14,
+        "y": -3.83986660630045
+      },
+      {
+        "tick": 3884,
+        "item": 8,
+        "x": -11.475,
+        "y": 6.2247134223584375
+      }
+    ],
+    "finalTick": 4542,
+    "delivered": 10,
+    "total": 10,
+    "score": 12658,
+    "reduced": false
+  },
+  {
+    "stage": 8,
+    "mode": "solo",
+    "field": {
+      "x": -16,
+      "y": -8,
+      "w": 36,
+      "h": 28,
+      "tag": "field"
+    },
+    "rooms": [
+      "Wayang rehearsal stage",
+      "Scenery workshop",
+      "Backstage crossover",
+      "Costume loft",
+      "Promenade",
+      "Loading floor"
+    ],
+    "eventTick": 3161,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1304,
+        "item": 7,
+        "x": -13.625,
+        "y": 3.8
+      },
+      {
+        "tick": 3161,
+        "item": 4,
+        "x": -11.525,
+        "y": -3.291254799938301
+      },
+      {
+        "tick": 4035,
+        "item": 5,
+        "x": 4.14,
+        "y": -3.828789867182457
+      },
+      {
+        "tick": 4810,
+        "item": 6,
+        "x": -11.475,
+        "y": 6.224683312675352
+      }
+    ],
+    "finalTick": 5283,
+    "delivered": 8,
+    "total": 8,
+    "score": 11717,
+    "reduced": false
+  },
+  {
+    "stage": 9,
+    "mode": "coop",
+    "field": {
+      "x": -10,
+      "y": -18,
+      "w": 30,
+      "h": 32,
+      "tag": "field"
+    },
+    "rooms": [
+      "Dish return",
+      "Noodle kitchen",
+      "Drinks kiosk",
+      "Dining terrace",
+      "Cold pantry",
+      "Loading floor"
+    ],
+    "eventTick": 3616,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 2185,
+        "item": 7,
+        "x": 6.975,
+        "y": -13.840000015000067
+      },
+      {
+        "tick": 3124,
+        "item": 8,
+        "x": 15,
+        "y": -13.84
+      },
+      {
+        "tick": 3616,
+        "item": 8,
+        "x": 17,
+        "y": -13.84
+      },
+      {
+        "tick": 4853,
+        "item": 6,
+        "x": -3.975,
+        "y": -13.839999925000042
+      }
+    ],
+    "finalTick": 5498,
+    "delivered": 9,
+    "total": 9,
+    "score": 16702,
+    "reduced": false
+  },
+  {
+    "stage": 9,
+    "mode": "versus",
+    "field": {
+      "x": -10,
+      "y": -18,
+      "w": 30,
+      "h": 32,
+      "tag": "field"
+    },
+    "rooms": [
+      "Dish return",
+      "Noodle kitchen",
+      "Drinks kiosk",
+      "Dining terrace",
+      "Cold pantry",
+      "Loading floor"
+    ],
+    "eventTick": 3616,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 2185,
+        "item": 7,
+        "x": 6.975,
+        "y": -13.840000015000067
+      },
+      {
+        "tick": 3124,
+        "item": 8,
+        "x": 15,
+        "y": -13.84
+      },
+      {
+        "tick": 3616,
+        "item": 8,
+        "x": 17,
+        "y": -13.84
+      },
+      {
+        "tick": 4853,
+        "item": 6,
+        "x": -3.975,
+        "y": -13.839999925000042
+      }
+    ],
+    "finalTick": 5498,
+    "delivered": 9,
+    "total": 9,
+    "score": 16702,
+    "reduced": false
+  },
+  {
+    "stage": 9,
+    "mode": "solo",
+    "field": {
+      "x": -10,
+      "y": -18,
+      "w": 30,
+      "h": 32,
+      "tag": "field"
+    },
+    "rooms": [
+      "Dish return",
+      "Noodle kitchen",
+      "Drinks kiosk",
+      "Dining terrace",
+      "Cold pantry",
+      "Loading floor"
+    ],
+    "eventTick": 4286,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 1802,
+        "item": 5,
+        "x": 6.975,
+        "y": -13.839999967500187
+      },
+      {
+        "tick": 2740,
+        "item": 6,
+        "x": 15,
+        "y": -13.84
+      },
+      {
+        "tick": 4286,
+        "item": 4,
+        "x": -3.975,
+        "y": -13.839999946500184
+      }
+    ],
+    "finalTick": 4931,
+    "delivered": 7,
+    "total": 7,
+    "score": 17069,
+    "reduced": false
+  },
+  {
+    "stage": 10,
+    "mode": "coop",
+    "field": {
+      "x": -24,
+      "y": 0,
+      "w": 44,
+      "h": 23,
+      "tag": "field"
+    },
+    "rooms": [
+      "Service yard",
+      "Parents’ bedroom",
+      "Children’s room",
+      "Family living room",
+      "Common corridor",
+      "Family kitchen",
+      "Loading floor"
+    ],
+    "eventTick": 3100,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 2535,
+        "item": 7,
+        "x": -20.575,
+        "y": 4.16
+      },
+      {
+        "tick": 3100,
+        "item": 7,
+        "x": -19.425,
+        "y": 4.16
+      },
+      {
+        "tick": 4363,
+        "item": 8,
+        "x": -12.475,
+        "y": 4.15999998664094
+      },
+      {
+        "tick": 5280,
+        "item": 9,
+        "x": -4.36,
+        "y": 4.159999964999839
+      },
+      {
+        "tick": 6285,
+        "item": 6,
+        "x": -20.525,
+        "y": 12.679999939994566
+      }
+    ],
+    "finalTick": 6929,
+    "delivered": 10,
+    "total": 10,
+    "score": 17471,
+    "reduced": false
+  },
+  {
+    "stage": 10,
+    "mode": "versus",
+    "field": {
+      "x": -24,
+      "y": 0,
+      "w": 44,
+      "h": 23,
+      "tag": "field"
+    },
+    "rooms": [
+      "Service yard",
+      "Parents’ bedroom",
+      "Children’s room",
+      "Family living room",
+      "Common corridor",
+      "Family kitchen",
+      "Loading floor"
+    ],
+    "eventTick": 3100,
+    "pairedOutlyingLoad": true,
+    "outerGrips": [
+      {
+        "tick": 2535,
+        "item": 7,
+        "x": -20.575,
+        "y": 4.16
+      },
+      {
+        "tick": 3100,
+        "item": 7,
+        "x": -19.425,
+        "y": 4.16
+      },
+      {
+        "tick": 4363,
+        "item": 8,
+        "x": -12.475,
+        "y": 4.15999998664094
+      },
+      {
+        "tick": 5280,
+        "item": 9,
+        "x": -4.36,
+        "y": 4.159999964999839
+      },
+      {
+        "tick": 6285,
+        "item": 6,
+        "x": -20.525,
+        "y": 12.679999939994566
+      }
+    ],
+    "finalTick": 6929,
+    "delivered": 10,
+    "total": 10,
+    "score": 17471,
+    "reduced": false
+  },
+  {
+    "stage": 10,
+    "mode": "solo",
+    "field": {
+      "x": -24,
+      "y": 0,
+      "w": 44,
+      "h": 23,
+      "tag": "field"
+    },
+    "rooms": [
+      "Service yard",
+      "Parents’ bedroom",
+      "Children’s room",
+      "Family living room",
+      "Common corridor",
+      "Family kitchen",
+      "Loading floor"
+    ],
+    "eventTick": 5694,
+    "pairedOutlyingLoad": false,
+    "outerGrips": [
+      {
+        "tick": 2138,
+        "item": 5,
+        "x": -20.575,
+        "y": 4.16
+      },
+      {
+        "tick": 3774,
+        "item": 6,
+        "x": -12.475,
+        "y": 4.15999999499934
+      },
+      {
+        "tick": 4688,
+        "item": 7,
+        "x": -4.36,
+        "y": 4.159999972499294
+      },
+      {
+        "tick": 5694,
+        "item": 4,
+        "x": -20.525,
+        "y": 12.679999949999281
+      }
+    ],
+    "finalTick": 6338,
+    "delivered": 8,
+    "total": 8,
+    "score": 17862,
+    "reduced": false
+  }
+]

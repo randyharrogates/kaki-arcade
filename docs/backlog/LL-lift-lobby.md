@@ -54,3 +54,7 @@ The Moving Out team described starting Hoop House from a real home, prototyping 
 - **LL-23 · Motion and framing.** Give each job an identifiable animated feature grounded in its setting. Keep moving pieces attached to their fixtures. Keep reduced-motion landmarks legible and verify framing when crews work in distant rooms.
 - **Integrated check.** Inspect all eight full-room views and a closer shot inside the new working space. Verify solo and multi-mover clears, a shared-camera playtest, equivalent versus routes and the compressed size of the shipped game.
 - **LL-24 · Distinctive cargo.** The crew can collect a model made for that venue. Match its silhouette, phone pickup hint, manifest icon, delivery stamp and receipt. Keep archived ordinary boxes and crates readable.
+
+## Mall and residential expansion
+
+LL-25 adds two multiroom routes with original cargo, delivery-order challenges and crew-size records. LL-26 provides the ten locations with distinctive 3D set dressing, including dedicated installations and load meshes for the two additions. LL-27 scores the mall and family flat and supplies their movement cues. LL-28 brings both onto the TV chooser and includes their photographs in campaign checks.
