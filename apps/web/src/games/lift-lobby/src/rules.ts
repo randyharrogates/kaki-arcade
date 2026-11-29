@@ -86,7 +86,7 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?[1-8]:(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v2:)?(?:[1-9]|10):(coop|versus):[1-8]$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
@@ -624,6 +624,15 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       loose(item, arena, stage, tick);
     if (stage.wet && FURNITURE[item.kind].rolls && pointInside(item, stage.wet))
       arena.challengeMet = false;
+  }
+  if ((stage.id===9 || stage.id===10) && arena.challengeMet && arena.delivered>old.delivered) {
+    const signature=arena.items.find(load=>load.signature);
+    if (signature?.delivered && !old.items[signature.id]?.delivered) {
+      // A prerequisite must already be aboard at the beginning of this tick.
+      arena.challengeMet=stage.id===9
+        ? old.items.every(load=>load.kind!=='chiller' || load.delivered)
+        : old.delivered===old.total-1;
+    }
   }
   for (const mover of arena.movers) {
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
