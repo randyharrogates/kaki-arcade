@@ -1,4 +1,4 @@
-"""Eight original moving loads, modelled at the scale of a carryable carton or crate."""
+"""Original moving loads, modelled at the scale of a carryable carton or crate."""
 from math import cos, pi, sin
 from mathutils import Matrix, Vector
 from models import ball, box, cyl, rod
@@ -114,9 +114,35 @@ def gong():
     ball('wrapped mallet',(.32,-.18,.52),(.052,.052,.069),'rose')
 
 
-LOADS = (laundry,kopi,post,tiffin,print_drum,tea_chest,refrigerant,gong)
+def steamers():
+    tray('oak','ply')
+    for x,r in ((-.19,.25),(.23,.17)):
+        for i in range(3):
+            z=.26+i*.13
+            cyl('bamboo steamer basket',(x,0,z),r,.124,'ply')
+            cyl('bound rim',(x,0,z+.055),r+.014,.026,'oak')
+        for j in range(7):
+            y=(j-3)*r*.235
+            box('woven lid slat',(x,y,.601),(2*(r*r-y*y)**.5,.041,.041),'oak' if j%2 else 'ply')
+        rod('lid handle',(x-.082,0,.632),(x+.082,0,.632),.03,'wood')
 
-KINDS = ('box','crate','box','crate','box','box','crate','crate')
+
+def crockery():
+    box('crockery case',(0,0,.29),(.94,.72,.56),'teal',.045)
+    for side in (-1,1):
+        box('wooden corner guard',(side*.43,0,.30),(.08,.74,.59),'wood')
+        box('brass latch',(side*.24,-.37,.43),(.10,.025,.17),'gold')
+    box('padded insert',(0,0,.57),(.82,.64,.075),'ivory')
+    for i in range(6):
+        x=(i-2.5)*.119
+        cyl('porcelain plate',(x,0,.60),.236,.070,'ivory',(0,pi/2,0))
+        cyl('cobalt rim',(x+.039,0,.60),.221,.012,'blue',(0,pi/2,0))
+        cyl('porcelain face',(x+.047,0,.60),.197,.012,'ivory',(0,pi/2,0))
+
+
+LOADS = (laundry,kopi,post,tiffin,print_drum,tea_chest,refrigerant,gong,steamers,crockery)
+
+KINDS = ('box','crate','box','crate','box','box','crate','crate','box','crate')
 
 
 def transport_envelope(members, label, catalogue):

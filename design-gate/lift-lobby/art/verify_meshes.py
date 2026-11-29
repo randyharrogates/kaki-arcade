@@ -30,14 +30,15 @@ def verify(path):
 
 if __name__ == '__main__':
     furniture = json.loads((GAME/'src/furniture.json').read_text())
+    stage_ids = [s['id'] for s in json.loads((GAME/'src/stages.json').read_text())]
     expected = {'furniture-' + k for k in furniture}
     expected.update({'caster-wheel','caster-fork','furniture-table-top','furniture-fan-head','furniture-box-flap','furniture-sofa-cushions'})
-    expected.update('stage-' + str(i) + '-' + part for i in range(1,9) for part in ('chassis','tailgate'))
-    expected.update('stage-' + str(i) for i in range(1,9))
+    expected.update('stage-' + str(i) + '-' + part for i in stage_ids for part in ('chassis','tailgate'))
+    expected.update('stage-' + str(i) for i in stage_ids)
     expected.update('trunk-' + str(i) for i in range(8))
     expected.update('fold-' + str(i) for i in range(5))
     expected.update('glove-' + s + '-' + g for s in ('left','right') for g in ('open','closed'))
-    expected.update('venue-cargo-' + str(i) for i in range(1,9))
+    expected.update('venue-cargo-' + str(i) for i in stage_ids)
     expected.add('boot')
     files = sorted(FOLDER.glob('*.bin'))
     assert {p.stem for p in files} == expected

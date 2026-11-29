@@ -6,7 +6,7 @@ import type { MountedHostScreen, ScreenProps } from '../../../session-adapter';
 import { eventsOf } from '../src/feedback';
 import { medalTimes } from '../src/rules';
 import { cargoName } from '../src/venue-cargo';
-import { getStage } from '../src/stages';
+import { getStage, STAGES } from '../src/stages';
 import type { Arena, LiftView } from '../src/types';
 import { playLiftAudio } from './audio';
 import { art, prepareArt } from './artwork';
@@ -90,7 +90,8 @@ export const LiftScreen: MountedHostScreen = {
         const icon=node('i','ll-cargo-icon');
         if(item.signature) {
           icon.classList.add('ll-venue-cargo-icon');
-          icon.style.backgroundPosition=String((stage-1)*100/7)+'% center';
+          icon.style.backgroundSize=String(STAGES.length*100)+'% 100%';
+          icon.style.backgroundPosition=String((stage-1)*100/(STAGES.length-1))+'% center';
         }
         icon.style.setProperty('--ll-cell-row',String(art.furnitureRows[item.kind]));
         row.append(icon,node('span','ll-cargo-name',cargoName(item,stage)),node('b','ll-loaded','Loaded'));
