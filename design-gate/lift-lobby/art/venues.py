@@ -164,134 +164,6 @@ PALETTES = {
 }
 
 
-def exterior(s):
-    """World apron has an inhabited background, a real kerb and a street at the map edge."""
-    base,accent,land,court=PALETTES[s]
-    slab('neighbourhood ground',-60,-60,130,130,land,-.58,.32)
-    if s in (1,2,4,6,8):
-        for x,y,size in [(-3.10,1.6,1.0),(-1.85,7.9,.9),(-1.8,16.7,1.12),(6.8,17.9,.86),(17.1,-2.8,1.03),(23,13.1,1.0)]:
-            garden_tree(x,y,size,('40885F','62A96C','83B96E'),s+int(4*x))
-    if s==1:
-        backdrop(3.3,-4.2,8.2,4.85,'E8C7A5','91BFB0')
-        backdrop(12.7,-4.9,8.4,5.4,'DCA184','E5CCAA')
-        planting(2.4,15.6,5.6,.70,('5B9A65','90B773','DEA07B'),s)
-    elif s==2:
-        for i in range(5):
-            xx=-1.3+i*4.2
-            backdrop(xx,-3.94,4.13,3.35+(i%2)*.56,
-                     ['E6B078','81AFA2','DF947C','A8BEC8','E6BC69'][i],'F4D9A9')
-            for k in range(13):
-                block('terracotta tile ridge',xx-1.95+k*.315,-3.83,3.53+(i%2)*.56,.24,3.48,.22,'C47958',.074)
-    elif s in (3,5,8):
-        for i in range(5):
-            xx=-3.6+i*5.25
-            backdrop(xx,-4.2-i%2*1.8,4.8,3.7+(i%3)*1.9,
-                     ['71929D','B3B6A9','799AA0','B8ADA0','7F9C9B'][i],['B9CCC0','CBD0C3'][i%2],3)
-        if s==8:
-            for x in (-2,4,10):
-                for z in (.65,1.76):
-                    block('back corridor rail',x,-1.64,z,5.8,.10,.09,'D1B995',.018)
-    elif s==4:
-        for i in range(6):
-            xx=-2.2+i*3.8
-            block('night market kiosk',xx,-2.8,1.09,3.48,1.62,2.18,'D4AB83',.09)
-            for j in range(7):
-                block('kiosk canvas stripe',xx+(j-3)*.55,-2.55,2.26,.55,2.33,.19,
-                      ['E06745','5F9B8D','D7A94E'][i%3] if j%2 else 'F5E4B6',.035)
-    elif s==6:
-        for i in range(8):
-            garden_tree(-3.5+i*3.9,-2.7-(i%2)*.9,1.30+(i%3)*.1,('3F856A','78AD7E','A5C888'),i)
-    else:
-        for i in range(5):
-            for level in range(1+i%2):
-                xx=-1.4+i*4.3;yy=-2.85
-                block('freight container',xx,yy,.9+level*1.70,4.15,1.96,1.68,['B76546','458688','C1AA65'][i%3])
-                for j in range(12):
-                    block('container pressed rib',xx-1.9+j*.34,yy+1.0,.9+level*1.70,.058,.07,1.43,'98A29A',.012)
-    # The front street lies off the playfield. Light paving, linear drains and street paint
-    # separate the playable plinth from the surroundings even when the center is crowded.
-    slab('road edge',-17,15.85,65,5.8,'526676',-.29,.12)
-    slab('paving',-8,14.1,46,1.72,'BCC1AA',-.17,.16)
-    for k in range(-6,26):
-        block('kerb',k+.5,15.76,-.073,.95,.20,.19,'E9D5AE',.025)
-    for k in range(-4,13):
-        line(k*3.2,18.64,1.36,.12,'EECF86',-.208)
-    for k in range(-5,14):
-        block('concrete pavement joint',k*2.05,14.95,-.076,.022,1.52,.014,'849591',.003)
-    # Dedicated loading lane beneath the vehicle is common, with a locally coloured apron.
-    slab('truck lane',15.9,-2.0,12.0,16.4,'637984' if s!=7 else '536B78',-.07,.12)
-    for k in range(-3,13):
-        line(21.2,k*1.53,.10,.78,'F6DA91',.009)
-
-
-def curb(x,y,w,d):
-    block('stone floor edge',x,y,-.05,w,d,.19,'EBC9A2',.042)
-
-
-def streetscape(s):
-    rng=Random(45+s)
-    if s in (1,2,4,6,8):
-        # The verge extends outside the collision playfield. Give it garden beds and a
-        # grain of plant life so the cutaway reads within a real inhabited block.
-        for x,y in [(-1.22,2.4),(-1.60,4.7),(-1.36,9.4),(-1.37,12.9),(11.7,-1.36),(15.12,-1.58)]:
-            for j in range(6):
-                xx=x+rng.uniform(-.58,.58);yy=y+rng.uniform(-.45,.45)
-                dot('verge planting',xx,yy,-.34,.23,.24,.13,['719557','92AD61','76A56C'][j%3])
-                if j%2==0:dot('verge bloom',xx-.04,yy-.06,-.20,.060,.062,.045,'F3CB83')
-        for j in range(56):
-            if j%2:
-                x=rng.uniform(-4,-.33);y=rng.uniform(-1.8,13.7)
-            else:
-                x=rng.uniform(-2,19.5);y=rng.uniform(-2.4,-.45)
-            block('lawn stroke',x,y,-.395,.11,.025,.012,'94AC68',.003,rng.uniform(-1.4,1.4))
-    # Each destination has its own frontage. Anything tall sits entirely off the floor.
-    if s in (1,8):
-        tiles(10.36,-1.46,5.45,1.47,('D2C6A2','E0CDAB','ABAC8E','A3A592'),.72)
-        block('sheltered landing beam',13.08,-1.24,2.47,5.48,.35,.24,'E4C49C')
-        for x in [10.50,15.64]:block('sheltered landing column',x,-1.24,1.13,.26,.32,2.26,'C1BB9B')
-        for x in (11.6,14.1):
-            block('lift lobby breezeblocks',x,-1.30,.51,1.94,.24,1.02,'E0D8B5')
-            for row in range(2):
-                for j in range(4):
-                    block('breezeblock shadow',x+(j-1.5)*.425,-1.16,.29+row*.40,.24,.025,.21,'81998B',.022)
-        floor_text('BLOCK  '+('128' if s==1 else '302'),12.84,4.23,.34,'89A092')
-    elif s==2:
-        for x in (10.92,13.12,15.32):
-            wall('five foot way colonnade',x,-.26,.30,.31,2.55,'D9A875','9C795C')
-            block('street arch cornice',x,-.32,2.54,2.24,.72,.27,'C4916B')
-        garland(12.93,-.34,2.48,4.5,('E6A66F','D58875','E2BF68'))
-    elif s==3:
-        block('lobby signboard',13.5,-.35,1.28,4.02,.24,2.55,'61857F')
-        block('brass directory',13.5,-.20,1.47,2.93,.065,.86,'D5C191')
-        words('SERVICE  LIFT',13.5,-.15,1.5,.24,'506B67')
-    elif s==4:
-        for j in range(9):
-            xx=-1.5+j*2.25
-            if j%2==0:stick('lantern post',(xx,-1.38,-.4),(xx,-1.38,2.85),.055,'935E47')
-        garland(8.2,-1.38,2.86,17.8,('E9A65A','DB6D56','F7C96C'))
-    elif s==5:
-        slab('roof landing',11.3,-1.0,4.58,1.05,'AEBAAE',-.011)
-        for x in (12.2,14.5):
-            block('roof cooling cabinet',x,-1.16,.53,1.75,1.29,1.06,'889B99',.07)
-            disc('extractor fan',x,-1.17,1.078,.42,.045,'415A64')
-            for j in range(6):block('fan grill',x,-1.47+j*.12,1.105,.74,.03,.017,'A7B6AD',.005)
-    elif s==6:
-        for x in [10.95,15.54]:
-            block('garden pavilion pillar',x,-.43,1.39,.24,.27,2.78,'F2D3A5')
-        for j in range(8):
-            block('pergola rafter',10.87+j*.69,-.45,2.83,.19,1.92,.19,'D7AE7E')
-        garland(13.19,-.43,2.76,4.59,('EBC89A','ECB5AD','EAC682'))
-    else:
-        for i in range(3):
-            x=12.25+i*.56
-            disc('oil barrel',x,-.75,.175,.26,.76,['C87549','427B83','D4A658'][i])
-            for z in [.02,.34]:disc('drum band',x,-.75,z,.278,.048,'758E91')
-    for y in [1.95,5.68,9.4,12.96]:
-        block('storm slot',15.71,y,.065,.19,.72,.023,'708583')
-        for k in range(5):
-            block('drain grate',15.71,y+(k-2)*.128,.083,.17,.033,.013,'BEC1A9',.006)
-
-
 def rooms(s):
     base,accent,land,court=PALETTES[s]
     # Every venue has different flooring, wall footprint and street frontage.
@@ -302,93 +174,41 @@ def rooms(s):
         tiles(0,9.68,3.2,4.32,('A6C3A4','BDD2AC','86AA94','8BBAA4'),.76)
         tapestry(6.05,-5.08,5.25,3.75,'C86D59','E09B70','F2BC8A')
         tiles(10.28,0,5.62,14,('D9D4AE','D6D4AF','D7B186','A3B09C'),1.12)
-        wall('apartment plaster',5.09,-.12,10.25,.32,2.24,'F4C39A',accent)
-        for x in (1.83,5.86):
-            pane(x,.012,1.46,1.95,1.14)
-            curtains(x,.015,1.46,2.29,1.20,'ADE1CA')
-        print_frame(8.22,.08,1.38,1.2,.92,('F6D797','E98865','70A894'))
-        wall('inside west wall',-.12,3.24,.27,6.48,1.35,'BCE1CA','609C91')
-        wall('bedroom wall',-.12,11.9,.28,4.2,1.10,'9CB7A4','558977')
-        wall('front low sill',5.0,14.08,10.1,.22,.34,'DB9A72','B96856')
     elif s==2:
         tiles(0,0,10.05,5.38,('F4DAA6','F9DEAE','4D9691','A68865'),.62,True)
         planks(0,5.38,10.05,8.62,'C99165','946A51')
         tiles(10.05,0,5.85,14,('C59376','DCA789','8E675A','997365'),.72)
         tapestry(6.3,-8.6,4.88,3.13,'4D9D96','ADD1AE','F1D395')
-        for xx,c in [(1.65,'67A99D'),(5.02,'EDB178'),(8.42,'76ABB0')]:
-            wall('painted shopfront bay',xx,-.13,3.30,.34,2.65,c,'2D7376')
-            pane(xx,.045,1.54,1.60,1.29)
-            for dx in [-1.03,1.03]:
-                block('timber louvred shutter',xx+dx,.11,1.54,.42,.08,1.36,'267E7C')
-                for j in range(9):block('louvre blade',xx+dx,.17,1+j*.13,.37,.08,.06,'77A89C',.009)
-            block('shopfront entablature',xx,-.06,2.6,3.27,.55,.20,'EBCBA1')
-        for x in [0,3.3,6.7,10.0]:
-            block('arcade pilaster',x,-.02,1.30,.27,.46,2.60,'F2CE9D')
-        wall('rear dining annexe',-.13,11.2,.24,5.53,1.12,'CB8265','9A6050')
     elif s==3:
         tiles(0,0,10.1,14,('E7D2A4','DECAA0','BA8D6E','AA9D86'),.83)
         tiles(10.1,0,5.8,14,('91BFC0','A1CBC4','91ADAF','689795'),.91)
         for y in (2,8.5,12.9):line(5.05,y,9.96,.09,'C29E77')
-        wall('lift bank back wall',5,-.13,10.2,.39,2.70,'8DAA97','42675F')
-        for center in [1.85,5.00,8.15]:elevator_elevation(center,.06)
-        wall('atrium stone parapet',-.15,10.43,.40,7.12,.81,'ABAFA0','779186')
-        for j in range(7):
-            block('brass handrail spindle',-.15,7.28+j*.98,1.02,.06,.07,.48,'gold')
-        block('atrium rail',-.15,10.34,1.26,.10,6.8,.09,'gold')
     elif s==4:
         tiles(0,0,15.9,14,('D9AC82','D1A57D','A38168','B49071'),1.18)
         for r in (3.5,7.0,12.12):line(7.7,r,15.48,.07,'EACC88')
         for x in (0.58,9.25):line(x,7.0,.10,13.56,'E8C689')
-        for i in range(3):
-            xx=1.66+i*3.7;stall_canopy(xx,.6,3.52,1.16,['DD6645','399C92','E5AD4E'][i])
-        garland(5.3,-.41,2.90,11.4,['F8BC61','E18C67','EACE7A'])
     elif s==5:
         tiles(0,0,11.3,5.36,('6BA5AA','76B4B0','517A84','577F8B'),.94)
         tiles(0,5.36,11.3,8.64,('70939E','688B97','547884','527783'),.91)
         tiles(11.3,0,4.6,14,('DDD9BB','CBCAB1','B6BFAA','B2BAA9'),1.05)
-        for j in range(10):
-            xx=.55+j*1.12
-            block('full height office glass',xx,-.12,1.34,1.11,.19,2.69,'87BECC',.017)
-            block('window mullion',xx+.54,-.02,1.35,.08,.20,2.78,'385866',.012)
-            block('glass sky reflection',xx-.12,-.001,1.62,.29,.027,.84,'B4D7D8',.008,RAD(13))
-        block('curtain wall beam',5.59,-.12,2.71,11.33,.42,.19,'405B69')
-        for y in (2.8,10.52):wall('office exterior sill',-.13,y,.33,5.6,1.22,'548D93','3C646E')
     elif s==6:
         planks(0,0,11,14,'DAB889','BC9877')
         slab('ballroom floor',.14,.2,10.55,13.6,'E4CBA4',.029)
         tiles(10.95,0,4.95,14,('B4C697','C0CD9D','9EA985','9CAD89'),1.06)
         slab('celebration aisle',3.89,.0,2.84,13.9,'C47785',.056)
         for x in [4.06,6.55]:line(x,7,.060,13.84,'F0D6A1',.080)
-        for i in range(14):
-            x=.18+i*.79
-            dot('chiffon drape',x,-.17,1.42,.49,.19,1.45,'F2C9BE' if i%2 else 'DCA9B0')
-        floral_arch(5.4,-.02)
-        for dx in (1.1,9.68):
-            dot('gathered curtain',dx,.12,1.46,.51,.20,1.38,'B97585')
-            block('curtain ribbon',dx,.34,1.27,.82,.11,.15,'DFB66D')
     elif s==7:
         tiles(0,0,10.2,14,('8D9A9D','8A999B','616D72','738387'),1.56)
         slab('open freight pavement',10.2,0,5.7,14,'91A3A0')
         for x in [1.1,9.63]:line(x,7,.115,13.56,'EDBC64')
-        for x in (2.5,7.16):shutter(x,-.11,4.40)
-        for x in (.45,5.03,9.63):
-            block('freight portal upright',x,-.09,1.66,.28,.30,3.32,'386274')
-            stick('portal knee',(x,0,2.3),(x+.64,0,3.12),.075,'C38856')
-        block('portal beam',5,-.03,3.21,9.9,.36,.29,'416174')
-        block('corrugated canopy',5,-.73,3.42,10.0,1.95,.15,'74A1A3')
-        for i in range(21):block('canopy seam',.2+i*.48,-.73,3.54,.046,1.96,.09,'4C7D88',.015)
     else:
-        planks(0,0,10.08,14,'DFA17B','B98364')
-        tiles(0,0,4.86,3.92,('D7DAC0','F0DEAD','9DBA9E','B6AE90'),.73,True)
-        tiles(10.95,0,4.95,14,('97B5BA','A5C0BC','85A3A6','709199'),.86)
-        tapestry(5.7,-6.18,4.83,3.36,'5D9090','93B9A0','E2C89B')
-        for x in [2.30,6.92]:
-            wall('residential wing',x,-.10,4.59,.36,2.42,'EFAE82','B8705C')
-            pane(x,-.055,1.47,2.45,1.21)
-            curtains(x,.08,1.47,2.64,1.26,'D4B3B2')
-        wall('loading wing',13.55,-.05,4.75,.30,2.29,'739DA2','3D6573')
-        shutter(13.54,.08,2.96)
-        wall('front wing sill',4.97,14.13,10.08,.33,.46,'D48A70','A96359')
+        planks(0,0,10.8,14,'A88A74','887166')
+        tiles(10.8,0,5.10,14,('ADBCAF','A3B4AB','748D8F','7E9394'),1.15)
+        # Rehearsal spike marks carry through to the final scenery collection floor.
+        for x in (1.4,8.9):
+            for y in (3.5,8.0,12.4):
+                line(x,y,.45,.065,'DFBF82')
+                line(x,y,.065,.45,'DFBF82')
 
 
 def elevator_elevation(x,y):
@@ -616,8 +436,18 @@ def truck_geometry(r,s):
 
 
 def architecture(stage):
-    s=stage['id'];exterior(s);rooms(s);streetscape(s)
-    for r in stage['walls']:obstacle(r,s)
+    from districts import suburb, surroundings, decorate_wing, fitted, core_frontage
+    s=stage['id']
+    suburb(s,stage['field'])
+    surroundings(stage)
+    rooms(s)
+    core_frontage(stage)
+    decorate_wing(stage)
+    for r in stage['walls']:
+        if r['tag'].startswith('venue-'):
+            fitted(stage,r)
+        else:
+            obstacle(r,s)
     # Surface cues belong to gameplay areas. None of these add collision.
     if 'lift' in stage:
         for pad in stage['lift'].values():

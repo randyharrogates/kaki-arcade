@@ -4,15 +4,16 @@ import shutil
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ART = HERE.parents[2] / 'apps/web/src/games/lift-lobby/host/art'
 ART.mkdir(parents=True, exist_ok=True)
 scratch = Path(sys.argv[1])
 mode = sys.argv[2] if len(sys.argv) > 2 else 'all'
-manifest = json.loads((scratch / 'manifest.json').read_text())
-if mode != 'crew-photos':
+if mode != 'campaign':
+    manifest = json.loads((scratch / 'manifest.json').read_text())
+if mode not in ('crew-photos','campaign'):
     shutil.copyfile(scratch / 'manifest.json', ART / 'manifest.json')
 
 
@@ -53,3 +54,30 @@ if mode in ('all', 'stages', 'crew-photos'):
 
     with Image.open(scratch / 'lorry-receipt.png') as illustration:
         save(illustration, 'lorry-receipt.webp', 87)
+
+if mode == 'campaign':
+    for number in range(1,9):
+        with Image.open(scratch / f'stage-{number}.png') as image:
+            save(image, f'stage-{number}.webp', 88)
+            save(image.resize((800,450),Image.Resampling.LANCZOS), f'stage-{number}-half.webp', 83)
+            save(image.resize((540,304),Image.Resampling.LANCZOS), f'thumb-{number}.webp', 86)
+
+    jobs = json.loads((ART.parents[1] / 'src/stages.json').read_text())
+    # These boards sample the same live photographs that go into the stage selector.
+    # Use Pillow's bundled scalable font so export works on a non-Mac build machine.
+    heading = ImageFont.load_default(size=26)
+    label = ImageFont.load_default(size=17)
+    for mode, title in [('stage','The eight moving jobs'), ('workshop','A workshop in every neighbourhood')]:
+        board = Image.new('RGB',(1440,890),'#FAF3E3')
+        draw = ImageDraw.Draw(board)
+        draw.text((30,19),title,font=heading,fill='#303B39')
+        for i,job in enumerate(jobs):
+            x=24+(i%4)*350
+            y=82+(i//4)*394
+            with Image.open(scratch / f'{mode}-{job["id"]}.png') as photograph:
+                photograph.thumbnail((342,240),Image.Resampling.LANCZOS)
+                board.paste(photograph,(x,y))
+            draw.text((x,y+205),f'{job["id"]}. {job["name"]}',font=heading,fill='#303B39')
+            draw.multiline_text((x,y+248),'\n'.join(r['name'] for r in job['rooms'][:3]),
+                                font=label,fill='#63594D',spacing=5)
+        board.save(HERE / f'expanded-{mode}s.webp',quality=92,method=5)
