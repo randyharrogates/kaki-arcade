@@ -11,10 +11,10 @@ const roster = [
   {id:'two',name:'Two',colour:'seat-2',seat:2,team:1}
 ] as const;
 
-it('starts all eight arrangements and schedules each beat once across frozen views', () => {
-  expect(liftStageMusic).toHaveLength(8);
-  for (let stage=1; stage<=8; stage++) {
-    const view = initLift(roster,{stage},false,null);
+it('starts every job arrangement and schedules each beat once across frozen views', () => {
+  expect(liftStageMusic).toHaveLength(10);
+  for (let stage=1; stage<=liftStageMusic.length; stage++) {
+    const view = {...initLift(roster,{stage:1},false,null), stage};
     const mixer = sound();
     playLiftAudio(null,view,mixer);
     playLiftAudio(view,view,mixer);
@@ -130,4 +130,17 @@ it.each(['set-down','delivery'] as const)('sounds the material contact on the au
     createGain:()=>({...node,gain:{...param,setValueAtTime:vi.fn()}})};
   liftEffect(cue,0,'sofa',true)(ctx,12.25,node);
   expect(param.setValueAtTime).toHaveBeenCalledWith(166*.58,12.25);
+});
+
+
+it.each([[9,'tile-step'],[10,'corridor-step']] as const)('sounds the dry walking surface in job %i', (stage,cue) => {
+  const view = {...initLift(roster,{stage:1},false,null), stage, tick:18};
+  const before = view.arenas[0];
+  if (!before) throw Error('Expected crew');
+  const moving = structuredClone(before);
+  const mover = moving.movers[0];
+  if (!mover) throw Error('Expected mover');
+  mover.x += .065;
+  expect(crewEffect(before,moving,17,view)?.cue).toBe(cue);
+  expect(crewEffect(before,before,17,view)).toBeUndefined();
 });
