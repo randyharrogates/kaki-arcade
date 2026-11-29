@@ -1,3 +1,4 @@
+import { atBalconyMouth, balconyHandoff, onReceivingMat } from './balcony';
 import { fallHazard, stepFalls, type Fall } from './falls';
 import { skillDelivery, skillHint } from './skill-deliveries';
 import { secretAction, secretDoor } from './secret-rooms';
@@ -42,6 +43,7 @@ export interface Load extends Body {
   signature?:boolean;
   usedLift?:boolean;
   thrown?:boolean;
+  balconySender?:string;
   pass?:{from:string; tick:number};
   relayCaught?:boolean;
   clearedStall?:boolean;
@@ -99,7 +101,7 @@ export interface Best extends Record<string, string | number | boolean> {
 }
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
-  courseVersion?:2|3|4|5|6|7;
+  courseVersion?:2|3|4|5|6|7|8;
   previous: LiftRecord;
 }
 export interface CrewSave { records: LiftRecord; characters: number[] }
@@ -110,12 +112,12 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[234567]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[2345678]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5|6|7,arenas:readonly Arena[]) {
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5|6|7|8,arenas:readonly Arena[]) {
   const prefix=version===1?'':'v'+String(version)+':';
   if (mode==='versus' && arenas.length>2) {
     const manifestCrew=Math.max(...arenas.map(a=>a.startingCrew));
@@ -211,7 +213,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
-  const courseVersion = crossingFor(stage) || upperStorey(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
+  const courseVersion = stage.id===10 ? 8 : crossingFor(stage) || upperStorey(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
   for (const arena of arenas) {
     arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }
@@ -400,6 +402,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
         mover.holding = target.id;
         target.holders.push(mover.id);
         if (airborne && target.pass && target.pass.from !== mover.id && target.pass.tick < tick) target.relayCaught = true;
+        delete target.balconySender;
         delete target.pass;
         delete target.thrown;
         if (carryMode(arena,target)!=='waiting') signal(arena,tick,'lift',target,mover.id,target.id,handle.end);
@@ -417,6 +420,8 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     item.vx = Math.cos(mover.angle) * .16;
     item.vy = Math.sin(mover.angle) * .16;
     item.vz = .14;
+    const pass=balconyHandoff(stage.id,mover,item);
+    if(pass) Object.assign(item,pass,{balconySender:mover.id});
     if (arena.relayStampTick === undefined && arena.movers.some(m => m.id !== mover.id && m.connected)) {
       item.pass = {from:mover.id,tick};
     }
@@ -700,6 +705,7 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
       item.vz-=.009;
       const rising={...item,z:item.z+item.vz};
       if (item.vz<=0 && before.lo+item.vz<=base.top+.0001) {
+        delete item.balconySender;
         delete item.pass;
         const fallSpeed=-item.vz;
         if(stage.breakawayPane) delete item.thrown;
@@ -766,7 +772,13 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       }
       continue;
     }
-    const pressed = inputs.frames.get(mover.id)?.pressed ?? 0;
+    const control=inputs.frames.get(mover.id);
+    let pressed = control?.pressed ?? 0;
+    if(!pressed && mover.holding===null && onReceivingMat(mover,stage.id) && ((control?.held??0)&(1<<BUTTON.FACE_BOTTOM))) {
+      const parcel=nearest(mover,arena,stage);
+      if(parcel?.balconySender && parcel.balconySender!==mover.id && parcel.vz<0)
+        pressed=1<<BUTTON.FACE_BOTTOM;
+    }
     if (pressed && !mover.vault)
       act(mover, arena, stage, pressed, tick);
     if(mover.vault) {
@@ -835,6 +847,8 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
         hint = 'Drop to deliver';
       else if (held.relayCaught && arena.relayStampTick === undefined)
         hint = 'Relay catch! Deliver this load for a stamp';
+      else if (atBalconyMouth(mover,stage.id) && (held.kind==='crate' || held.kind==='box'))
+        hint = 'Throw to the receiving mat below';
       else if (held.signature && gallery && onGallery(held,gallery.room) && (mover.z??0)>=gallery.rise-.05)
         hint = 'Carry downstairs or throw from the arrowed edge';
       else if (stage.lift && inside(held, stage.lift.entry))
@@ -857,6 +871,8 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       const near = nearest(mover, arena, stage);
       if (near?.pass && near.pass.from !== mover.id) hint = 'Grip to catch the pass';
       else if (near) hint = 'Grip ' + cargoName(near,stage.id);
+      else if (onReceivingMat(mover,stage.id))
+        hint = 'Receiving mat · hold Grip for the balcony pass';
       else hint = relayAvailable && !arena.delivered ? 'Relay stamp: toss, team catch, deliver' : 'Grip a load · deliver to the lorry';
     }
     if (hint !== mover.hint) {

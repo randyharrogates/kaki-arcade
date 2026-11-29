@@ -2,6 +2,7 @@ import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../
 import { fallHazard } from '../src/falls';
 import { secretDoor } from '../src/secret-rooms';
 import { upperStorey } from '../src/upper-storey';
+import { balconyMouth, laundryStairs, receivingMat } from '../src/balcony';
 import { staircase } from '../src/stairs';
 import type { Stage } from '../src/stages';
 import type { Arena } from '../src/types';
@@ -109,8 +110,7 @@ function addDrop(q:Queue,job:Stage) {
   surface.bar(-hx+.12,-hy+.12,-.32,-hx+.12,-hy+.12,-depth+.18,.083,rust);
 }
 
-function addStaircase(q:Queue,job:Stage) {
-  const s=staircase(job);
+function addStaircase(q:Queue,job:Stage,s=staircase(job)) {
   if(!s) return;
   const f=frame(q,fixed,s.x,s.y,s.dx,s.dy),depth=s.run/s.steps,height=s.rise/s.steps,half=s.width/2;
   for(let i=0;i<s.steps;i++) {
@@ -125,7 +125,8 @@ function addStaircase(q:Queue,job:Stage) {
     const b=edge*sign;
     // One continuous banister over the flight and landing. Leave the low entrance clear.
     f.bar(depth,b,height+.72,s.run,b,s.rise+.72,.032,wood);
-    f.bar(s.run,b,s.rise+.72,rear,b,s.rise+.72,.032,wood);
+    const handoffSide=job.id===10 && s!==laundryStairs && sign===1;
+    if(!handoffSide) f.bar(s.run,b,s.rise+.72,rear,b,s.rise+.72,.032,wood);
     for(const [a,z] of [[depth,height],[s.run/2,s.rise/2],[s.run,s.rise],[rear,s.rise]] as const)
       f.box(a,b,z+.355,.026,.026,.355,ink);
   }
@@ -357,6 +358,17 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   const routes=trafficRoutes(job);
   for(const route of routes) addLane(scenery,route);
   addStaircase(scenery,job);
+  if(job.id===10) {
+    addStaircase(scenery,job,laundryStairs);
+    const mark=frame(scenery,fixed,0,0,1,0);
+    for(const [cx,cy,z] of [[balconyMouth.x,balconyMouth.y,balconyMouth.z+.08],[receivingMat.x,receivingMat.y,.083]] as const) {
+      mark.box(cx,cy,z,.64,.48,.014,paint);
+      for(const side of [-1,1]) {
+        mark.box(cx+side*.60,cy,z+.022,.033,.48,.012,cream);
+        mark.bar(cx,cy-.19,z+.044,cx+side*.27,cy+.08,z+.044,.045,amber);
+      }
+    }
+  }
   addDrop(scenery,job);
   const reveal=secretPassage(job,solid);
   const crossing=makeTimedCrossing(scenery,solid,job);

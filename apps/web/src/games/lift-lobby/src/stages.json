@@ -5279,7 +5279,7 @@
     "id": 10,
     "name": "Keys to the Flat",
     "location": "HDB family home",
-    "brief": "Bring the family’s furniture down the common corridor to the moving lorry.",
+    "brief": "Throw the crockery chest from the balcony arrows to the mat below. Bring the washer down the laundry stairs.",
     "seconds": 390,
     "challenge": "Load the family crockery chest last.",
     "truck": {

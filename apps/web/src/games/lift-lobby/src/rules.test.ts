@@ -222,7 +222,7 @@ it.each([9,10])('tracks the signature delivery order for job %i and saves its re
     expect(state.over).toBe(true);
     const saved=liftProgress(state);
     expect(validLiftRecord(saved)).toBe(true);
-    expect(saved[(stageId===9?'v7:':'v4:')+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
+    expect(saved[(stageId===9?'v7:':'v8:')+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
   }
 });
 
