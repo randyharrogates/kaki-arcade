@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { startMovingJob } from './LL-07-manifest-clearance.mjs';
 import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
-import { assertQuadRoomCodeClear } from '../../tools/lift-lobby/room-code-clearance.js';
+import { assertQuadRoomCodeClear } from '../../tools/lift-lobby/room-code-clearance.ts';
 import { walkPoints } from '../../tools/uat/walk.js';
 import { remotePress } from '../../tools/uat/tv-select.js';
 
