@@ -3,7 +3,7 @@
     "id": 1,
     "name": "First Flat",
     "location": "HDB flat",
-    "brief": "Load the lorry. Two movers can pivot a sofa from opposite ends.",
+    "brief": "Pivot the sofa together, or time the bamboo grille for a shortcut past the TV cabinet.",
     "seconds": 180,
     "challenge": "Deliver the sofa without a hard knock.",
     "walls": [
@@ -11,7 +11,14 @@
         "x": 10,
         "y": 0,
         "w": 0.45,
-        "h": 5.6,
+        "h": 1.55,
+        "tag": "wall"
+      },
+      {
+        "x": 10,
+        "y": 3.75,
+        "w": 0.45,
+        "h": 1.85,
         "tag": "wall"
       },
       {
@@ -2202,7 +2209,14 @@
     "brief": "Throw light cargo through the striped window for a shortcut. Use to vault the opening.",
     "seconds": 270,
     "challenge": "Deliver the cabinet without a hard knock.",
-    "breakawayPane": { "x": 11.425, "y": 3.7, "w": 0.45, "h": 2.6, "angle": 0, "height": 1.65 },
+    "breakawayPane": {
+      "x": 11.425,
+      "y": 3.7,
+      "w": 0.45,
+      "h": 2.6,
+      "angle": 0,
+      "height": 1.65
+    },
     "walls": [
       {
         "x": 11.2,
@@ -4637,7 +4651,7 @@
     "id": 9,
     "name": "Last Orders at the Mall",
     "location": "Mall food court",
-    "brief": "Wheel the chiller through the dining terrace to the mall loading bay.",
+    "brief": "Wheel the chiller via the terrace. For a shortcut, turn past the tray bench and carry parcels under the rolling hatch.",
     "seconds": 355,
     "challenge": "Get the chiller aboard before the dim sum steamers.",
     "truck": {
@@ -4956,7 +4970,15 @@
       {
         "x": 16.1,
         "y": -0.12,
-        "w": 3.9,
+        "w": 1.0,
+        "h": 0.24,
+        "tag": "venue-partition",
+        "height": 1.72
+      },
+      {
+        "x": 19.2,
+        "y": -0.12,
+        "w": 0.8,
         "h": 0.24,
         "tag": "venue-partition",
         "height": 1.72
@@ -5160,6 +5182,13 @@
         "w": 1.5,
         "h": 0.95,
         "tag": "booth"
+      },
+      {
+        "x": 16.22,
+        "y": -3.35,
+        "w": 0.52,
+        "h": 1.25,
+        "tag": "bench"
       }
     ],
     "rooms": [

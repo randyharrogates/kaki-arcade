@@ -169,7 +169,7 @@ describe('Lift Lobby moving jobs',()=>{
     expect(done.arenas.map(a=>a.finishTick)).toEqual([1,1]);
     expect(liftLobby.results(done).teams?.map(t=>t.place)).toEqual([1,1]);
     const record=liftProgress(done);expect(validLiftRecord(record)).toBe(true);
-    expect(record['v4:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
+    expect(record['v7:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
     const replay=structuredClone(done);replay.previous=record;
     for(const arena of replay.arenas){arena.finishTick=50;arena.challengeMet=false;}
     expect(liftProgress(replay)).toBe(record);
@@ -222,7 +222,7 @@ it.each([9,10])('tracks the signature delivery order for job %i and saves its re
     expect(state.over).toBe(true);
     const saved=liftProgress(state);
     expect(validLiftRecord(saved)).toBe(true);
-    expect(saved['v4:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
+    expect(saved[(stageId===9?'v7:':'v4:')+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
   }
 });
 

@@ -1,3 +1,4 @@
+import { crossingBody, crossingFor } from './timed-crossings';
 import type { Arena } from './rules';
 import type { Point, Stage } from './stages';
 import { intersects, type Solid } from './volume';
@@ -51,13 +52,18 @@ export function trafficClock(arena:Arena,index:number,tick:number) {
 export function nextTraffic(arena:Arena,stage:Stage,tick:number) {
   let result: Arena['traffic'];
   const tracks=trafficRoutes(stage);
-  for(const [i,track] of tracks.entries()) {
+  const crossing=crossingFor(stage);
+  const count=tracks.length+(crossing ? 1 : 0);
+  for(let i=0;i<count;i++) {
+    const track=tracks[i];
     const timing=arena.traffic?.[i];
-    const next=trafficBody(track,trafficClock(arena,i,tick-1)+1);
+    const clock=trafficClock(arena,i,tick-1)+1;
+    const next=track ? trafficBody(track,clock) : crossing && crossingBody(crossing,clock);
+    if(!next) continue;
     const occupied=arena.movers.some(m=>!m.fall && intersects(next,{...m,w:.54,h:.54,angle:0}))
       || arena.items.some(load=>!load.delivered && !load.fall && intersects(next,load));
     if(occupied===(timing?.stoppedAt!==undefined)) continue;
-    result ??= arena.traffic ? [...arena.traffic] : tracks.map(()=>null);
+    result ??= arena.traffic ? [...arena.traffic] : Array.from({length:count},()=>null);
     result[i]=occupied ? {delay:timing?.delay??0,stoppedAt:tick-1}
       : {delay:tick-1-trafficClock(arena,i,tick-1)};
   }
@@ -69,6 +75,8 @@ export function trafficSolids(stage:Stage,arena:Arena):readonly Solid[] {
   const cached=bodiesByArena.get(arena);
   if(cached)return cached;
   const bodies=trafficRoutes(stage).map((track,i)=>trafficBody(track,trafficClock(arena,i,arena.trafficTick??0)));
+  const crossing=crossingFor(stage);
+  if(crossing) bodies.push(crossingBody(crossing,trafficClock(arena,bodies.length,arena.trafficTick??0)));
   bodiesByArena.set(arena,bodies);
   return bodies;
 }

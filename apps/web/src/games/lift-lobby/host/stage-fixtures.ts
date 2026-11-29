@@ -6,6 +6,7 @@ import type { Stage } from '../src/stages';
 import type { Arena } from '../src/types';
 import { add, type Queue } from './gpu';
 import { lowerYard } from './floor-opening';
+import { makeTimedCrossing } from './timed-crossings';
 import { makeServiceEquipment } from './service-equipment';
 import { makeTransforms, type Vector } from './transforms';
 
@@ -281,9 +282,11 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   addStaircase(scenery,job);
   addDrop(scenery,job);
   const reveal=secretPassage(job,solid);
+  const crossing=makeTimedCrossing(scenery,solid,job);
   const equipment=makeServiceEquipment(scenery,solid,job);
   return (arena:Arena,tick:number,reduced=false)=>{
     for(const [index,route] of routes.entries()) cart(solid,route,trafficClock(arena,index,arena.finishTick??tick));
+    crossing?.(trafficClock(arena,routes.length,arena.finishTick??tick),reduced);
     reveal?.(arena,tick,reduced);
     equipment(arena,tick,reduced);
   };

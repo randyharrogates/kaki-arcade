@@ -1,4 +1,5 @@
 import { solidFloorPieces } from './fall-sites';
+import { crossingFor, crossingLintel } from './timed-crossings';
 import { stairHeight } from './stairs';
 import { workshopSolids } from './workshop-solids';
 import { bodyOf, inside, overlaps } from './geometry';
@@ -33,6 +34,8 @@ export function obstacles(stage: Stage) {
   const solids:Solid[]=stage.walls.flatMap(r=>solidFloorPieces(r,stage).map(piece=>({...bodyOf(piece),height:r.height ?? (
     stage.id===7 && r.tag==='shelf' ? 1.63 : stage.id===4 && r.tag==='counter' ? 1.29 :
     fixtures[r.tag] ?? (r.w<r.h ? 1.40 : .96))})));
+  const crossing=crossingFor(stage);
+  if(crossing) solids.push(crossingLintel(crossing));
   solids.push(...workshopSolids(stage));
   stageSolids.set(stage,solids);
   return solids;
