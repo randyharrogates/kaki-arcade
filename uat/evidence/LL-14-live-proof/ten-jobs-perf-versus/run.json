@@ -1,0 +1,337 @@
+{
+  "slice": "LL-14-live-proof",
+  "status": "failed",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "error": "locator.click: Timeout 1500ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Grip / drop', exact: true })\u001b[22m\n\n    at /Users/randy/projects/personal/web-apps/kaki-arcade/uat/perf/lift-lobby-coop.mjs:30:52\n    at async Object.run (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/perf/lift-lobby-coop.mjs:25:9)\n    at async browserScenario (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/browser.ts:148:9)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:121:7)\n    at async run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:131:5)\n    at async Module.main (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/cli.ts:72:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/run.mjs:5:7",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node --expose-gc tools/perf/run.mjs lift-lobby-versus --build production --phones 8 --headed --host-browser chrome --slice LL-14-live-proof --out ten-jobs-perf-versus",
+  "commit": "98cb1ab4b7bdf7821b94de7d9a6541393636e4fd",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 493.125125,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 1397.0406670000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 298.0314580000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 295.50637499999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 298.32225000000017,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 299.6422910000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 282.863166000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 297.03412500000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 297.2475839999988,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 382.07254100000137,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 397.99941599999875,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 365.99420800000007,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 364.1754170000004,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 379.2000829999997,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 360.1524590000008,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 363.130083,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 375.73566700000083,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 375.4267920000002,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 380.14483299999847,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 372.49054100000103,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 374.6772920000003,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 373.0694999999996,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 371.2369579999995,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 351.49666699999943,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 368.09270900000047,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 351.4263750000009,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start job",
+      "ms": 367.46279200000026,
+      "status": "completed",
+      "notes": {
+        "Start job presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 412.92791600000055
+    },
+    {
+      "name": "Ben",
+      "ms": 125.78270799999973
+    },
+    {
+      "name": "Jia",
+      "ms": 107.32645899999989
+    },
+    {
+      "name": "Sal",
+      "ms": 121.81887499999993
+    },
+    {
+      "name": "Ali",
+      "ms": 118.70295799999985
+    },
+    {
+      "name": "Rui",
+      "ms": 111.08391699999993
+    },
+    {
+      "name": "Kai",
+      "ms": 114.40991699999904
+    },
+    {
+      "name": "Tim",
+      "ms": 115.98550000000068
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-eight-movers-depart.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-eight-movers-depart.jpg",
+    "02-host-failure.png",
+    "10-phone8-failure.png",
+    "08-phone6-failure.png",
+    "07-phone5-failure.png",
+    "06-phone4-failure.png",
+    "03-phone1-failure.png",
+    "09-phone7-failure.png",
+    "05-phone3-failure.png",
+    "04-phone2-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-eight-movers-depart.jpg",
+      "bytes": 399522
+    },
+    {
+      "file": "02-host-failure.png",
+      "bytes": 878164
+    },
+    {
+      "file": "03-phone1-failure.png",
+      "bytes": 181528
+    },
+    {
+      "file": "04-phone2-failure.png",
+      "bytes": 181257
+    },
+    {
+      "file": "05-phone3-failure.png",
+      "bytes": 180050
+    },
+    {
+      "file": "06-phone4-failure.png",
+      "bytes": 181440
+    },
+    {
+      "file": "07-phone5-failure.png",
+      "bytes": 181304
+    },
+    {
+      "file": "08-phone6-failure.png",
+      "bytes": 179597
+    },
+    {
+      "file": "09-phone7-failure.png",
+      "bytes": 181355
+    },
+    {
+      "file": "10-phone8-failure.png",
+      "bytes": 180174
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 5774
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 41359
+    },
+    {
+      "file": "run.json",
+      "bytes": 8018
+    }
+  ],
+  "totalBytes": 2779579,
+  "maxBytes": 12582912
+}

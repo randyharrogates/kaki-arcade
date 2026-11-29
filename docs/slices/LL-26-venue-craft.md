@@ -24,3 +24,5 @@ The ten venue exports follow LL-25's floor plans and furniture footprints. The n
 The integrator owns the ten-stage overview and workshop photo boards, full verification and independent review on the combined gameplay branch.
 
 Review: clean
+
+[Exterior landmarks in the game](../../design-gate/lift-lobby/art/neighbourhood-landmarks.webp) · [Interior workshop details](../../design-gate/lift-lobby/art/workshop-details.webp)
