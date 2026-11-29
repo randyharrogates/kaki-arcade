@@ -1,6 +1,8 @@
 import { BUTTON,createTick,type PlayerInfo } from '@kaki/platform/kit';
 import { expect,it } from 'vitest';
 import { roofControl,roofFlight } from './stairs';
+import { receivingMat } from './balcony';
+import { floorHeight,intersects,obstacles } from './volume';
 import { initLift,advanceLift } from './rules';
 import { getStage,STAGES } from './stages';
 import { exposedToForce,forcePhase,forceSpeed,venueForce } from './venue-forces';
@@ -104,4 +106,16 @@ it('an idle mover at the roof switch gets the use hint again exactly when the re
   expect(game.arenas[0]?.movers[0]?.hint).toContain('hazard paused');
   game=advanceLift(game,idle);
   expect(game.arenas[0]?.movers[0]?.hint).toBe('Use to '+floor.task);
+});
+
+it('keeps the service-yard spray on clear ground beside the washer stair and receiving mat',()=>{
+  const job=getStage(10),wash=venueForce(job);
+  const lane={x:wash.x+wash.dx*wash.length/2,y:wash.y+wash.dy*wash.length/2,
+    angle:Math.atan2(wash.dy,wash.dx),w:wash.length,h:wash.width,z:0};
+  expect(obstacles(job).some(body=>intersects(lane,body))).toBe(false);
+  for(const along of [0,.5,1]) for(const side of [-.5,0,.5]) {
+    expect(floorHeight({x:wash.x+wash.dx*along*wash.length-wash.dy*side*wash.width,
+      y:wash.y+wash.dy*along*wash.length+wash.dx*side*wash.width},job)).toBe(0);
+  }
+  expect(exposedToForce(wash,receivingMat)).toBe(false);
 });

@@ -21,7 +21,7 @@ const sites:readonly ForceSite[]=[
   site('Lightning discharge','lightning',11.5,15.0,0,1,1.65,1.18,360,100,21,.108,20),
   site('Scenery sweep','sweep',-1.85,9.5,-1,0,1.95,1.18,330,88,43,.075,45),
   site('Dish return belt','rollers',1.5,-4.0,1,0,2.15,1.18,241,60,82,.064,18),
-  site('Service yard wash','surge',-21,3,1,0,2.7,1.18,315,72,62,.079,34),
+  site('Service yard wash','surge',-27.6,6.8,1,0,2.7,1.18,315,72,62,.079,34),
 ];
 
 export function venueForce(stage:Pick<Stage,'id'>):ForceSite {

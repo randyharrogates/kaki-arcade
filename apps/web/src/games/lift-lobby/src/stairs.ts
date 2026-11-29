@@ -1,3 +1,4 @@
+import { laundryStairs } from './balcony';
 import { galleryFloor } from './upper-storey';
 import type { Point, Stage } from './stages';
 
@@ -16,7 +17,7 @@ export interface Staircase extends Point {
 const flights: Partial<Record<number, Staircase>> = {
   2: { x: 3.70, y: -3.25, dx: -1, dy: 0, width: 4.35, run: 4.2, landing: 2.1, rise: 2.4, steps: 15 },
   6: { x: -8.45, y: 4.76, dx: -1, dy: 0, width: 2.5, run: 3.8, landing: 2.1, rise: 2.4, steps: 15 },
-  10: { x: -16.35, y: 12.08, dx: -1, dy: 0, width: 3.1, run: 3.4, landing: 2.1, rise: 2.4, steps: 15 },
+  10: { x: -17.12, y: 12.08, dx: -1, dy: 0, width: 3.1, run: 2.63, landing: 2.1, rise: 2.4, steps: 15 },
 };
 
 interface RoofFlight extends Staircase {
@@ -62,6 +63,10 @@ export function staircase(stage: Stage): Staircase | undefined {
 // Follow the pitch line through the tread noses for stable foot and dolly
 // contacts. The high sides and rear of the landing have no floor-level entry.
 export function stairHeight(point: Point & {z?:number}, stage: Stage, fromZ=point.z??0): number {
+  if(stage.id===10) {
+    const height=flightHeight(point,laundryStairs);
+    if(height!==undefined) return height;
+  }
   const flight = staircase(stage);
   const roof = roofFlight(stage);
   if (roof && fromZ >= roof.base-.16) {
