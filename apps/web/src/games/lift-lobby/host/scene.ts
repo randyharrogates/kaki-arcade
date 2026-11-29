@@ -3,7 +3,7 @@ import { PLAYER_COLOURS } from '@kaki/ui';
 import { getStage, FURNITURE } from '../src/stages';
 import { groundAt, transformPoint } from '../src/volume';
 import { eventsOf } from '../src/feedback';
-import type { Arena,Stage } from '../src/types';
+import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
 import { dollyOffset,openEnd,returningSeatScale } from './carry-cues';
 import { foldPhase, makePropMotion } from './prop-motion';
@@ -13,8 +13,8 @@ import { makeMotion, loadPose } from './motion';
 import type { Joint } from './motion';
 import { add, clearQueue, device, white } from './gpu';
 import type { Queue } from './gpu';
-import { makeLandmark, type Landmark } from './venue-motion';
-import { gameCamera, makeTransforms, origin, originalField, stageSun, type CameraField } from './transforms';
+import { makeLandmark } from './venue-motion';
+import { gameCamera, makeTransforms, origin, stageSun } from './transforms';
 import type { Vector } from './transforms';
 
 const colour=(hex:string):Vector=>[0,2,4].map(i=>parseInt(hex.slice(i+1,i+3),16)/255) as [number,number,number];
@@ -66,8 +66,8 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   resize();
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:!lower,depth:true,stencil:false,powerPreference:'high-performance'});
   if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
-  const job:Stage & {field?:CameraField;landmark?:Landmark}=getStage(stage);
-  const field=job.field??originalField,sunView=stageSun(field),stageMesh='stage-'+String(job.id);
+  const job=getStage(stage);
+  const field=job.field,sunView=stageSun(field),stageMesh='stage-'+String(job.id);
   const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
   let reduced=preference.matches,motion=makeMotion(reduced),follow=followCrew(reduced,field);
@@ -102,7 +102,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',restored);
   const solid:Queue=new Map(),labels:Queue=new Map(),effects:Queue=new Map();
-  const landmark=job.landmark && makeLandmark(solid,job.id,job.landmark);
+  const landmark=makeLandmark(solid,job.id,job.landmark);
   function draw(arena:Arena,tick:number) {
     if(dead || !gl) return;
     latest=arena;latestTick=tick;
@@ -193,7 +193,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     }
     if(hit && hit.snag===undefined && tick-hit.tick<20) for(const s of [-1,0,1])
       line({x:hit.x+s*.07,y:hit.y,z:.52},{x:hit.x+s*.23,y:hit.y,z:.75},.029,gold);
-    landmark?.(arena,tick,reduced);
+    landmark(arena,tick,reduced);
     const count=gpu.render(scenery,solid,labels,view,effects);
     displayedCamera.set(canvas,view);
     if(canvas.dataset.liftRenderer!=='webgl2') canvas.dataset.liftRenderer='webgl2';

@@ -34,13 +34,13 @@ function mesh(name:string) {
   meshCache.set(name,pending);
   return pending;
 }
-export function requiredJobMeshes(job:Stage & {wingCargo?:Stage['items']}) {
+export function requiredJobMeshes(job:Stage) {
   const names=new Set(['stage-'+String(job.id),'boot','glove-left-open','glove-right-open','glove-left-closed','glove-right-closed']);
   for (let i=0;i<8;i++) names.add('trunk-'+String(i));
   names.add('venue-cargo-'+String(job.id));
   names.add('stage-'+String(job.id)+'-chassis');
   names.add('stage-'+String(job.id)+'-tailgate');
-  for (const {kind} of job.items.concat(job.wingCargo??[])) {
+  for (const {kind} of job.items.concat(job.wingCargo)) {
     names.add('furniture-'+kind);
     const part=movingParts[kind];
     if(part) names.add('furniture-'+kind+'-'+part);
