@@ -1,3 +1,4 @@
+import { TEAM_COLOURS, TEAM_LABELS } from '@kaki/platform';
 import type { ControllerLayout, GameModule, PrivateView, Results } from '@kaki/platform';
 import { seatReturning } from './feedback';
 import { CREW, crewLayout, makePick, portraitId } from './crew';
@@ -42,7 +43,7 @@ function privateView(state: LiftState, id: string): PrivateView | null {
     if (mover) {
       const returning=seatReturning(mover,state.tick);
       const badge=returning ? {text:'P'+String(mover.seat)+' · Back',colour:mover.colour}
-        : state.mode==='versus' ? {text:arena.team===0?'Red crew':'Blue crew',colour:arena.team===0?'team-red' as const:'team-blue' as const} : undefined;
+        : state.mode==='versus' ? {text:TEAM_LABELS[arena.team]+' crew',colour:TEAM_COLOURS[arena.team] ?? mover.colour} : undefined;
       return {
         revision: mover.hintRevision*3+(mover.rejoinedAt===undefined?0:returning?1:2), blocks: [{ kind: 'text', tone: 'title', text: mover.hint }],
         ...(badge ? {headerBadge:badge} : {}),
