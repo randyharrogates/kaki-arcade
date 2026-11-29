@@ -1,3 +1,5 @@
+import { acceptsDistrictFreight, districtJob, DISTRICT_BONUS } from './district-machines';
+import { districtFor } from './districts';
 import { getStage } from './stages';
 import { venueForce } from './venue-forces';
 
@@ -91,9 +93,12 @@ export function tutorialPages(stageId: number, mode: 'coop' | 'versus' = 'coop')
   const stage = getStage(stageId);
   const lesson = lessons[stage.id];
   if (!lesson) throw Error('Missing tutorial for ' + stage.name);
+  const district=districtFor(stage),job=districtJob(stage.id);
+  const freightTip=acceptsDistrictFreight(stage.id) ? ' Send light cargo from the mat too.' : '';
   return [
     { title: mode === 'versus' ? 'Race to fill your crew’s lorry' : 'Fill the lorry before time runs out', body: grip + '\n' + handling },
     { title: venueForce(stage).name, body: lesson.hazard },
     lesson.route,
+    { title: job.task, body: district.directions + ' · Use to collect +' + String(DISTRICT_BONUS) + '.' + freightTip + '\n' + job.instruction },
   ];
 }

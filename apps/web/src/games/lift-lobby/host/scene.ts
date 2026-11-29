@@ -16,6 +16,7 @@ import { add, clearQueue, device, white } from './gpu';
 import type { Queue } from './gpu';
 import { venueForceMuted } from '../src/venue-forces';
 import { makeVenueForce } from './venue-forces';
+import { makeDistrictMachinery } from './district-machinery';
 import { makeStageFixtures } from './stage-fixtures';
 import { makeLandmark } from './venue-motion';
 import { gameCamera, makeTransforms, origin, stageSun } from './transforms';
@@ -113,6 +114,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   }
   const venueHazard=makeVenueForce(scenery,solid,job);
   const fixtures=makeStageFixtures(scenery,solid,job);
+  const district=makeDistrictMachinery(scenery,solid,job);
   const landmark=makeLandmark(solid,job.id,job.landmark);
   function draw(arena:Arena,tick:number) {
     if(dead || !gl) return;
@@ -249,6 +251,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     fixtures(arena,tick,reduced);
     venueHazard(tick,reduced,venueForceMuted(arena,tick));
     landmark(arena,tick,reduced);
+    district(arena,tick,reduced);
     const count=gpu.render(scenery,solid,labels,view,effects);
     displayedCamera.set(canvas,view);
     if(canvas.dataset.liftRenderer!=='webgl2') canvas.dataset.liftRenderer='webgl2';

@@ -1,3 +1,4 @@
+import { districtFor } from './districts';
 import { secretDoor } from './secret-rooms';
 import jobs from './stages.json' with { type: 'json' };
 import furniture from './furniture.json' with { type: 'json' };
@@ -27,7 +28,13 @@ export interface Stage {
 }
 export const STAGES = (jobs as Stage[]).map(stage=>{
   const passage=secretDoor(stage);
-  return passage ? {...stage,rooms:[...stage.rooms.slice(0,-1),passage.room,...stage.rooms.slice(-1)]} : stage;
+  const district=districtFor(stage);
+  const rooms=[...stage.rooms.slice(0,-1),...district.rooms,...(passage?[passage.room]:[]),...stage.rooms.slice(-1)];
+  const x=Math.min(stage.field.x,...district.rooms.map(r=>r.x));
+  const y=Math.min(stage.field.y,...district.rooms.map(r=>r.y));
+  const right=Math.max(stage.field.x+stage.field.w,...district.rooms.map(r=>r.x+r.w));
+  const bottom=Math.max(stage.field.y+stage.field.h,...district.rooms.map(r=>r.y+r.h));
+  return {...stage,rooms,field:{...stage.field,x,y,w:right-x,h:bottom-y},walls:[...stage.walls,...district.fixtures]};
 });
 export const FURNITURE = furniture;
 export function getStage(id: number): Stage {

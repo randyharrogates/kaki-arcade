@@ -64,12 +64,12 @@ describe('PERF-002 Start detail', () => {
   });
 });
 
-it('rechecks the pre-revamp Shift House measurement once in Auto and preserves manual detail', async () => {
+it('rechecks the pre-expansion Shift House measurement once in Auto and preserves manual detail', async () => {
   const storage = memory();
   await chooseDetail('other', 'auto', storage, () => Promise.resolve('lower'), env);
   const old = storage.getItem(detailKey('other'));
   if (!old) throw Error('Missing measurement');
-  storage.setItem('kaki.host-device.platform.detail-benchmark-lift-lobby-v4', old);
+  storage.setItem('kaki.host-device.platform.detail-benchmark-lift-lobby-v5', old);
   const measure = vi.fn(() => Promise.resolve('full' as const));
   expect(await chooseDetail('lift-lobby', 'lower', storage, measure, env)).toBe('lower');
   expect(measure).not.toHaveBeenCalled();

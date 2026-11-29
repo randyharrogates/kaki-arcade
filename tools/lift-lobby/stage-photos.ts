@@ -1,6 +1,7 @@
 /** Run from the checkout after exporting the Blender models.
  * node tools/lift-lobby/stage-photos.ts <scratch-output-directory>
  * Pass --routes for two traffic positions per job plus the staircase/landing.
+ * Pass --districts for a view of each playable expansion and a close-up of its dispatch control.
  * Pass --falls for close-ups and a gameplay-sized race pane from recorded controller inputs.
  * The board and gallery show the whole floor and lorry. Companion close-ups show
  * the location's own workshop, including its moving installation and cargo.
@@ -16,7 +17,7 @@ import {chromium,type Page} from 'playwright';
 
 import jobs from '../../apps/web/src/games/lift-lobby/src/stages.json' with {type:'json'};
 
-type Shot='rooftop'|'weather-warning'|'weather-active'|'stage'|'workshop'|'traffic-start'|'traffic-crossing'|'stairs'|'hidden-door'|'secret-room'|'equipment'|'fall-edge'|'fall-drop'|'fall-bottom'|'fall-return'|'fall-split';
+type Shot='district-plan'|'district-control'|'rooftop'|'weather-warning'|'weather-active'|'stage'|'workshop'|'traffic-start'|'traffic-crossing'|'stairs'|'hidden-door'|'secret-room'|'equipment'|'fall-edge'|'fall-drop'|'fall-bottom'|'fall-return'|'fall-split';
 interface Studio {photograph(id:number,shot:Shot,lower?:boolean):Promise<boolean>}
 
 const root=process.cwd(), destination=process.argv[2];
@@ -29,6 +30,7 @@ await mkdir(out,{recursive:true});
 await writeFile(join(scratch,'index.html'),`<!doctype html><meta charset="utf-8">
 <style>*{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>
 <script type="module">
+import {districtFor} from '${src}/src/districts';
 import {makeScene} from '${src}/host/scene';
 import {prepareArt} from '${src}/host/artwork';
 import {FALL_TICKS,fallHazard} from '${src}/src/falls';
@@ -57,6 +59,19 @@ window.photograph=async(id,shot,lower=false)=>{
   let regions=portrait ? [detail] : stage.rooms;
   const routes=trafficRoutes(stage),stairs=staircase(stage);
   const weather=shot.startsWith('weather-');
+  if(shot.startsWith('district-')) {
+    const district=districtFor(stage);
+    const mover=state.arenas[0].movers[0];
+    Object.assign(mover,{x:district.control.x,y:district.control.y,z:0});
+    regions=district.rooms;
+    if(shot==='district-control') {
+      const frames=new Map([[mover.id,{seq:1,axes:[0,0,0,0],pressed:1<<5,held:0,released:0,age:0}]]);
+      state=advanceLift(state,createTick({frames}));
+      for(let t=0;t<20;t++) state=advanceLift(state,createTick());
+      const stations=[district.control,district.work,district.exit];
+      regions=stations.map(p=>({x:p.x-2,y:p.y-2,w:4,h:4}));
+    }
+  }
   if(weather) {
     const site=venueForce(stage);
     if(!site) return false;
@@ -148,7 +163,7 @@ window.photograph=async(id,shot,lower=false)=>{
   camera.matrix=clipMatrix(camera.right,camera.up,camera.eye,center,half,half*9/16,100);
   if(shot==='fall-split') camera.matrix=follow;
   const draw=makeScene(document.querySelector('canvas'),await prepareArt(id),id,lower,shot==='fall-split'?'quadrant':false,camera);
-  draw(state.arenas[0],shot.startsWith('traffic')||replay||weather||shot==='rooftop'?state.tick:42);
+  draw(state.arenas[0],shot.startsWith('traffic')||replay||weather||shot.startsWith('district-')||shot==='rooftop'?state.tick:42);
   return true;
 };
 </script>`);
@@ -168,7 +183,7 @@ try {
   const falls=process.argv.includes('--falls');
   const selected=process.argv.find(arg=>arg.startsWith('--job='))?.slice(6);
   const jobsToDraw=jobs.filter(job=>(!falls || job.id===7 || job.id===8) && (!selected || String(job.id)===selected));
-  const shots:Shot[]=process.argv.includes('--weather') ? ['weather-warning','weather-active','rooftop'] : falls ? ['fall-edge','fall-drop','fall-bottom','fall-return','fall-split'] : process.argv.includes('--routes') ? ['traffic-start','traffic-crossing','stairs','hidden-door','secret-room','equipment'] : ['stage','workshop'];
+  const shots:Shot[]=process.argv.includes('--districts') ? ['district-plan','district-control'] : process.argv.includes('--weather') ? ['weather-warning','weather-active','rooftop'] : falls ? ['fall-edge','fall-drop','fall-bottom','fall-return','fall-split'] : process.argv.includes('--routes') ? ['traffic-start','traffic-crossing','stairs','hidden-door','secret-room','equipment'] : ['stage','workshop'];
   for(const {id} of jobsToDraw) for(const shot of shots) {
     const viewport=shot==='fall-split'?{width:640,height:360}:{width:1600,height:900};
     const page=await browser.newPage({viewport});

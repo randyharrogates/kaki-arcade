@@ -23,8 +23,8 @@ const schema: HostRecordSchema<Measurement> = {
       && [display.width, display.height, display.devicePixelRatio].every(n => typeof n === 'number' && Number.isFinite(n) && n > 0);
   },
 };
-// Shift House v5 measures four live panes with the revised character, cargo and venue meshes.
-const benchmarkName = (id:string) => `detail-benchmark-${id}-v${id === 'lift-lobby' ? '5' : '3'}`;
+// Shift House v6 measures the extended floors and animated freight districts across four live panes.
+const benchmarkName = (id:string) => `detail-benchmark-${id}-v${id === 'lift-lobby' ? '6' : '3'}`;
 function record(storage: DetailStorage, id: string) {
   return createHostDeviceStore({ backend: () => storage }).open({ platform: true }, benchmarkName(id), schema);
 }

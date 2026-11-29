@@ -51,6 +51,8 @@ function linen() {
 }
 export function prepareVenueMeshes(id:number,meshes:Map<string,Mesh>) {
   if(id===1 || id===8) meshes.set('hanging-linen',linen());
-  if(id!==1) meshes.set('machined-drum',shell([[-1,.90],[-.9,1],[.9,1],[1,.90]],false));
+  const drum=shell([[-1,.90],[-.9,1],[.9,1],[1,.90]],false);
+  meshes.set('district-wheel',drum);
+  if(id!==1) meshes.set('machined-drum',drum);
   if(id===6) meshes.set('pleated-skirt',shell([[-1,1],[-.77,.97],[.12,.66],[.72,.37],[1,.34]],true));
 }

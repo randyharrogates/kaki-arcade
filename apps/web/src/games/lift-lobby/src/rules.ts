@@ -1,3 +1,4 @@
+import { advanceDistrict, districtHint, districtRunning, matDropHint, useDistrict, type DistrictMachine } from './district-machines';
 import {advanceStock,startStock,stockHint,type StockHoist} from './stock-hoist';
 import { atBalconyMouth, balconyHandoff, onReceivingMat } from './balcony';
 import { fallHazard, stepFalls, type Fall } from './falls';
@@ -65,6 +66,7 @@ export interface Load extends Body {
   vz: number;
 }
 export interface Arena {
+  districtMachine?:DistrictMachine;
   stockHoist?:StockHoist;
   glassBrokenAt?:number;
   secretOpenedAt?:number;
@@ -311,7 +313,7 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
 function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
   let best: Load | undefined, distance = 1.02;
   for (const item of arena.items) {
-    if (item.delivered || item.lowering || item.fall || (arena.stockHoist?.item===item.id && !arena.stockHoist.returning)) continue;
+    if (item.delivered || item.lowering || item.fall || item.id===arena.districtMachine?.freight || (arena.stockHoist?.item===item.id && !arena.stockHoist.returning)) continue;
     const handleHeight = gripPoint3D(item,mover).z - (mover.z ?? 0);
     if (handleHeight < -.35 || handleHeight > 1.80 || (stage.id === 6 && item.kind === 'piano' && !tablesCleared(arena)))
       continue;
@@ -441,6 +443,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     return;
   }
   if (pressed & (1 << BUTTON.FACE_RIGHT) && !item) {
+    if(useDistrict(stage,arena,mover,tick))return;
     const passage=secretDoor(stage);
     const action=passage && secretAction(passage,mover,arena.secretFound===true);
     if(passage && action) {
@@ -488,14 +491,14 @@ function atWindow(stage:Stage,p:Point) {
 }
 // A catch can place a mover partly inside a load's footprint. After release, allow an
 // outward step through that existing overlap while keeping walls and other loads solid.
-function walkClear(from: Point & {z?:number}, to: Point, stage: Stage, arena: Arena) {
+function walkClear(from: Point & {z?:number}, to: Point, stage: Stage, arena: Arena, movingLoad?:number) {
   if (crossesStairEdge(from,to,stage)) return false;
   const next = person({...to,z:floorHeight(to,stage,from.z??0)});
   if (!insideStage(next,stage) || stage.breakawayPane && arena.glassBrokenAt===undefined && intersects(next,stage.breakawayPane) || obstacles(stage).some(w=>intersects(next,w)) || trafficSolids(stage,arena).some(w=>intersects(next,w))
     || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
   const prior=person({...from,z:floorHeight(from,stage)});
   return arena.items.every(item=>{
-    if (item.delivered || item.fall || !intersects(next,item)) return true;
+    if (item.id===movingLoad || item.delivered || item.fall || !intersects(next,item)) return true;
     if (!intersects(prior,item)) return false;
     const local = (p: Point) => {
       const dx=p.x-item.x,dy=p.y-item.y,c=Math.cos(item.angle),s=Math.sin(item.angle);
@@ -788,7 +791,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   });
   const site=venueForce(stage);
   const inForceLane=old.movers.some(m=>m.connected && exposedToForce(site,m)) || old.items.some(i=>!i.delivered && exposedToForce(site,i));
-  if (tick > 1 && !old.stockHoist && !inForceLane && tick !== old.forceReliefUntil && tick !== old.equipmentUntil && !hasInput && !old.items.some(item => {
+  if (tick > 1 && !districtRunning(stage,old,tick) && !old.stockHoist && !inForceLane && tick !== old.forceReliefUntil && tick !== old.equipmentUntil && !hasInput && !old.items.some(item => {
     if(item.delivered) return false;
     if(item.fall || item.lowering || item.vx || item.vy || item.vz || item.pitch || item.roll || dispatching(item,stage,old,tick)) return true;
     const mode=carryMode(old,item);
@@ -842,9 +845,11 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     freeWalk(mover, axis(inputs, mover), arena, stage);
     mover.z=floorHeight(mover,stage);
   }
+  advanceDistrict(stage,arena,tick,(rider,to,freight)=>walkClear(rider,to,stage,arena,freight),(candidate,riders)=>
+    clear(candidate,stage,arena,candidate.id) && !arena.movers.some(m=>!m.fall && intersects(candidate,person(riders?.get(m.id)??m))));
   advanceStock(arena,tick,candidate=>clear(candidate,stage,arena,candidate.id) && !arena.movers.some(m=>intersects(candidate,person(m))));
   for (const item of arena.items) {
-    if (item.delivered || item.fall || (arena.stockHoist?.item===item.id && !arena.stockHoist.returning))
+    if (item.delivered || item.fall || item.id===arena.districtMachine?.freight || (arena.stockHoist?.item===item.id && !arena.stockHoist.returning))
       continue;
     if(item.lowering) {delete item.snag;lowerHeld(item,arena,stage,tick);continue;}
     if (item.holders.length) {
@@ -878,7 +883,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
     let hint: string;
     const stock=stockHint(stage.id,arena,mover,held);
-    const actionHint=held ? undefined : (secretHint(stage,arena,mover) ?? wingHint(stage,arena,mover) ?? equipmentHint(stage,mover,arena,tick));
+    const actionHint=held ? undefined : (districtHint(stage,arena,mover,tick) ?? secretHint(stage,arena,mover) ?? wingHint(stage,arena,mover) ?? equipmentHint(stage,mover,arena,tick));
     const danger=moverHazardMessage(stage,mover,tick,arena);
     if (mover.fall) hint = 'Returning to the safe edge';
     else if (danger) hint=danger;
@@ -908,7 +913,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       else if (stage.lift && inside(held, stage.lift.entry))
         hint = 'Drop to send down the lift';
       else {
-        const stageHint = arena.skillStamp ? undefined : skillHint(stage.id,held.kind);
+        const stageHint = matDropHint(stage,arena,held) ?? (arena.skillStamp ? undefined : skillHint(stage.id,held.kind));
         if (stageHint) hint = stageHint;
         else if (FURNITURE[held.kind].heavy) hint = 'Turn to pivot · hold Throw / lift to tilt';
         else hint = relayAvailable ? 'Relay stamp: toss to a teammate, catch and deliver' : 'Carry to lorry · throw or drop';

@@ -6,7 +6,7 @@ import { crewName } from './race-layout';
 // The overview is the same photograph already used by the job selector.
 const overview=import.meta.glob<string>('./art/thumb-*.webp',{eager:true,import:'default',query:'?url'});
 const details=import.meta.glob<string>('./art/tutorial/*.webp',{eager:true,import:'default',query:'?url'});
-const chapterNames=['Moving','Hazard','Job route'];
+const chapterNames=['Moving','Hazard','Job route','Bonus dispatch'];
 
 function element<K extends keyof HTMLElementTagNameMap>(tag:K,className:string) {
   const el=document.createElement(tag);el.className=className;return el;
@@ -59,10 +59,10 @@ export function tutorialBoard() {
     heading.textContent=content.title;
     body.textContent=content.body;
     const ref=String(stage.id);
-    const detail=page===1 ? 'hazard' : page===2 ? 'route' : '';
+    const detail=page===1 ? 'hazard' : page===2 ? 'route' : page===3 ? 'district' : '';
     const src=details['./art/tutorial/'+detail+'-'+ref+'.webp']??overview['./art/thumb-'+ref+'.webp'];
     if(src && photo.getAttribute('src')!==src) photo.src=src;
-    photo.alt=page===1 ? stage.name+' hazard lane' : page===2 && details['./art/tutorial/route-'+ref+'.webp'] ? stage.name+' freight route' : stage.name+' overhead floor plan';
+    photo.alt=page===3 ? content.title+' dispatch equipment' : page===1 ? stage.name+' hazard lane' : page===2 && details['./art/tutorial/route-'+ref+'.webp'] ? stage.name+' freight route' : stage.name+' overhead floor plan';
     const live=ordered.filter(s=>s.online);
     const completed=live.filter(s=>s.done).length;
     rosterHeading.textContent=live.length ? String(completed)+' of '+String(live.length)+' ready'+(reader && live.length>1?' · Showing '+readerId+'’s page':'') : 'Waiting for a controller to reconnect';
