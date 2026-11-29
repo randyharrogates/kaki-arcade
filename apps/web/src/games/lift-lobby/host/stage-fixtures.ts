@@ -1,3 +1,4 @@
+import {makeWeddingWing} from './wedding-wing';
 import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../src/traffic';
 import { fallHazard } from '../src/falls';
 import { secretDoor } from '../src/secret-rooms';
@@ -417,6 +418,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
   addDrop(scenery,job);
   const reveal=secretPassage(job,solid);
   const crossing=makeTimedCrossing(scenery,solid,job);
+  const wing=job.id===6 ? makeWeddingWing(scenery,solid) : undefined;
   const upper=gallery(scenery,solid,job);
   const equipment=makeServiceEquipment(scenery,solid,job);
   return (arena:Arena,tick:number,reduced=false)=>{
@@ -425,6 +427,7 @@ export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
     reveal?.(arena,tick,reduced);
     upper?.(arena);
     roof?.(arena,tick);
+    wing?.(arena,arena.finishTick??tick);
     equipment(arena,tick,reduced);
   };
 }

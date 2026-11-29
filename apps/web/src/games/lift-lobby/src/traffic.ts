@@ -1,3 +1,4 @@
+import {wingBody} from './wedding-wing';
 import { crossingBody, crossingFor } from './timed-crossings';
 import type { Arena } from './rules';
 import type { Point, Stage } from './stages';
@@ -77,6 +78,7 @@ export function trafficSolids(stage:Stage,arena:Arena):readonly Solid[] {
   const bodies=trafficRoutes(stage).map((track,i)=>trafficBody(track,trafficClock(arena,i,arena.trafficTick??0)));
   const crossing=crossingFor(stage);
   if(crossing) bodies.push(crossingBody(crossing,trafficClock(arena,bodies.length,arena.trafficTick??0)));
+  if(stage.id===6) bodies.push(wingBody(arena.wingOpenedAt,arena.trafficTick??0));
   bodiesByArena.set(arena,bodies);
   return bodies;
 }
