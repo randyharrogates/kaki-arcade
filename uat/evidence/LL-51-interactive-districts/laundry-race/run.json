@@ -1,0 +1,227 @@
+{
+  "slice": "LL-51-interactive-districts",
+  "status": "passed",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    }
+  },
+  "command": "Paired local main · two controllers · LL-51-interactive-districts",
+  "commit": "079a7bc225da9fdab47e47bf25bf0c62f72be106",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1020.020417,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 404.6714999999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 275.5489580000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 147.5489160000002,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 171.13729200000034,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.37679099999968,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 160.22837500000014,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 166.93154099999992,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 189.01820899999984,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 157.1802499999999,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 149.75270799999998,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 163.3926249999995,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 164.33862500000032,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start job",
+      "ms": 307.80604200000016,
+      "status": "completed",
+      "notes": {
+        "Start job presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 202.40870899999982
+    },
+    {
+      "name": "Ben",
+      "ms": 119.9164579999997
+    }
+  ],
+  "errors": [
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone1",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone2",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://192.168.0.8:5150/favicon.ico",
+      "expected": true
+    }
+  ],
+  "shotStates": [
+    {
+      "file": "01-host-laundry-dispatch-map.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-laundry-line-in-use.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-winding-the-hamper-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-winding-the-hamper-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-winding-the-hamper-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-winding-the-hamper-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-laundry-dispatch-collected.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-laundry-dispatch-map.jpg",
+    "02-host-laundry-line-in-use.jpg",
+    "07-strip-winding-the-hamper.jpg",
+    "08-host-laundry-dispatch-collected.jpg"
+  ],
+  "files": [
+    {
+      "file": "01-host-laundry-dispatch-map.jpg",
+      "bytes": 186026
+    },
+    {
+      "file": "02-host-laundry-line-in-use.jpg",
+      "bytes": 321351
+    },
+    {
+      "file": "07-strip-winding-the-hamper.jpg",
+      "bytes": 1305550
+    },
+    {
+      "file": "08-host-laundry-dispatch-collected.jpg",
+      "bytes": 333003
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3237
+    },
+    {
+      "file": "run.json",
+      "bytes": 5035
+    }
+  ],
+  "totalBytes": 2154202,
+  "maxBytes": 12582912
+}

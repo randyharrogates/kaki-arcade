@@ -14,6 +14,10 @@ Use the laundry line, postal sorter, procession float or estate tram to move a l
 
 Review: clean. The independent review checked crew isolation, switches, ground-level cargo support, cart and rider motion, stopped machinery, and terminal poses.
 
+Local-main tests passed across 46 game, replay and TV test files (376 tests). A paired browser controller walked from the original First Flat spawn, operated three crank strokes and signed at the receiver. Only Red earned the 150 points. The other crew stayed on the starting floor with its machine untouched. [Playtest and motion strip](../../uat/evidence/LL-51-interactive-districts/laundry-race/REPORT.md)
+
+The local-main game measured 7,675,472 bytes gzip against its 8,000,000-byte transfer budget. TypeScript, design lint and changed-file ESLint passed. Workspace verify still stops at the existing unrelated semantic-word-game/table-audio.js ESLint project error.
+
 ## Requests
 
 None.

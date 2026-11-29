@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Each Shift House job has a connected freight district with its own dispatch machinery. In a two-controller race, Red walked from the original loading floor to the new laundry crank, wound a hamper across the yard and collected 150 points. Blue’s score and cargo stayed unchanged. [Dispatch playtest](../uat/evidence/LL-51-interactive-districts/laundry-race/REPORT.md) · [Ten floor plans](../uat/evidence/LL-51-interactive-districts/floor-plans.webp)
+
 Shift House now uses the revised mover and freight models in solo and team play. A local-main playtest confirmed the title in the landing page and picker, displayed all eight movers, and delivered a carton in a four-crew race. [Four-controller playtest](../uat/evidence/LL-50-shift-house/four-crew/REPORT.md) · [Hear a delivery](../design-gate/lift-lobby/audio/lift-delivery.flac)
 
 Each Shift House job has a skippable tutorial on the TV and phones. The two-controller playtest selected all ten jobs and confirmed that one player can skip while the other reads, with the clock stopped until both are ready. [Tutorial screens](../uat/evidence/LL-49-stage-tutorial/tutorial.webp)
