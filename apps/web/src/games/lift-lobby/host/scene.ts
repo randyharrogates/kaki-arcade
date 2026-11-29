@@ -163,7 +163,8 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       add(solid,model,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
       const locked=job.id===6 && item.kind==='piano' && arena.items.some(i=>i.kind==='table'&&!i.delivered);
-      if(!item.fall && cargoCorners(item,locked)) {
+      const inHoist=arena.stockHoist?.item===item.id && !arena.stockHoist.returning;
+      if(!item.fall && cargoCorners(item,locked || inHoist)) {
         // Keep the floor marks below the furniture. The dark backing holds their shape
         // on pale venue floors and all four corners read from either side of the room.
         for(const sx of [-1,1]) for(const sy of [-1,1]) {

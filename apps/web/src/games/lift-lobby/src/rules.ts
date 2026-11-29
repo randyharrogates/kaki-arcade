@@ -1,3 +1,4 @@
+import {advanceStock,startStock,stockHint,type StockHoist} from './stock-hoist';
 import { fallHazard, stepFalls, type Fall } from './falls';
 import { skillDelivery, skillHint } from './skill-deliveries';
 import { secretAction, secretDoor } from './secret-rooms';
@@ -61,6 +62,7 @@ export interface Load extends Body {
   vz: number;
 }
 export interface Arena {
+  stockHoist?:StockHoist;
   glassBrokenAt?:number;
   secretOpenedAt?:number;
   secretFound?:boolean;
@@ -215,7 +217,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
-  const courseVersion = stage.id===6 ? 9 : 8;
+  const courseVersion = [2,6].includes(stage.id) ? 9 : 8;
   for (const arena of arenas) {
     arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }
@@ -305,7 +307,7 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
 function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
   let best: Load | undefined, distance = 1.02;
   for (const item of arena.items) {
-    if (item.delivered || item.lowering || item.fall) continue;
+    if (item.delivered || item.lowering || item.fall || (arena.stockHoist?.item===item.id && !arena.stockHoist.returning)) continue;
     const handleHeight = gripPoint3D(item,mover).z - (mover.z ?? 0);
     if (handleHeight < -.35 || handleHeight > 1.80 || (stage.id === 6 && item.kind === 'piano' && !tablesCleared(arena)))
       continue;
@@ -461,7 +463,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
       signal(arena,tick,'fold',wingLatch,mover.id);
       return;
     }
-    if (runEquipment(stage,mover,arena,tick)) return;
+    if (startStock(stage.id,arena,mover,tick) || runEquipment(stage,mover,arena,tick)) return;
     if (!arena.folded && stage.fold && distanceToBody(mover, bodyOf(stage.fold)) < 1.2) {
       arena.folded = true;
       signal(arena,tick,'fold',bodyOf(stage.fold),mover.id);
@@ -778,7 +780,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   });
   const site=venueForce(stage);
   const inForceLane=old.movers.some(m=>m.connected && exposedToForce(site,m)) || old.items.some(i=>!i.delivered && exposedToForce(site,i));
-  if (tick > 1 && !inForceLane && tick !== old.forceReliefUntil && tick !== old.equipmentUntil && !hasInput && !old.items.some(item => {
+  if (tick > 1 && !old.stockHoist && !inForceLane && tick !== old.forceReliefUntil && tick !== old.equipmentUntil && !hasInput && !old.items.some(item => {
     if(item.delivered) return false;
     if(item.fall || item.lowering || item.vx || item.vy || item.vz || item.pitch || item.roll || dispatching(item,stage,old,tick)) return true;
     const mode=carryMode(old,item);
@@ -826,8 +828,9 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
     freeWalk(mover, axis(inputs, mover), arena, stage);
     mover.z=floorHeight(mover,stage);
   }
+  advanceStock(arena,tick,candidate=>clear(candidate,stage,arena,candidate.id) && !arena.movers.some(m=>intersects(candidate,person(m))));
   for (const item of arena.items) {
-    if (item.delivered || item.fall)
+    if (item.delivered || item.fall || (arena.stockHoist?.item===item.id && !arena.stockHoist.returning))
       continue;
     if(item.lowering) {delete item.snag;lowerHeld(item,arena,stage,tick);continue;}
     if (item.holders.length) {
@@ -860,10 +863,12 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   for (const mover of arena.movers) {
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
     let hint: string;
+    const stock=stockHint(stage.id,arena,mover,held);
     const actionHint=held ? undefined : (secretHint(stage,arena,mover) ?? wingHint(stage,arena,mover) ?? equipmentHint(stage,mover,arena,tick));
     const danger=moverHazardMessage(stage,mover,tick,arena);
     if (mover.fall) hint = 'Returning to the safe edge';
     else if (danger) hint=danger;
+    else if (stock) hint=stock;
     else if (held) {
       if (FURNITURE[held.kind].heavy && held.holders.length < 2 && arena.movers.filter(m => m.connected).length > 1) {
         hint = 'Partner grips the opposite end';

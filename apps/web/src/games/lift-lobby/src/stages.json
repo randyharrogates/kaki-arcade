@@ -479,7 +479,7 @@
     "id": 2,
     "name": "Shophouse Shuffle",
     "location": "Shophouse row",
-    "brief": "Use the rear lane for wide loads. Check the third-floor exhaust to stop the roaster vent for 20 seconds.",
+    "brief": "Send stock down the hoist or use the rear lane for wide loads. Service the rooftop exhaust for 20 seconds of relief from the vent.",
     "seconds": 205,
     "challenge": "Deliver the dining table without a hard knock.",
     "walls": [

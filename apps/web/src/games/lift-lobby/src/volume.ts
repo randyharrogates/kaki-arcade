@@ -1,3 +1,4 @@
+import { stockHardware } from './stock-hoist-site';
 import { solidFloorPieces } from './fall-sites';
 import { crossingFor, crossingLintel } from './timed-crossings';
 import { onGalleryStair, upperStorey } from './upper-storey';
@@ -37,6 +38,7 @@ export function obstacles(stage: Stage) {
     fixtures[r.tag] ?? (r.w<r.h ? 1.40 : .96))})));
   const crossing=crossingFor(stage);
   if(crossing) solids.push(crossingLintel(crossing));
+  if(stage.id===2)solids.push(...stockHardware);
   solids.push(...workshopSolids(stage));
   const gallery=upperStorey(stage);
   if(gallery) {
