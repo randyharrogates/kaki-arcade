@@ -1,318 +1,61 @@
-export default {
-  "version": 1,
-  "title": "Mind the Lift",
-  "key": "A major",
-  "tempo": 112.5,
-  "bars": 8,
-  "seed": 6319,
-  "instruments": [
-    {
-      "voice": "keys",
-      "gain": 0.35,
-      "pan": -0.1,
-      "patterns": {
-        "1": [
-          [0.5, 69, 0.33, 0.65],
-          [0.875, 73, 0.4, 0.65],
-          [1.5, 76, 0.55, 0.8],
-          [2.5, 74, 0.32, 0.65],
-          [3.375, 73, 0.4, 0.65]
-        ],
-        "2": [
-          [0, 71, 0.66, 0.65],
-          [1, 69, 0.35, 0.65],
-          [1.5, 66, 0.55, 0.8],
-          [2.875, 64, 0.58, 0.65]
-        ],
-        "3": [
-          [0.5, 68, 0.33, 0.65],
-          [0.875, 71, 0.4, 0.65],
-          [1.5, 75, 0.55, 0.8],
-          [2.5, 73, 0.32, 0.65],
-          [3.375, 71, 0.4, 0.65]
-        ],
-        "4": [
-          [0, 69, 0.7, 0.65],
-          [1.5, 68, 0.4, 0.65],
-          [2, 66, 0.45, 0.8],
-          [3, 71, 0.62, 0.65]
-        ],
-        "5": [
-          [0.5, 69, 0.33, 0.65],
-          [0.875, 73, 0.4, 0.65],
-          [1.5, 76, 0.55, 0.8],
-          [2.5, 78, 0.32, 0.65],
-          [3.375, 76, 0.4, 0.65]
-        ],
-        "6": [
-          [0, 74, 0.6, 0.65],
-          [1, 73, 0.38, 0.65],
-          [1.5, 69, 0.8, 0.8],
-          [3.375, 66, 0.33, 0.65]
-        ],
-        "7": [
-          [0.5, 68, 0.38, 0.65],
-          [1, 71, 0.38, 0.65],
-          [1.5, 73, 0.65, 0.8],
-          [2.75, 74, 0.6, 0.65]
-        ],
-        "8": [
-          [0, 73, 0.5, 0.65],
-          [0.875, 71, 0.4, 0.65],
-          [1.5, 68, 0.6, 0.8],
-          [2.5, 64, 0.43, 0.65],
-          [3.5, 68, 0.43, 0.65]
-        ]
-      },
-      "arrangement": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8"
-      ]
-    },
-    {
-      "voice": "keys",
-      "gain": 0.18,
-      "pan": 0.28,
-      "patterns": {
-        "1": [
-          [0.625, 57, 0.23, 0.5],
-          [0.625, 61, 0.23, 0.5],
-          [0.625, 66, 0.23, 0.5],
-          [1.875, 57, 0.28, 0.5],
-          [1.875, 61, 0.28, 0.5],
-          [1.875, 66, 0.28, 0.5],
-          [3, 57, 0.42, 0.5],
-          [3, 61, 0.42, 0.5],
-          [3, 66, 0.42, 0.5]
-        ],
-        "2": [
-          [0.625, 54, 0.23, 0.5],
-          [0.625, 57, 0.23, 0.5],
-          [0.625, 62, 0.23, 0.5],
-          [1.875, 54, 0.28, 0.5],
-          [1.875, 57, 0.28, 0.5],
-          [1.875, 62, 0.28, 0.5],
-          [3, 54, 0.42, 0.5],
-          [3, 57, 0.42, 0.5],
-          [3, 62, 0.42, 0.5]
-        ],
-        "3": [
-          [0.625, 56, 0.23, 0.5],
-          [0.625, 59, 0.23, 0.5],
-          [0.625, 63, 0.23, 0.5],
-          [1.875, 56, 0.28, 0.5],
-          [1.875, 59, 0.28, 0.5],
-          [1.875, 63, 0.28, 0.5],
-          [3, 56, 0.42, 0.5],
-          [3, 59, 0.42, 0.5],
-          [3, 63, 0.42, 0.5]
-        ],
-        "4": [
-          [0.625, 56, 0.23, 0.5],
-          [0.625, 59, 0.23, 0.5],
-          [0.625, 62, 0.23, 0.5],
-          [1.875, 56, 0.28, 0.5],
-          [1.875, 59, 0.28, 0.5],
-          [1.875, 62, 0.28, 0.5],
-          [3, 56, 0.42, 0.5],
-          [3, 59, 0.42, 0.5],
-          [3, 62, 0.42, 0.5]
-        ],
-        "5": [
-          [0.625, 57, 0.23, 0.5],
-          [0.625, 61, 0.23, 0.5],
-          [0.625, 66, 0.23, 0.5],
-          [1.875, 57, 0.28, 0.5],
-          [1.875, 61, 0.28, 0.5],
-          [1.875, 66, 0.28, 0.5],
-          [3, 57, 0.42, 0.5],
-          [3, 61, 0.42, 0.5],
-          [3, 66, 0.42, 0.5]
-        ],
-        "6": [
-          [0.625, 54, 0.23, 0.5],
-          [0.625, 57, 0.23, 0.5],
-          [0.625, 62, 0.23, 0.5],
-          [1.875, 54, 0.28, 0.5],
-          [1.875, 57, 0.28, 0.5],
-          [1.875, 62, 0.28, 0.5],
-          [3, 54, 0.42, 0.5],
-          [3, 57, 0.42, 0.5],
-          [3, 62, 0.42, 0.5]
-        ],
-        "7": [
-          [0.625, 56, 0.23, 0.5],
-          [0.625, 59, 0.23, 0.5],
-          [0.625, 64, 0.23, 0.5],
-          [1.875, 56, 0.28, 0.5],
-          [1.875, 59, 0.28, 0.5],
-          [1.875, 64, 0.28, 0.5],
-          [3, 56, 0.42, 0.5],
-          [3, 59, 0.42, 0.5],
-          [3, 64, 0.42, 0.5]
-        ],
-        "8": [
-          [0.625, 56, 0.23, 0.5],
-          [0.625, 59, 0.23, 0.5],
-          [0.625, 62, 0.23, 0.5],
-          [1.875, 56, 0.28, 0.5],
-          [1.875, 59, 0.28, 0.5],
-          [1.875, 62, 0.28, 0.5],
-          [3, 56, 0.42, 0.5],
-          [3, 59, 0.42, 0.5],
-          [3, 62, 0.42, 0.5]
-        ]
-      },
-      "arrangement": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8"
-      ]
-    },
-    {
-      "voice": "bass",
-      "gain": 0.42,
-      "pan": 0,
-      "patterns": {
-        "1": [
-          [0, 45, 0.68, 0.94],
-          [1.5, 52, 0.44, 0.64],
-          [2.5, 57, 0.46, 0.73],
-          [3.5, 49, 0.28, 0.52]
-        ],
-        "2": [
-          [0, 50, 0.68, 0.94],
-          [1.5, 57, 0.44, 0.64],
-          [2.5, 62, 0.46, 0.73],
-          [3.5, 46, 0.28, 0.52]
-        ],
-        "3": [
-          [0, 47, 0.68, 0.94],
-          [1.5, 54, 0.44, 0.64],
-          [2.5, 59, 0.46, 0.73],
-          [3.5, 39, 0.28, 0.52]
-        ],
-        "4": [
-          [0, 40, 0.68, 0.94],
-          [1.5, 47, 0.44, 0.64],
-          [2.5, 52, 0.46, 0.73],
-          [3.5, 44, 0.28, 0.52]
-        ],
-        "5": [
-          [0, 45, 0.68, 0.94],
-          [1.5, 52, 0.44, 0.64],
-          [2.5, 57, 0.46, 0.73],
-          [3.5, 49, 0.28, 0.52]
-        ],
-        "6": [
-          [0, 50, 0.68, 0.94],
-          [1.5, 57, 0.44, 0.64],
-          [2.5, 62, 0.46, 0.73],
-          [3.5, 46, 0.28, 0.52]
-        ],
-        "7": [
-          [0, 47, 0.68, 0.94],
-          [1.5, 54, 0.44, 0.64],
-          [2.5, 59, 0.46, 0.73],
-          [3.5, 39, 0.28, 0.52]
-        ],
-        "8": [
-          [0, 40, 0.68, 0.94],
-          [1.5, 47, 0.44, 0.64],
-          [2.5, 52, 0.46, 0.73],
-          [3.5, 44, 0.28, 0.52]
-        ]
-      },
-      "arrangement": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8"
-      ]
-    },
-    {
-      "voice": "brush",
-      "gain": 0.2,
-      "pan": -0.26,
-      "patterns": {
-        "walk": [
-          [0, 60, 0.08, 0.75],
-          [0.625, 60, 0.08, 0.34],
-          [1, 60, 0.08, 0.75],
-          [1.625, 60, 0.08, 0.34],
-          [2, 60, 0.08, 0.75],
-          [2.625, 60, 0.08, 0.34],
-          [3, 60, 0.08, 0.75],
-          [3.625, 60, 0.08, 0.34]
-        ]
-      },
-      "arrangement": [
-        "walk",
-        "walk",
-        "walk",
-        "walk",
-        "walk",
-        "walk",
-        "walk",
-        "walk"
-      ]
-    },
-    {
-      "voice": "kick",
-      "gain": 0.32,
-      "pan": 0,
-      "patterns": {
-        "step": [
-          [0, 45, 0.16, 0.8],
-          [2.5, 45, 0.16, 0.58]
-        ]
-      },
-      "arrangement": [
-        "step",
-        "step",
-        "step",
-        "step",
-        "step",
-        "step",
-        "step",
-        "step"
-      ]
-    },
-    {
-      "voice": "clap",
-      "gain": 0.08,
-      "pan": 0.25,
-      "patterns": {
-        "clap": [
-          [1, 60, 0.12, 0.52],
-          [3, 60, 0.12, 0.62]
-        ]
-      },
-      "arrangement": [
-        "clap",
-        "clap",
-        "clap",
-        "clap",
-        "clap",
-        "clap",
-        "clap",
-        "clap"
-      ]
+// Original sixteen-bar cues. Motifs are scale degrees (negative = a rest).
+// Harmony is voiced rootless above the bass so the moving crew's impacts retain space.
+export type Lead = 'felt' | 'mallet' | 'guitar' | 'vibes' | 'reed';
+export type Voice = Lead | 'bass' | 'keys' | 'kick' | 'rim' | 'shaker';
+interface Track {
+  title:string; bpm:number; tonic:number; lead:Lead;
+  chords:readonly number[]; motif:readonly number[]; onsets:readonly number[];
+  bass:readonly number[]; kick:readonly number[]; rim:readonly number[]; swing:number;
+}
+const tracks:readonly Track[]=[
+  {title:'Keys in the Bowl',bpm:106,tonic:50,lead:'felt',chords:[0,5,3,4],motif:[4,2,1,2,5,4,2,0],onsets:[.5,1.25,2.5,3.5],bass:[0,1.75,3],kick:[0,2.5],rim:[1,3],swing:.06},
+  {title:'Kopi on the Five-Foot Way',bpm:104,tonic:48,lead:'guitar',chords:[3,0,1,4],motif:[2,4,5,2,1,0,2,3],onsets:[0,.75,1.75,3],bass:[0,1.5,2.75],kick:[0,2],rim:[1.5,3],swing:.045},
+  {title:'Postmark Shuffle',bpm:115,tonic:53,lead:'mallet',chords:[1,4,0,5],motif:[0,2,4,1,4,5,2,1],onsets:[.25,1,2.25,3],bass:[0,1.5,3.25],kick:[0,2.75],rim:[1,3],swing:.07},
+  {title:'Market Canopy',bpm:119,tonic:46,lead:'mallet',chords:[0,3,5,4],motif:[4,5,7,4,2,0,1,2],onsets:[.5,1.5,2,3.25],bass:[0,1.25,2.5],kick:[0,1.75,3.25],rim:[1,3],swing:.04},
+  {title:'Carbon Copy',bpm:110,tonic:52,lead:'felt',chords:[5,1,3,4],motif:[2,1,4,2,1,-1,0,4],onsets:[0,1.5,2.25,3.5],bass:[0,1.75,2.5],kick:[0,2],rim:[1,3.5],swing:.02},
+  {title:'Orchid Linen',bpm:90,tonic:51,lead:'vibes',chords:[3,2,1,0],motif:[7,5,4,2,4,2,0,-1],onsets:[0,1.5,2.5,3.5],bass:[0,2.5],kick:[0],rim:[2,3.75],swing:.07},
+  {title:'Under the Awning',bpm:96,tonic:50,lead:'guitar',chords:[5,3,1,4],motif:[0,2,1,-1,2,4,3,1],onsets:[.5,1.75,2.75,3.5],bass:[0,2.25],kick:[0,2.75],rim:[1.5,3],swing:.09},
+  {title:'Curtain Call',bpm:122,tonic:48,lead:'reed',chords:[1,4,2,5],motif:[0,4,3,2,7,5,4,2],onsets:[0,.75,2,3.25],bass:[0,1.5,2.75],kick:[0,2,3.5],rim:[1,3],swing:.065},
+  {title:'Crockery Run',bpm:114,tonic:53,lead:'vibes',chords:[0,2,3,4],motif:[2,4,1,0,5,4,2,4],onsets:[.5,1.25,2,3.5],bass:[0,.75,2.5],kick:[0,2.5],rim:[1,2.75],swing:.05},
+  {title:'The Welcome Mat',bpm:94,tonic:49,lead:'felt',chords:[0,5,1,3],motif:[2,-1,4,2,1,0,2,-1],onsets:[.5,1.5,2.25,3.25],bass:[0,2.75],kick:[0,2.5],rim:[1,3],swing:.07},
+];
+export const scoreBeats=64;
+export const liftStageMusic=tracks.map(({title,bpm})=>({title,bpm}));
+const scale=[0,2,4,5,7,9,11] as const;
+function degreeToMidi(degree:number) {return 12*Math.floor(degree/7)+(scale[degree%7]??0);}
+export const pitch=(key:number)=>440*2**((key-69)/12);
+export interface Note {voice:Voice; at:number; frequency:number; length:number; volume:number}
+function compose(track:Track) {
+  const beats:Note[][]=Array.from({length:scoreBeats},()=>[]);
+  const second=60/track.bpm;
+  for(let bar=0;bar<16;bar++){
+    const chord=track.chords[(bar>>1)%4]??0;
+    const put=(at:number,voice:Voice,key:number,duration:number,volume:number)=>{
+      const shuffle=at%1===.5?track.swing:0;
+      beats[bar*4+Math.floor(at)]?.push({voice,at:(at%1+shuffle)*second,frequency:pitch(key),length:duration*second,volume});
+    };
+    for(const at of track.kick) put(at,'kick',36,.35,.28);
+    for(const at of track.rim) put(at,'rim',61,.19,at===3?.105:.08);
+    for(const at of [.5,1.5,2.5,3.5]) if(bar%4!==3 || at<2)
+      put(at,'shaker',78,.17,at===2.5?.067:.045);
+    for(const [i,at] of track.bass.entries()){
+      const interval=i===0?0:i===2?2:4;
+      put(at,'bass',track.tonic-12+degreeToMidi(chord+interval),i===0?.91:.63,i===0?.25:.19);
     }
-  ]
-};
+    // Stagger the inner voices of a ninth chord as a player would roll a hand.
+    for(const at of (bar%2===0?[.25,2.75]:[1,3.25])){
+      for(const [i,d] of [2,4,6,8].entries())
+        put(at+i*.019,'keys',track.tonic+degreeToMidi(chord+d),at<2?1.45:.76,.068-i*.006);
+    }
+    // First phrase calls, second responds; the bridge leaves two bars for rhythm alone.
+    if(bar===8 || bar===9) continue;
+    for(const [i,at] of track.onsets.entries()){
+      const d=track.motif[(i+4*(bar%2)+(bar>=10?2:0))%8]??-1;
+      if(d<0 || (bar%4===3 && i>1)) continue;
+      put(at,track.lead,track.tonic+12+degreeToMidi(d+(bar>=10?2:0)),i===0?.88:.53,i===0?.18:.145);
+    }
+    if(bar%4===3) put(2.5,track.lead,track.tonic+12+degreeToMidi(bar===15?0:chord+2),1.36,.14);
+  }
+  return beats;
+}
+export const scores=tracks.map(compose);

@@ -1,4 +1,4 @@
-"""Export live, indexed Blender triangles for the Lift Lobby WebGL renderer.
+"""Export live, indexed Blender triangles for the Shift House WebGL renderer.
 
 Run blender -b --python design-gate/lift-lobby/art/export_meshes.py
 from any checkout. Optional mesh names after -- restrict the output.
@@ -50,7 +50,7 @@ def moving_part(model, obj, nested):
             return 'chassis'
     if model == 'furniture-sofa' and name in ('individual seat pad', 'seat piping', 'scatter cushion', 'upholstery button', 'pillow jacquard'):
         return 'cushions'
-    if model == 'furniture-fan' and name in ('wire guard', 'centre cap', 'fan dome', 'fan blade'):
+    if model == 'furniture-fan' and name in ('wire guard', 'centre cap', 'guard rim', 'fan dome', 'fan blade'):
         return 'head'
     if model == 'furniture-box' and name in ('right carton flap','top delivery label','label ruled line'):
         return 'flap'

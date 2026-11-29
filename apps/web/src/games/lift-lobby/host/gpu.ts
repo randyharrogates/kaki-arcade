@@ -1,3 +1,4 @@
+import { venueLight } from './venue-light';
 import type { Mesh } from './live-mesh';
 import { gameCamera, type stageSun } from './transforms';
 import type { Matrix, Vector } from './transforms';
@@ -30,6 +31,7 @@ precision highp sampler2DShadow;
 uniform sampler2DShadow shadows;
 uniform float texel;
 uniform vec2 shadowSlope;
+uniform vec3 groundLight, skyLight, keyLight;
 in vec4 surface;
 in vec3 n;
 in vec3 shadowCoord;
@@ -52,9 +54,11 @@ void main() {
       visibility+=texture(shadows,vec3(shadowCoord.xy+vec2(x,y)*texel,depth+dot(slope,vec2(x,y)*texel)))/9.;
     }`}
   }
-  vec3 sky=mix(vec3(.32,.33,.36),vec3(.78,.83,.89),normal.z*.5+.5);
-  vec3 irradiance=sky+vec3(.82,.74,.62)*diffuse*visibility;
+  vec3 sky=mix(groundLight,skyLight,normal.z*.5+.5);
+  vec3 irradiance=sky+keyLight*diffuse*visibility;
   vec3 colour=surface.rgb*pow(irradiance,vec3(.4545));
+  // Preserve pale upholstery, plaque and appliance edges in direct light.
+  colour-=.34*max(colour-.86,0.);
   pixel=vec4(colour,1.);
 }`;
 const depthVertex = `#version 300 es
@@ -68,7 +72,7 @@ function program(gl:WebGL2RenderingContext,vs:string,fs:string) {
   const p=gl.createProgram();
   for (const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]] as const) {
     const shader=gl.createShader(type);
-    if (!shader) throw new Error('Cannot allocate Lift Lobby shader');
+    if (!shader) throw new Error('Cannot allocate Shift House shader');
     gl.shaderSource(shader,source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader)??'Shader compilation failed');
@@ -92,7 +96,7 @@ function depthTarget(gl:WebGL2RenderingContext,size:number) {
   gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,texture,0);
   gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
-  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw new Error('Incomplete Lift Lobby shadow target');
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw new Error('Incomplete Shift House shadow target');
   return {framebuffer, texture};
 }
 
@@ -114,7 +118,8 @@ export function add(queue:Queue,key:string,matrix:Matrix,colour:Vector=white,unl
 }
 export const white:Vector=[1,1,1];
 
-export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower:boolean, sunView:ReturnType<typeof stageSun>) {
+export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower:boolean, sunView:ReturnType<typeof stageSun>, stageId:number) {
+  const light=venueLight(stageId);
   const material=program(gl,vertex,fragment(lower)), depth=program(gl,depthVertex,depthFragment);
   const projection=gl.getUniformLocation(material,'projection');
   const size=lower?512:1024, staticShadow=depthTarget(gl,size), shadows=depthTarget(gl,size);
@@ -136,6 +141,9 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
   }
   const shadowProjection=gl.getUniformLocation(depth,'projection');
   gl.useProgram(material);
+  gl.uniform3f(gl.getUniformLocation(material,'groundLight'),...light.ground);
+  gl.uniform3f(gl.getUniformLocation(material,'skyLight'),...light.sky);
+  gl.uniform3f(gl.getUniformLocation(material,'keyLight'),...light.key);
   gl.uniform1i(gl.getUniformLocation(material,'shadows'),0);
   gl.uniform1f(gl.getUniformLocation(material,'texel'),1/size);
   gl.uniform2f(gl.getUniformLocation(material,'shadowSlope'),sunView.slopeX,sunView.slopeY);
@@ -145,7 +153,7 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
   function upload(queue:Queue) {
     for (const [key,items] of queue) {
       const r=resources.get(key);
-      if (!r) throw new Error('Missing Lift Lobby model '+key);
+      if (!r) throw new Error('Missing Shift House model '+key);
       if(!items.count) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,r.instances);
       if(r.capacity<items.data.byteLength) {
@@ -182,7 +190,7 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
       upload(solid);draw(solid);
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
-      gl.clearColor(.68,.78,.78,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.clearColor(...light.backdrop,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.useProgram(material);
       gl.uniformMatrix4fv(projection,false,view);
       gl.bindTexture(gl.TEXTURE_2D,shadows.texture);

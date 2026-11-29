@@ -10,7 +10,7 @@ import type { Mesh } from './live-mesh';
 
 export const art = manifest;
 const meshUrls = import.meta.glob<string>('./meshes/*.bin',{eager:true,import:'default',query:'?url&no-inline'});
-const uiUrls = import.meta.glob<string>(['./art/furniture-half.webp','./art/lorry-receipt.webp','./art/claim-poses.webp','./art/venue-cargo.webp'],{eager:true,import:'default',query:'?url&no-inline'});
+const uiUrls = import.meta.glob<string>(['./art/furniture-icons.webp','./art/lorry-receipt.webp','./art/claim-poses.webp','./art/venue-cargo.webp'],{eager:true,import:'default',query:'?url&no-inline'});
 const meshCache = new Map<string,Promise<Mesh>>();
 const imageCache = new Map<string,Promise<HTMLImageElement>>();
 
@@ -18,7 +18,7 @@ function image(name:string) {
   const cached=imageCache.get(name);
   if (cached) return cached;
   const url=uiUrls['./art/'+name+'.webp'];
-  if (!url) throw new Error('Missing Lift Lobby UI artwork: '+name);
+  if (!url) throw new Error('Missing Shift House UI artwork: '+name);
   const img=new Image(); img.src=url;
   const pending=img.decode().then(()=>img).catch((error:unknown)=>{imageCache.delete(name);throw error;});
   imageCache.set(name,pending);
@@ -28,7 +28,7 @@ function mesh(name:string) {
   const cached=meshCache.get(name);
   if (cached) return cached;
   const url=meshUrls['./meshes/'+name+'.bin'];
-  if (!url) throw new Error('Missing Lift Lobby mesh: '+name);
+  if (!url) throw new Error('Missing Shift House mesh: '+name);
   const pending=fetch(url).then(async response=>{
     if (!response.ok) throw new Error('Cannot load '+name+' ('+String(response.status)+')');
     const decoded=decodeMesh(await response.arrayBuffer());
@@ -63,7 +63,7 @@ export async function prepareArt(stage:number) {
   for(const key of meshCache.keys()) if(!names.has(key)) meshCache.delete(key);
   const [entries,receipt,furniture,venueCargo]=await Promise.all([
     Promise.all(Array.from(names,async key=>[key,await mesh(key)] as const)),
-    image('lorry-receipt'),image('furniture-half'),image('venue-cargo'),image('claim-poses'),
+    image('lorry-receipt'),image('furniture-icons'),image('venue-cargo'),image('claim-poses'),
   ]);
   const meshes=new Map(entries);
   prepareVenueMeshes(job.id,meshes);

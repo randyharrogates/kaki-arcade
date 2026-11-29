@@ -69,7 +69,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   }
   resize();
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});
-  if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
+  if(!gl) throw new Error('Shift House requires a WebGL 2 graphics context.');
   const job=getStage(stage);
   const field=job.field,sunView=stageSun(field),stageMesh='stage-'+String(job.id);
   const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
@@ -77,13 +77,13 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   let reduced=preference.matches,motion=makeMotion(reduced),follow=followCrew(reduced,field,split==='quadrant');
   const props=makePropMotion(job);
   const footwork=makeFootwork(()=>preference.matches,lower);
-  let gpu=device(gl,assets.meshes,lower,sunView);
+  let gpu=device(gl,assets.meshes,lower,sunView,stage);
   let previous:Arena|undefined,lastTick=-1,dead=false;
   let latest:Arena|undefined,latestTick=0;
   function lost(event:Event) { event.preventDefault();canvas.dataset.liftRenderer='restoring'; }
   function restored() {
     if(dead || !gl) return;
-    gpu=device(gl,assets.meshes,lower,sunView);
+    gpu=device(gl,assets.meshes,lower,sunView,stage);
     previous=undefined;
     if(latest) draw(latest,latestTick);
   }

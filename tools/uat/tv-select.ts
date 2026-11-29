@@ -59,7 +59,7 @@ export function assertRemoteEffect(effect: RemoteEffect, before: HighlightState 
   assert.equal(after.group, before.group, 'Unexpected highlight group change');
   let rowShift = 0;
   if (effect.expect === 'value' && effect.delta === 'toggle' && before.liftRows?.[before.index] === 'Teams') {
-    assert.ok(after.liftRows, 'Lift Lobby setup must remain visible');
+    assert.ok(after.liftRows, 'Shift House setup must remain visible');
     assert.equal(after.liftRows[after.index], 'Teams', 'Crew count toggle moved focus off Teams');
     assert.ok(beforeValue === 0 || beforeValue === 1);
     assert.equal(afterValue, 1 - beforeValue, 'Teams must switch between Off and On');

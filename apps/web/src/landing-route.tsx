@@ -29,5 +29,5 @@ export function Landing() {
     sharedHostSound().start();
     history.pushState(null, '', '/host');
     window.dispatchEvent(new PopStateEvent('popstate'));
-  }}>Host a game</a><p>Wok the Fudge · Ali Bomb · Rabakz · Turing Terrain · Lift Lobby</p><a class="landing-help" href="/tv-help">Put this on your TV</a></section><img class="landing-picture ka-panel" src={landing} width="678" height="419" alt="Friends on a sofa using their phones to play together on a television"/><LegalFooter/></main>;
+  }}>Host a game</a><p>Wok the Fudge · Ali Bomb · Rabakz · Turing Terrain · Shift House</p><a class="landing-help" href="/tv-help">Put this on your TV</a></section><img class="landing-picture ka-panel" src={landing} width="678" height="419" alt="Friends on a sofa using their phones to play together on a television"/><LegalFooter/></main>;
 }

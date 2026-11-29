@@ -248,6 +248,7 @@ def room_display(stage,i,x,y,w,d):
             block('steam table',x,y,.44,w,d,.85,BRICK)
             for j in (-1,0,1):
                 xx=x+j*.86;disc('bamboo noodle basket',xx,y,.92,.34,.19,WOOD)
+                disc('steamer lip',xx,y,.985,.345,.043,'B98B5D')
                 for k in (-1,0,1):dot('dumpling',xx+k*.14,y,.99,.092,.11,.055,IVORY)
         elif i==3:
             block('chiller case',x,y,.44,w,d,.87,JADE)
@@ -275,6 +276,8 @@ def room_display(stage,i,x,y,w,d):
         block('mattress',x,y,.59,w*.97,d*.95,.23,IVORY,.11)
         block('woven bedspread',x+.43,y,.76,w*.65,d*.97,.16,'A8B19B',.10)
         for yy in (-.26,.26):dot('bolster pillow',x-.96,y+yy,.87,.32,.26,.16,IVORY)
+        for j in (-1,0,1):
+            block('woven batik border',x+.26+j*.13,y,.848,.06,d*.91,.018,'DFCCA3')
         block('teak headboard',x-w*.48,y,.69,.11,d, .72,WOOD)
     elif i==3:
         block('play table',x,y,.40,w,d,.79,'8EA8A1')

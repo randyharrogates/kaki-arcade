@@ -555,6 +555,9 @@ def display(stage,index,x,y,w,d):
     def counter(color,top,height=.81):
         rect('casework',0,0,height*.46,.95,.89,height*.89,color)
         rect('work surface',0,0,height,.99,.98,.12,top,.047)
+        rect('inset toe rail',0,.448,height*.12,.87,.026,.07,'786F61',.009)
+        for side in (-1,1):
+            rect('panel reveal',side*.16,.455,height*.52,.011,.021,height*.54,'766B60',.006)
     if stage==1:
         if index==1:
             rect('laundry appliance',-.24,0,.54,.48,.90,1.08,'D2E0D0',.072)
@@ -564,6 +567,9 @@ def display(stage,index,x,y,w,d):
             rect('utility sink',.235,0,.51,.44,.89,1.02,'729E98')
             rect('sink bowl',.235,0,1.028,.36,.69,.050,'9FB6B0')
             rect('basin well',.235,0,1.064,.29,.45,.031,'537779')
+            bowl('tap escutcheon',.23,-.31,1.075,.073,.045,'D0CCAD')
+            rect('gooseneck tap riser',.23,-.31,1.24,.031,.054,.32,'708D87')
+            rect('tap spout',.23,-.20,1.39,.034,.24,.046,'A3B6AA')
         elif index==2:
             rect('bed plinth',0,0,.21,.96,.94,.34,'AB856D',.082)
             rect('quilted mattress',0,0,.48,.94,.90,.31,'E1C7B1',.115)
@@ -585,6 +591,8 @@ def display(stage,index,x,y,w,d):
             legs(.65,'87674E');rect('marble kopi table',0,0,.73,.97,.89,.16,'E8D5AE',.095)
             for xx in (-.26,.26):
                 bowl('saucer',xx,0,.835,.15,.024,'AAC8BC');bowl('kopi cup',xx,0,.926,.104,.17,'F1DEC1')
+                bowl('kopi surface',xx,0,1.015,.080,.01,'69503E')
+                soft('stoneware ear',xx+.039,0,.952,.024,.066,.060,'F1DEC1')
         elif index==3:
             rect('lacquer display dresser',0,0,.50,.94,.92,1,'997552')
             for xx in (-.31,0,.31):
@@ -599,6 +607,8 @@ def display(stage,index,x,y,w,d):
                 rect('post trolley chassis',xx,0,.26,.41,.82,.25,'B3B6A4')
                 rect('yellow dispatch tub',xx,0,.60,.41,.75,.59,'CFAC68',.091)
                 rect('tub lid',xx,0,.94,.43,.77,.10,'5E8186')
+                rect('recessed tote handle',xx,.384,.76,.17,.028,.086,'77694F')
+                rect('destination docket',xx,-.06,1.008,.17,.32,.022,'ECDBB9')
         elif index==2:
             counter('779894','C9C9B0')
             for xx in (-.30,0,.30):
@@ -617,6 +627,9 @@ def display(stage,index,x,y,w,d):
             counter('9C6C51','B89268')
             for xx in (-.28,0,.28):bowl('sauce crock',xx,-.04,1.01,.24,.26,'947151')
             for xx in (-.28,0,.28):bowl('satay sauce',xx,-.04,1.15,.20,.028,'C28A50')
+            for xx in (-.28,0,.28):
+                rect('wood ladle handle',xx, .14,1.20,.021,.40,.047,'745741',.013)
+                soft('ladle bowl',xx,-.06,1.18,.037,.099,.031,'BC9D75')
         elif index==2:
             legs(.65,'98714D');rect('trestle tabletop',0,0,.75,.94,.94,.14,'CB9B68',.045)
             for xx in (-.31,.05,.33):bowl('hawker enamel plate',xx,0,.87,.165,.04,'A8C8AB')
@@ -645,6 +658,8 @@ def display(stage,index,x,y,w,d):
             for xx in (-.28,.28):
                 rect('mixing monitor',xx,-.13,1.11,.34,.13,.55,'46555C')
                 rect('waveform display',xx,-.049,1.12,.29,.038,.43,'77A9A0')
+                for j,h in enumerate((.08,.15,.27,.19,.095)):
+                    rect('signal meter',xx+(j-2)*.043,-.025,1.01+h*.5,.028,.014,h,'CBD7AB',.005)
             for j in range(7):rect('desk fader',(j-3)*.074,.26,.77,.036,.23,.05,'CED1B6')
         else:
             rect('bridge planter',0,0,.34,.95,.90,.65,'81999B')
@@ -655,6 +670,8 @@ def display(stage,index,x,y,w,d):
             soft('oval mirror frame',0,-.28,1.21,.29,.067,.54,'BB976A')
             soft('dressing mirror',0,-.19,1.21,.25,.046,.47,'A1C0BE')
             for xx in (-.31,.31):bowl('powder jar',xx,.11,.84,.14,.15,'CAABBB')
+            for xx in (-.31,.31):bowl('brushed brass lid',xx,.11,.93,.145,.035,'CEA977')
+            rect('vanity drawer handle',0,.47,.50,.26,.056,.049,'CBA774')
         elif index==2:
             counter('8A987F','BEAC89',.66)
             for j,tint in enumerate(['C5919B','DBB898','A79EAF','E4C5B6']):
@@ -674,6 +691,8 @@ def display(stage,index,x,y,w,d):
         if index==1:
             for xx in (-.31,0,.31):
                 bowl('wash chemical drum',xx,0,.52,.32,1.04,'648B89')
+                bowl('recessed end cover',xx,0,1.052,.276,.03,'8FAAA0')
+                bowl('drum bung',xx+.035,.08,1.077,.055,.031,'596C68')
                 for z in (.25,.78):bowl('drum band',xx,0,z,.335,.056,'A3ABA0')
         elif index==2:
             rect('freight pallet',0,0,.12,.95,.94,.24,'B09871')
@@ -701,6 +720,9 @@ def display(stage,index,x,y,w,d):
                 bowl('colour pot',(j-1)*.23,.10,1,.14,.26,tint)
             rect('scenery panel',0,-.32,1.25,.85,.10,.74,'B6AF8C')
             soft('painted moon',.17,-.253,1.39,.096,.025,.18,'DCCE9C')
+            for j,tint in enumerate(('A75F4D','6E9389','C29B60')):
+                bowl('scenic paint pot',-.29+j*.18,.12,1.015,.114,.245,tint)
+                bowl('paint tin lip',-.29+j*.18,.12,1.14,.117,.027,'D1C5AA')
         elif index==3:
             for xx in (-.25,.25):
                 rect('tour case',xx,0,.52,.46,.92,.91,'6D6D78',.057)

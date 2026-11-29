@@ -3,7 +3,8 @@ from pathlib import Path
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-source, output, board = map(Path,sys.argv[1:])
+source, output, board = map(Path,sys.argv[1:4])
+baseline = Path(sys.argv[4]) if len(sys.argv) > 4 else None
 species=['Smooth-coated otter','Oriental pied hornbill','Sunda pangolin','Community cat',
          'Long-tailed macaque','Wild boar','Common myna','Asian water monitor']
 jobs=['Towline handler','Lift marshal','Packing specialist','Building caretaker',
@@ -11,14 +12,17 @@ jobs=['Towline handler','Lift marshal','Packing specialist','Building caretaker'
 page=Image.new('RGB',(1440,890),'#F4E9D0')
 draw=ImageDraw.Draw(page)
 def font(n,bold=False):
-    return ImageFont.truetype('Arial Bold.ttf' if bold else 'Arial.ttf',n)
+    try:
+        return ImageFont.truetype('Arial Bold.ttf' if bold else 'Arial.ttf',n)
+    except OSError:
+        return ImageFont.load_default(size=n)
 def put(x,y,size,text,bold=False,colour='#263B41'):
     draw.text((x,y),text,font=font(size,bold),fill=colour)
 def place(img,x,y,w):
     im=img.convert('RGBA').resize((w,w),Image.Resampling.LANCZOS)
     page.paste(im,(x,y),im)
-put(34,19,38,'Lift Lobby · Neighbourhood moving crew',True)
-put(36,72,19,'Blender studio portraits and the sixteen-bearing gameplay rig',False)
+put(34,19,38,'Shift House · Neighbourhood moving crew',True)
+put(36,72,19,'Eight working animals, sculpted for the character picker and the live moving crew',False)
 for i,(name,job) in enumerate(zip(species,jobs)):
     portrait=Image.open(source/('portrait-%d.png'%i)).convert('RGBA')
     portrait.save(output/('crew-%d.webp'%i),quality=93,method=6)
@@ -30,16 +34,18 @@ for i,(name,job) in enumerate(zip(species,jobs)):
     put(x+18,y+203,23,name,True)
     put(x+19,y+233,16,job)
 draw.line((34,678,1405,678),fill='#BCAD90',width=2)
-put(35,694,21,'Selection A · studio close-up',True)
-put(35,727,17,'Enlarged face and upper workwear, on the same rig used during play.')
-put(35,758,17,'Portraits occupy about 62% of each card’s width.')
-put(35,793,17,'Eight additional WebPs: %s KiB.'%round(sum((output/('crew-%d.webp'%i)).stat().st_size for i in range(8))/1024))
-put(750,694,21,'Selection B · gameplay scale',True)
-put(750,727,17,'Existing atlas, zero added portrait bytes. Fine features recede.')
-sheet=Image.open(output/'movers.webp').convert('RGBA')
+put(35,694,21,'Previous crew' if baseline else 'Workwear details',True)
+put(750,694,21,'Revised crew',True)
 for i in range(8):
-    tile=sheet.crop((3*96,140*i,4*96,140*(i+1)))
-    tile.thumbnail((58,84),Image.Resampling.LANCZOS)
-    page.paste(tile,(752+i*78,754),tile)
-put(35,852,15,'All eight movers in one atlas: %d KiB full detail / %d KiB half detail. Same grip reach and foot placements.'%tuple(round((output/name).stat().st_size/1024) for name in ('movers.webp','movers-half.webp')))
+    if baseline:
+        place(Image.open(baseline/('crew-%d.webp'%i)),35+i*83,734,77)
+    current = Image.open(output/('crew-%d.webp'%i))
+    if not baseline:
+        place(current.crop((76,161,244,303)),35+i*83,734,77)
+    place(current,748+i*83,734,77)
+if baseline:
+    old_size=sum((baseline/('crew-%d.webp'%i)).stat().st_size for i in range(8))
+    put(35,833,16,f'{old_size/1024:.1f} KiB across eight selection portraits')
+new_size=sum((output/('crew-%d.webp'%i)).stat().st_size for i in range(8))
+put(750,833,16,f'{new_size/1024:.1f} KiB across eight selection portraits')
 board.parent.mkdir(parents=True,exist_ok=True);page.save(board,quality=93,method=6)

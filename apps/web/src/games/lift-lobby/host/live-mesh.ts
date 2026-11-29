@@ -5,7 +5,7 @@ export interface Mesh {
 }
 
 export function decodeMesh(bytes: ArrayBuffer): Mesh {
-  if (bytes.byteLength < 12) throw new Error('Truncated Lift Lobby mesh');
+  if (bytes.byteLength < 12) throw new Error('Truncated Shift House mesh');
   const header = new DataView(bytes);
   const vertexCount = header.getUint32(4, true);
   const indexCount = header.getUint32(8, true);
@@ -13,9 +13,9 @@ export function decodeMesh(bytes: ArrayBuffer): Mesh {
   const magic = 0x314d4c4c; // design-lint-ignore-line: binary LLM1 mesh header, not a colour
   if (header.getUint32(0, true) !== magic || !vertexCount || !indexCount ||
       indexCount % 3 || bytes.byteLength !== indexOffset + 4 * indexCount)
-    throw new Error('Invalid Lift Lobby mesh');
+    throw new Error('Invalid Shift House mesh');
   const indices = new Uint32Array(bytes, indexOffset, indexCount);
-  for (const index of indices) if (index >= vertexCount) throw new Error('Invalid Lift Lobby triangle index');
+  for (const index of indices) if (index >= vertexCount) throw new Error('Invalid Shift House triangle index');
   return { vertices: new Uint8Array(bytes, 12, vertexCount * 12), indices };
 }
 

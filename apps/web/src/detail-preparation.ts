@@ -23,8 +23,8 @@ const schema: HostRecordSchema<Measurement> = {
       && [display.width, display.height, display.devicePixelRatio].every(n => typeof n === 'number' && Number.isFinite(n) && n > 0);
   },
 };
-// Lift Lobby v4 measures each detached four-crew race pane at its actual display size.
-const benchmarkName = (id:string) => `detail-benchmark-${id}-v${id === 'lift-lobby' ? '4' : '3'}`;
+// Shift House v5 measures four live panes with the revised character, cargo and venue meshes.
+const benchmarkName = (id:string) => `detail-benchmark-${id}-v${id === 'lift-lobby' ? '5' : '3'}`;
 function record(storage: DetailStorage, id: string) {
   return createHostDeviceStore({ backend: () => storage }).open({ platform: true }, benchmarkName(id), schema);
 }

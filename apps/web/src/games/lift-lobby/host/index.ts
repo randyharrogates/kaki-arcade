@@ -9,13 +9,15 @@ import { eventsOf } from '../src/feedback';
 import { medalTimes } from '../src/rules';
 import { moverHazardMessage } from '../src/hazard-feedback';
 import { cargoName } from '../src/venue-cargo';
-import { getStage, STAGES } from '../src/stages';
+import { FURNITURE, getStage, STAGES } from '../src/stages';
 import type { Arena, LiftView, Mover } from '../src/types';
 import { playLiftAudio } from './audio';
-import { art, prepareArt } from './artwork';
+import { prepareArt } from './artwork';
 import { makeScene } from './scene';
 import { benchmarkScene, loadBenchmarkAssets } from './benchmark';
 import './screen.css';
+
+const furnitureKinds=Object.keys(FURNITURE);
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, title = '') {
   const el = document.createElement(tag);
@@ -98,12 +100,11 @@ export const LiftScreen: MountedHostScreen = {
         const row=node('span','ll-cargo');
         row.dataset.item=String(item.id);
         const icon=node('i','ll-cargo-icon');
-        if(item.signature) {
-          icon.classList.add('ll-venue-cargo-icon');
-          icon.style.backgroundSize=String(STAGES.length*100)+'% 100%';
-          icon.style.backgroundPosition=String((stage-1)*100/(STAGES.length-1))+'% center';
-        }
-        icon.style.setProperty('--ll-cell-row',String(art.furnitureRows[item.kind]));
+        if(item.signature) icon.classList.add('ll-venue-cargo-icon');
+        const columns=item.signature?STAGES.length:furnitureKinds.length;
+        const column=item.signature?stage-1:furnitureKinds.indexOf(item.kind);
+        icon.style.backgroundSize=String(columns*100)+'% 100%';
+        icon.style.backgroundPosition=String(column*100/(columns-1))+'% center';
         row.append(icon,node('span','ll-cargo-name',cargoName(item,stage)),node('b','ll-loaded','Loaded'));
         manifest.append(row);
         return row;
@@ -288,8 +289,6 @@ export const LiftScreen: MountedHostScreen = {
         p.panel.style.setProperty('--ll-venue-sheet','url('+images.venueCargo.src+')');
         p.hero.src = images.receipt.src;
         p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
-        p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections));
-        p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * .5)));
         p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.arenas.length>2?'quadrant':v.mode==='versus');
         // Prepare the actual playing context, including its first shadow and lit pass,
         // behind the portrait picker. The last claim reveals these same canvases.
