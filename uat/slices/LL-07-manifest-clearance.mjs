@@ -24,16 +24,23 @@ export default async function manifestClearance(h) {
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h @param {boolean} versus @param {boolean} photograph */
 export async function startLastLorry(h,versus,photograph) {
+  return startMovingJob(h,versus,photograph,8,2);
+}
+
+/** @param {import('../../tools/uat/harness.ts').Harness} h @param {boolean} versus @param {boolean} photograph @param {number} stage @param {2|4} crewCount */
+export async function startMovingJob(h,versus,photograph,stage,crewCount) {
   const phones = [];
-  for (const name of ['Mei','Ben','Jia','Sal','Ali','Rui','Kai','Tim'])
+  for (const name of ['Mei','Ben','Jia','Sal','Ali','Rui','Kai','Tim'].slice(0,h.maxPhones))
     phones.push((await h.joinPhone(name)).page);
   const phone = phones[0];
   assert.ok(phone);
   await pickGame(h,phone,'lift-lobby');
   const jobs = stages.map(stage=>String(stage.id)+'. '+stage.name);
-  await changeSetting(h,phone,'Job',jobs[7] ?? '',jobs);
+  await changeSetting(h,phone,'Job',jobs[stage-1] ?? '',jobs);
   const teamsEnabled = /^On\b/.test(await settingRow(h,'Teams').locator('dd').innerText());
   if (teamsEnabled !== versus) await tvAction(h,phone,'Teams');
+  if (versus && h.maxPhones>=4) await changeSetting(h,phone,'Crew count',String(crewCount)+' crews',['2 crews','4 crews']);
+  else assert.equal(crewCount,2);
   await tvAction(h,phone,'Start');
   if (versus) {
     const teams = h.host.getByRole('main',{name:'Team setup',exact:true});
