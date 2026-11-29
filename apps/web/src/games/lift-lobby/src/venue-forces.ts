@@ -26,7 +26,7 @@ const sites:readonly ForceSite[]=[
 
 export function venueForce(stage:Pick<Stage,'id'>):ForceSite {
   const selected=sites[stage.id-1];
-  if (!selected) throw Error('Unknown Lift Lobby job');
+  if (!selected) throw Error('Unknown Shift House job');
   return selected;
 }
 export function forcePhase(site:ForceSite,tick:number) {

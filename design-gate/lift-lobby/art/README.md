@@ -1,4 +1,7 @@
-# Lift Lobby artwork
+# Shift House artwork
+
+View the Shift House [mover comparison](neighbourhood-crew.webp), [furniture and display comparison](shift-house-furnishings.webp) and [all ten venue workshops](expanded-workshops.webp). The live game uses the indexed meshes described below. The original sprite and plate export is retained for historical illustrations.
+
 
 [Compare the full-size views and browse the eight jobs](index.html). The shipped camera turns 20° in plan and looks down at 40°. The team views use the same orthographic projection. Each job is rendered from its own simulation rectangles. Stage photos include its own assigned furniture in the original starting positions.
 

@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## Shift House
+
+- LL-001/004/006/007/009. Renamed Lift Lobby to Shift House. All ten venues have revised lighting, displays and music. The eight movers, freight models and handling sounds have been rebuilt. [Presentation review](docs/slices/LL-50-shift-house.md)
+
 ## 2026-11-29 — Wok Kaki
 
 - LL-003–006. Break the striped Office Hours window with a thrown load and vault the sill. Catch a teammate’s throw and deliver the item to earn a Relay stamp. If paired furniture wedges, one carrier can anchor a turn and both get a retreat cue when the turn stalls.

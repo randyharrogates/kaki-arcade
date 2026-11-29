@@ -15,7 +15,7 @@ it('decodes Blender vertex records and rejects truncated or out-of-range triangl
   expect([...mesh.indices]).toEqual([0,1,2]);
   indices[1]=3;
   expect(()=>decodeMesh(data)).toThrow('triangle index');
-  expect(()=>decodeMesh(data.slice(0,56))).toThrow('Invalid Lift Lobby mesh');
+  expect(()=>decodeMesh(data.slice(0,56))).toThrow('Invalid Shift House mesh');
 });
 it('copies instance transforms independently and recycles the same batch between frames',()=>{
   const q:Queue=new Map(),{pose}=makeTransforms();

@@ -23,7 +23,7 @@ const poses:readonly Pose[]=[
 
 export function crewGesture(index:number, side:number, age:number, celebrating:boolean) {
   const pose=poses[index]??poses[0];
-  if(!pose) throw new Error('Missing Lift Lobby crew poses');
+  if(!pose) throw new Error('Missing Shift House crew poses');
   const duration=celebrating?33:52;
   const phase=Math.max(0,Math.min(1,age/duration));
   const envelope=Math.min(1,phase*5,(1-phase)*5);

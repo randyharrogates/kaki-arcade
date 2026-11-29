@@ -1,31 +1,32 @@
-// Offline board fixture. The input recording walks a carton into the service lift, rides
-// to its receiving landing and delivers it using the production tick and audio hooks.
-import { BUTTON } from '../../packages/platform/src/game/types';
-import type { Sound } from '../../packages/platform/src/sound';
-import { advanceLift, initLift } from '../../apps/web/src/games/lift-lobby/src/rules';
-import { playLiftAudio } from '../../apps/web/src/games/lift-lobby/host/audio';
+// Use the current solo route and the same input, physics and audio hooks as the TV.
+import type {Sound, SoundChannel, SoundCue} from '../../packages/platform/src/sound';
+import {advanceLift, initLift} from '../../apps/web/src/games/lift-lobby/src/rules';
+import {playLiftAudio} from '../../apps/web/src/games/lift-lobby/host/audio';
+import recordings from '../../apps/web/src/games/lift-lobby/src/crew-routes.fixture.json' with {type:'json'};
+import {recordedFrames} from '../lift-lobby/replay';
 
-export function replayDelivery(ctx: OfflineAudioContext, music: GainNode, effects: GainNode) {
-  let next=initLift([{id:'solo',name:'Solo',seat:1,colour:'seat-1'}],{stage:3},false,{});
-  const sound: Sound = {
-    play(cue,channel) {
-      cue(ctx,next.tick/60,channel==='music' ? music : effects);
-    },
-    getLevel(channel) { return (channel==='music' ? music : effects).gain.value*100; },
-    setLevel(channel,level) { (channel==='music' ? music : effects).gain.value=level/100; },
+export {liftEffect,liftMusicBeat,liftStageMusic} from '../../apps/web/src/games/lift-lobby/host/audio';
+export {scoreBeats} from '../../apps/web/src/games/lift-lobby/host/score';
+export {createSoundEngine} from '../../packages/platform/src/sound';
+
+export function replayDelivery(ctx:OfflineAudioContext, music:GainNode, effects:GainNode) {
+  const route=recordings.find(r=>r.crew===1 && r.stage===3);
+  if(!route)throw Error('Missing solo postal route');
+  let state=initLift([{id:'p1',name:'Porter',seat:1,colour:'seat-1'}],{stage:3},false,{});
+  const cues:{tick:number; cue:SoundCue; channel:SoundChannel}[]=[];
+  const sound:Sound={
+    play(cue,channel='effects'){cues.push({cue,channel,tick:state.tick});},
+    getLevel(channel){return (channel==='effects'?effects:music).gain.value*100;},
+    setLevel(channel,level){(channel==='effects'?effects:music).gain.value=level/100;},
   };
-  playLiftAudio(null,next,sound);
-  for(const command of 'R24 G R45 G R9 U12 F R15 D12 G R75 G'.split(' ')) {
-    const action=command.charAt(0),ticks=Number(command.slice(1)) || 1;
-    const axes=[Number(action==='R')-Number(action==='L'),Number(action==='D')-Number(action==='U'),0,0];
-    const pressed=action==='G' ? 1<<BUTTON.FACE_BOTTOM : action==='F' ? 1<<BUTTON.FACE_RIGHT : 0;
-    const frames=new Map([['solo',{axes,pressed,held:0,released:0,age:0,seq:0}]]);
-    for(let i=0;i<ticks;i++) {
-      const previous=next;
-      next=advanceLift(previous,{frames,actions:[],disconnected:[],leader:null,connected:new Map([['solo',true]])});
-      playLiftAudio(previous,next,sound);
-    }
+  playLiftAudio(null,state,sound);
+  for(const frames of recordedFrames(route)){
+    const before=state;
+    state=advanceLift(state,{frames,actions:[],disconnected:[],leader:null,connected:new Map([['p1',true]])});
+    playLiftAudio(before,state,sound);
+    if(state.arenas[0]?.delivered)break;
   }
-  const crew=next.arenas[0];
-  if (crew?.delivered!==1 || !crew.events.some(e=>e.kind==='transfer')) throw Error('Service lift input recording did not deliver');
+  if(!state.arenas[0]?.delivered)throw Error('The postal delivery recording no longer delivers');
+  const start=Math.max(0,state.tick-660);
+  for(const {tick,cue,channel} of cues)if(tick>=start)cue(ctx,(tick-start)/60,channel==='music'?music:effects);
 }

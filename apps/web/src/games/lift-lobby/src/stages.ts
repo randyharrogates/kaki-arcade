@@ -32,6 +32,6 @@ export const STAGES = (jobs as Stage[]).map(stage=>{
 export const FURNITURE = furniture;
 export function getStage(id: number): Stage {
   const stage = STAGES.find(job => job.id === id) ?? STAGES[0];
-  if (!stage) throw Error('Lift Lobby needs at least one job');
+  if (!stage) throw Error('Shift House needs at least one job');
   return stage;
 }

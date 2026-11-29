@@ -38,14 +38,84 @@ def taper(name, base, tip, radius, colour, end=.04):
 
 def eye(side,x,y,z,back=None):
     if back: ball('eye mask',(side*x,y+.012,z),(.093,.047,.085),back)
-    ball('espresso eye',(side*x,y-.020,z),(.043,.034,.053),'ink')
-    ball('eye glint',(side*x-.010,y-.048,z+.021),(.014,.008,.015),'white')
+    ball('warm iris',(side*x,y-.017,z),(.056,.034,.061),'79573F')
+    ball('espresso eye',(side*x,y-.030,z),(.045,.031,.052),'ink')
+    ball('eye glint',(side*x-.010,y-.059,z+.021),(.014,.008,.015),'white')
+
+
+def tailored_shell(name, rings, colour):
+    """Oval cross-sections with gently squared sides give canvas a sewn silhouette."""
+    steps = 16
+    verts = []
+    for z, width, depth in rings:
+        for j in range(steps):
+            angle = j * math.tau / steps
+            x, y = math.cos(angle), math.sin(angle)
+            verts.append((width * math.copysign(abs(x)**.72,x),
+                          depth * math.copysign(abs(y)**.72,y), z))
+    top = (len(rings)-1)*steps
+    faces = [tuple(reversed(range(steps))),tuple(range(top,top+steps))]
+    for base in range(0,top,steps):
+        for j in range(steps):
+            a,b = base+j,base+(j+1)%steps
+            faces.append((a,b,b+steps,a+steps))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts,[],faces)
+    mesh.update()
+    for face in list(mesh.polygons)[2:]:
+        face.use_smooth = True
+    return models.object_from(name,mesh,(0,0,0),colour)
+
+
+def headwear(i):
+    if i == 0:
+        ball('knitted dock watchcap',(0,.035,1.503),(.247,.207,.128),'navy')
+        ball('rolled teal band',(0,.012,1.502),(.254,.218,.052),'437D82')
+        box('woven cap label',(-.070,-.194,1.509),(.072,.019,.045),'cream',.008)
+    elif i == 1:
+        for side in (-1,1):
+            rod('headset spring',(side*.16,.055,1.540),(side*.254,.047,1.437),.021,'dark')
+            ball('radio earpad',(side*.255,.040,1.411),(.043,.090,.091),'navy')
+            ball('enamel earcup',(side*.285,.044,1.417),(.029,.071,.066),'orange')
+        rod('headset band',(-.16,.055,1.54),(.16,.055,1.54),.022,'dark')
+        rod('radio boom',(.264,-.002,1.403),(.233,-.211,1.320),.016,'ink')
+    elif i == 2:
+        # Put the band beneath the crest so the tiled armour reads from above.
+        ball('packing kerchief',(0,0,1.14),(.228,.183,.077),'tomato')
+        taper('kerchief end',(.16,-.12,1.13),(.24,-.173,.989),.059,'brick',.33)
+    elif i == 3:
+        ball('caretaker visor band',(0,-.012,1.517),(.231,.227,.045),'blue')
+        ball('short visor bill',(0,-.174,1.523),(.178,.140,.023),'navy',(.11,0,-.08))
+    elif i == 4:
+        ball('courier cap',(.02,.012,1.548),(.255,.217,.107),'herb',(0,.07,-.10))
+        ball('bill of cap',(.023,-.193,1.527),(.203,.135,.027),'dark',(.10,.05,-.10))
+        box('courier tab',(.021,-.192,1.576),(.086,.019,.044),'gold',.008)
+    elif i == 5:
+        ball('goggle headband',(0,0,1.506),(.235,.224,.037),'navy')
+        for side in (-1,1):
+            ball('goggle frame',(side*.09,-.181,1.531),(.093,.053,.062),'oak')
+            ball('smoked work lens',(side*.09,-.214,1.538),(.075,.036,.044),'385962')
+        rod('nose bridge',(-.028,-.223,1.532),(.028,-.223,1.532),.017,'gold')
+    elif i == 6:
+        # Offset the beret to leave the pointed myna crown feathers visible.
+        ball('beret band',(-.035,-.005,1.535),(.206,.190,.042),'wood',(0,-.14,0))
+        ball('stockroom beret',(-.056,.014,1.566),(.232,.200,.068),'brick',(0,-.17,0))
+    else:
+        ball('field hat brim',(0,.035,1.464),(.266,.259,.029),'ply',(0,-.07,0))
+        ball('pinched hat crown',(0,.047,1.517),(.174,.162,.099),'oak',(0,-.07,0))
+        ball('hat ribbon',(0,.043,1.494),(.176,.165,.030),'dark',(0,-.07,0))
 
 
 def uniform(i):
     jersey=JACKET[i]
     box('short dungarees',(0,0,.63),(.50,.35,.25),'navy',.09)
-    box('utility jacket',(0,0,.91),(.57,.40,.52),jersey,.12)
+    tailored_shell('shaped canvas jacket',[(.676,.205,.142),(.72,.254,.188),(.84,.257,.210),
+                    (1.005,.278,.214),(1.068,.284,.191),(1.145,.178,.132)],jersey)
+    # Reflective shoulder piping wraps around to the rear in the gameplay camera.
+    for side in (-1,1):
+        rod('reflective back seam',(side*.223,.144,1.047),(side*.057,.203,.984),.014,'foam')
+    box('rear canvas pocket',(0,.196,.850),(.224,.041,.139),'navy',.025)
+    box('contrast pocket flap',(0,.220,.899),(.231,.028,.044),'blue',.016)
     box('utility belt',(0,0,.72),(.54,.40,.065),'dark',.04)
     # The back yoke and front tool vary as much as the facial silhouette.
     if i in (0,3,5):
@@ -53,16 +123,24 @@ def uniform(i):
             box('woven straps',(s*.16,-.192,.95),(.071,.033,.37),'navy',.015)
             box('clasp',(s*.16,-.217,.94),(.079,.024,.044),'gold',.010)
         box('bib pouch',(0,-.205,.82),(.35,.044,.18),'navy',.03)
+        box('bound pocket opening',(0,-.230,.890),(.324,.015,.020),'blue',.007)
+        box('red maker tab',(-.125,-.230,.853),(.047,.016,.033),'tomato',.006)
     else:
         box('folded collar',(-.07,-.202,1.09),(.15,.034,.14),'cream',.022,(0,-.34,0))
         box('folded collar',(.07,-.202,1.09),(.15,.034,.14),'cream',.022,(0,.34,0))
         box('breast pocket',(-.13,-.208,.89),(.16,.032,.14),'dark',.022)
+        box('folded pocket flap',(-.13,-.228,.937),(.17,.019,.041),'blue',.011)
     if i==0: # river crew: coiled towline, knotted navy neckerchief
         for j in range(3):
             ball('rope coil',(.24,.045,.73+j*.035),(.075,.09,.030),'oak')
-        box('bandanna',(0,0,1.13),(.43,.34,.09),'blue',.03)
+        ball('loop of neckerchief',(0,0,1.13),(.217,.185,.064),'blue')
+        for side in (-1,1):
+            taper('scarf tails',(side*.054,-.156,1.142),(side*.124,-.207,1.020),.044,'blue',.45)
     elif i==1: # lift marshal: radio harness and aerial
         box('radio',(.15,-.221,.90),(.11,.065,.17),'ink',.02)
+        box('radio display',(.151,-.257,.928),(.075,.016,.032),'mint',.006)
+        for z in (.887,.865):
+            box('speaker grille',(.151,-.256,z),(.062,.012,.009),'metal',.004)
         rod('aerial',(.17,-.22,.96),(.19,-.22,1.10),.014,'ink')
     elif i==2: # packing specialist: bright rolls of tape
         for x in (-.18,-.05):
@@ -72,22 +150,34 @@ def uniform(i):
         for x in (.08,.14):
             rod('brass key',(x,-.23,.80),(x+.025,-.24,.70),.018,'gold')
         box('folded cloth',(-.23,.008,.69),(.10,.20,.23),'mint',.022)
+        for z in (.634,.655):
+            box('woven towel border',(-.231,.008,z),(.105,.203,.011),'cream',.004)
     elif i==4: # dispatcher: crossbody map satchel
         box('satchel strap',(0,-.212,.95),(.07,.035,.48),'wood',.015,(0,-.63,0))
         box('map case',(.22,-.14,.76),(.22,.16,.22),'oak',.036)
+        box('leather lid',(.22,-.224,.815),(.207,.038,.095),'wood',.021)
+        box('satchel buckle',(.22,-.246,.784),(.053,.018,.044),'gold',.010)
     elif i==5: # heavy rigger: broad reflective work band
         box('safety stripe',(0,-.225,.88),(.45,.03,.076),'canary',.016)
+        for side in (-1,1):
+            box('hi-vis braces',(side*.165,-.201,1.025),(.092,.037,.222),'canary',.014,(0,side*.11,0))
         box('reflective yoke',(0,.201,.98),(.45,.024,.09),'canary',.017)
     elif i==6: # stock counter: pencil & checklist
         box('paper tally',(-.13,-.223,.95),(.108,.022,.15),'cream',.009)
+        for z in (.941,.965):
+            box('checklist rules',(-.13,-.237,z),(.065,.008,.009),'navy',.003)
         rod('carpenter pencil',(-.045,-.228,.91),(-.015,-.231,1.04),.016,'tomato')
     else: # route surveyor: canvas harness & rolled floorplan across back
         box('survey sling',(0,-.215,.92),(.085,.037,.50),'oak',.015,(0,.69,0))
         rod('plan tube',(-.18,.21,.75),(.19,.22,1.13),.053,'cream')
+        box('small compass case',(.118,-.217,.819),(.142,.061,.126),'navy',.035)
+        ball('brass compass bezel',(.118,-.252,.823),(.048,.014,.046),'gold')
+        ball('compass dial',(.118,-.263,.823),(.034,.009,.032),'foam')
 
 
 def trunk(i):
     uniform(i)
+    headwear(i)
     fur=FUR[i]
     head_size={0:(.281,.25,.202),2:(.25,.245,.193),7:(.199,.208,.146)}.get(i,(.277,.245,.24))
     ball('head',(0,0,1.35),head_size,fur)

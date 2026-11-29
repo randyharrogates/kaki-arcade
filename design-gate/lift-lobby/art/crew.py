@@ -1,4 +1,4 @@
-"""Lift Lobby crew. Local -Y points to the load. Dimensions in metres."""
+"""Shift House crew. Local -Y points to the load. Dimensions in metres."""
 from animals import trunk, FUR, JACKET
 from models import ball, box, rod
 
@@ -7,12 +7,18 @@ def boot():
     box('rubber sole',(0,-.048,.042),(.172,.297,.079),'rubber',.035)
     box('safety boot',(0,-.045,.103),(.169,.278,.13),'wood',.051)
     box('reinforced toe',(0,-.128,.099),(.170,.127,.1),'navy',.039)
+    box('welt stripe',(0,-.047,.067),(.175,.284,.025),'oak',.012)
+    for y,z in ((-.091,.160),(-.048,.169)):
+        box('boot lace',(0,y,z),(.100,.018,.015),'cream',.006)
+    box('heel pull',(0,.073,.172),(.064,.024,.062),'orange',.009)
     box('boot cuff',(0,.002,.161),(.155,.152,.074),'wood',.028)
 
 
 def glove(side, opened=False):
     ball('canvas palm',(0,0,0),(.089,.098,.079),'cream')
     ball('thumb',(side*.065,-.015,.035),(.047,.057,.055),'gold')
+    box('knuckle guard',(0,-.009,.067),(.130,.050,.036),'oak',.014)
+    box('bound wrist',(0,.060,.011),(.148,.067,.121),'navy',.025)
     if opened:
         box('open fingers',(0,-.074,.016),(.15,.126,.069),'cream',.033)
     else:

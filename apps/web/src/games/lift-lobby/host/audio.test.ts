@@ -5,6 +5,19 @@ import { signal } from '../src/feedback';
 import { advanceLift, initLift } from '../src/rules';
 import { crewEffect, liftEffect, liftStageMusic, playLiftAudio } from './audio';
 
+import {scores,scoreBeats} from './score';
+
+it('gives all ten jobs a distinct lead melody, a two-bar instrumental break and a closing phrase',()=>{
+  const melodies=scores.map(score=>{
+    expect(score).toHaveLength(scoreBeats);
+    const lead=score.map(beat=>beat.filter(n=>['felt','mallet','vibes','guitar','reed'].includes(n.voice)).map(n=>n.frequency));
+    expect(lead.slice(32,40).flat()).toHaveLength(0);
+    expect(lead.slice(56).flat().length).toBeGreaterThan(3);
+    return JSON.stringify(lead);
+  });
+  expect(new Set(melodies).size).toBe(10);
+});
+
 const sound = () => ({play:vi.fn<Sound['play']>(), getLevel:()=>70, setLevel:vi.fn()});
 const roster = [
   {id:'one',name:'One',colour:'seat-1',seat:1,team:0},
@@ -143,4 +156,16 @@ it.each([[9,'tile-step'],[10,'corridor-step']] as const)('sounds the dry walking
   mover.x += .065;
   expect(crewEffect(before,moving,17,view)?.cue).toBe(cue);
   expect(crewEffect(before,before,17,view)).toBeUndefined();
+});
+
+it('plays one fall and one rescue on the two simulation transitions',()=>{
+  const view=initLift(roster,{stage:1},false,null), before=view.arenas[0];
+  if(!before)throw Error('Missing arena');
+  const falling=structuredClone(before), mover=falling.movers[0];
+  if(!mover)throw Error('Missing mover');
+  mover.fall={since:2,fromZ:0,origin:{x:2,y:2},lip:{x:2,y:1}};
+  expect(crewEffect(before,falling,1,{...view,tick:2})?.cue).toBe('fall');
+  expect(crewEffect(falling,falling,2,{...view,tick:3})).toBeUndefined();
+  expect(crewEffect(falling,before,76,{...view,tick:77})?.cue).toBe('rescue');
+  expect(crewEffect(falling,before,5,{...view,tick:77})).toBeUndefined();
 });

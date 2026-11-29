@@ -54,7 +54,7 @@
 .ll-game[data-lift-mode=versus] .ll-tally,.ll-game[data-lift-mode=versus] .ll-room,.ll-game[data-lift-mode=versus] .ll-manifest { grid-column:1; }
 .ll-game[data-lift-mode=versus] .ll-manifest { gap:.25cqw .65cqw; }
 .ll-cargo { display:inline-flex; align-items:center; gap:.2cqw; line-height:1.05; border-bottom:0; }
-.ll-cargo-icon { display:block; flex:none; width:2.65cqw; height:2.65cqw; background-image:var(--ll-sheet); background-repeat:no-repeat; background-size:calc(3.4cqw * var(--ll-cols)) calc(3.886cqw * var(--ll-rows)); background-position:-.375cqw calc(-3.886cqw * var(--ll-cell-row) - .6cqw); }
+.ll-cargo-icon { display:block; flex:none; width:2.65cqw; height:2.65cqw; background-image:var(--ll-sheet); background-repeat:no-repeat; }
 .ll-cargo-name { max-width:5.2cqw; }
 .ll-game[data-finished=true][data-lift-mode=versus] .ll-challenge { display:none; }
 

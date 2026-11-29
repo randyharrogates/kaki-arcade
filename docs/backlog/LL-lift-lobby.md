@@ -1,13 +1,13 @@
-# Lift Lobby
+# Shift House
 
-The post-v1 campaign has eight jobs. [Approved rules](../games/lift-lobby.md)
+The post-v1 campaign has ten jobs. [Approved rules](../games/lift-lobby.md)
 
 | Work | Requirements | Acceptance |
 |---|---|---|
 | Campaign and carry simulation | LL-001–005 | Finish each job through its authored route, including solo dolly handling and matched versus manifests. |
 | TV, controllers and room integration | LL-001–003, LL-005–008 | Exercise eight phones on one shared view and four per crew on two views. Compare the job photo, gameplay and results. |
 | Blender materials, venue details and mover poses | LL-006 | Inspect doors, handles, silhouettes and loading zones at both TV sizes. |
-| Stage music and movement cues | LL-007 | Listen to the eight stage loops and action cues. Verify separate music and effects levels. |
+| Stage music and movement cues | LL-007 | Listen to the ten stage arrangements and action cues. Verify separate music and effects levels. |
 | Performance and acceptance | LL-008 | Measure worst-case eight-player co-op and versus on the target PC and TV. |
 
 The reviewed implementation covers [environments](../slices/LL-04-environments.md), [movement and grip](../slices/LL-05-mover-motion.md), [simulated contact and original audio](../slices/LL-06-interaction-feedback.md) and [TV presentation and multiplayer route recordings](../slices/LL-07-presentation.md). Recorded runs cover all eight jobs with one, two, four and eight connected movers plus unequal teams. Hardware timing and a fresh crew’s living-room playtest remain open.
@@ -86,3 +86,5 @@ Verify that a mover below the gallery can pass beneath required freight, climb t
 Prove the hoist transfers real cargo, the banquet latch clears a loaded piano and the balcony can pass a carton to a waiting mover. Check the normal route in solo play and preserve the roof controls and turn-by-turn campaign clears. [Stock hoist](../slices/LL-46-stock-hoist.md) · [Stage wing](../slices/LL-47-wedding-wing.md) · [Balcony](../slices/LL-48-balcony-handoff.md)
 
 [LL-49](../slices/LL-49-stage-tutorial.md) covers the skippable controller-led guide for each job.
+
+LL-50 updates the ten venues, furniture, mover roster and stage audio. [Presentation review](../slices/LL-50-shift-house.md)
