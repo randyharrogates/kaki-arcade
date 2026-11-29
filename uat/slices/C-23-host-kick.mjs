@@ -47,11 +47,9 @@ export default async function hostKick(h) {
   await third.getByText('You were removed from this game', { exact: true }).waitFor();
   await h.shot('03-lobby-after-host-removal');
   await h.shot('04-removed-phone', third);
-  const beforeReload = await third.evaluate(() => performance.timeOrigin);
-  await third.reload();
-  assert.notEqual(await third.evaluate(() => performance.timeOrigin), beforeReload, 'removed phone loaded a new document');
-  await third.getByText('You were removed from this game', { exact: true }).waitFor();
-  await h.shot('05-reload-refused', third);
+  await third.getByRole('button', { name: 'Join again', exact: true }).click();
+  await card.getByText('Cloud', { exact: true }).waitFor();
+  await h.shot('05-same-phone-rejoined', third);
   await prepareLobbyUtility(leader);
   const player = leader.getByRole('listitem').filter({ has: leader.getByText(nonLeaderName, { exact: true }) });
   await player.getByRole('button', { name: `Remove ${nonLeaderName}`, exact: true }).click();

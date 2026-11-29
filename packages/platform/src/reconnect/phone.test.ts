@@ -147,14 +147,16 @@ it('attemptDelayMs starts the negotiation deadline after the admission wait', ()
   clock.advance(1001); expect(attempts).toBe(2); driver.stop();
 });
 
-it('PLAT-011 removed is terminal, keeps the token for refusal after reload and never retries', () => {
+it('PLAT-011 removal drops the expired credentials and only rejoins on request', () => {
   const r = unit();
   r.dial.onControl({ v: 1, t: 'refused', reason: 'removed' });
   expect(r.driver.state).toBe('removed');
-  expect(r.store.read()?.seatToken).toBe(SECRET);
+  expect(r.store.read()).toBeNull();
   const attempts = r.attempts.length;
-  r.clock.advance(300000); r.driver.rejoin(); r.driver.wake();
+  r.clock.advance(300000); r.driver.wake();
   expect(r.attempts).toHaveLength(attempts);
+  r.driver.rejoin(); r.dial.onState('control-open');
+  expect(r.sent.at(-1)).toEqual({ v: 1, t: 'hello', name: 'Guest' });
 });
 
 it('PLAT-011 every join and resume carries the same private browser identity', () => {

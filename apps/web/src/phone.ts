@@ -44,7 +44,7 @@ function roomPlayers(value: JsonValue): NonNullable<PhoneView['players']> | null
 }
 
 export const phoneCopy = {
-  removed: ['You were removed from this game', "You can’t rejoin this room."],
+  removed: ['You were removed from this game', "Join again to take a new seat."],
   rename: ['Change your name', ''],
   'name-not-sent': ['Your name could not be sent', 'Try again when connected.'],
   entry: ['Join the room on the TV', 'Enter the room code and your name.'],
@@ -88,8 +88,8 @@ export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'cod
   return { gamePrivateView: null, teamSetup: null, layout: false, theme: 'console', picker: null, phase: 'lobby', renaming: state === 'rename', code: '', name: '', seat: null, colour: '', leader: false, notice: '', ...input,
     state, title: phoneCopy[state][0], detail: state === 'lobby' && (input.phase === 'playing' || input.phase === 'paused') ? 'Watch the TV.' : phoneCopy[state][1], connected: state === 'lobby' || state === 'name-taken' || state === 'name-replaced' || (input.seat !== null && input.seat !== undefined && ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'rename', 'name-not-sent'].includes(state)),
     action: ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'left'].includes(state) ? 'Join'
-      : ['removed', 'room-full', 'room-not-found', 'room-gone', 'cannot-connect'].includes(state) ? 'Join another room'
-      : state === 'could-not-connect' ? 'Try again' : state === 'hold-over' ? 'Retry now' : state === 'seat-expired' ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
+      : ['room-full', 'room-not-found', 'room-gone', 'cannot-connect'].includes(state) ? 'Join another room'
+      : state === 'could-not-connect' ? 'Try again' : state === 'hold-over' ? 'Retry now' : (state === 'seat-expired' || state === 'removed') ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
 }
 export interface PhoneDependencies {
   browserId?: string | undefined;
