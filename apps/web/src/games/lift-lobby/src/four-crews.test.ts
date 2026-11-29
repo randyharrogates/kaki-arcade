@@ -62,7 +62,7 @@ it.each(recordings.filter(r=>r.crew===2))('plays four independent crews to a sim
   expect(liftLobby.results(state).teams?.map(a=>a.place)).toEqual([1,1,1,1]);
   const saved=liftProgress(state);
   expect(validLiftRecord(saved)).toBe(true);
-  const version = [1,3,8,9].includes(route.stage) ? 'v7:' : route.stage===5 ? 'v6:' : route.stage===7 ? 'v5:' : 'v4:';
+  const version = route.stage===6 ? 'v8:' : [1,3,8,9].includes(route.stage) ? 'v7:' : route.stage===5 ? 'v6:' : route.stage===7 ? 'v5:' : 'v4:';
   expect(saved[version+String(route.stage)+':versus4:2:2']).toMatchObject({ticks:route.ticks,medal:'gold'});
   expect(initLift(roster,settings,true,saved).arenas.every(a=>a.bestTicks===route.ticks)).toBe(true);
   expect(initLift(roster.slice(0,4),settings,true,saved).arenas.map(a=>a.bestTicks)).toEqual([null,null]);

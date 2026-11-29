@@ -3,6 +3,7 @@ import { skillDelivery, skillHint } from './skill-deliveries';
 import { secretAction, secretDoor } from './secret-rooms';
 import { crossingFor } from './timed-crossings';
 import { nextTraffic, trafficSolids, type TrafficTiming } from './traffic';
+import { openWing, tablesCleared, wingHint, wingLatch } from './wedding-wing';
 import { dispatching, equipmentActive, equipmentHint, runEquipment } from './service-equipment';
 import { onGallery, upperStorey } from './upper-storey';
 import { crossesStairEdge, stairHeight } from './stairs';
@@ -75,6 +76,7 @@ export interface Arena {
   total: number;
   score: number;
   folded: boolean;
+  wingOpenedAt?: number;
   medal: Medal | null;
   challengeMet: boolean;
   finishTick: number | null;
@@ -99,7 +101,7 @@ export interface Best extends Record<string, string | number | boolean> {
 }
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
-  courseVersion?:2|3|4|5|6|7;
+  courseVersion?:2|3|4|5|6|7|8;
   previous: LiftRecord;
 }
 export interface CrewSave { records: LiftRecord; characters: number[] }
@@ -110,12 +112,12 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[234567]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[2345678]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5|6|7,arenas:readonly Arena[]) {
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5|6|7|8,arenas:readonly Arena[]) {
   const prefix=version===1?'':'v'+String(version)+':';
   if (mode==='versus' && arenas.length>2) {
     const manifestCrew=Math.max(...arenas.map(a=>a.startingCrew));
@@ -211,7 +213,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
-  const courseVersion = crossingFor(stage) || upperStorey(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
+  const courseVersion = stage.id===6 ? 8 : crossingFor(stage) || upperStorey(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
   for (const arena of arenas) {
     arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }
@@ -303,7 +305,7 @@ function nearest(mover: Mover, arena: Arena, stage: Stage): Load | undefined {
   for (const item of arena.items) {
     if (item.delivered || item.lowering || item.fall) continue;
     const handleHeight = gripPoint3D(item,mover).z - (mover.z ?? 0);
-    if (handleHeight < -.35 || handleHeight > 1.80 || (stage.id === 6 && item.kind === 'piano' && arena.items.some(i => i.kind === 'table' && !i.delivered)))
+    if (handleHeight < -.35 || handleHeight > 1.80 || (stage.id === 6 && item.kind === 'piano' && !tablesCleared(arena)))
       continue;
     // Empty the top of a stack before lifting its base through the upper load.
     if (arena.items.some(other=>other.id!==item.id && !other.delivered && !other.fall && !other.holders.length && other.z>.001 &&
@@ -451,6 +453,10 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
         mover.vault={from:mover.x,to:target,start:tick};
         mover.angle=side<0 ? 0 : Math.PI;
       }
+      return;
+    }
+    if (openWing(stage,arena,mover,tick)) {
+      signal(arena,tick,'fold',wingLatch,mover.id);
       return;
     }
     if (runEquipment(stage,mover,arena,tick)) return;
@@ -815,7 +821,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
   for (const mover of arena.movers) {
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
     let hint: string;
-    const actionHint=held ? undefined : (secretHint(stage,arena,mover) ?? equipmentHint(stage,mover,arena,tick));
+    const actionHint=held ? undefined : (secretHint(stage,arena,mover) ?? wingHint(stage,arena,mover) ?? equipmentHint(stage,mover,arena,tick));
     if (mover.fall) hint = 'Returning to the safe edge';
     else if (held) {
       if (FURNITURE[held.kind].heavy && held.holders.length < 2 && arena.movers.filter(m => m.connected).length > 1) {
