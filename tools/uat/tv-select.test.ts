@@ -251,6 +251,16 @@ describe('PLAT-020/025 declared remote effects', () => {
   it('accepts one value notch with stationary focus', () => {
     expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, before, before, 1, 2, true); }).not.toThrow();
   });
+  it('accepts only the Crew count row changing while Teams retains focus in either direction', () => {
+    const toggle = {expect:'value',delta:'toggle'} as const;
+    const off = {...before,liftRows:['Job','Teams','Start','Back']};
+    const on = {...before,count:5,index:2,liftRows:['Job','Crew count','Teams','Start','Back']};
+    expect(() => { assertRemoteEffect(toggle,off,on,0,1,true); }).not.toThrow();
+    expect(() => { assertRemoteEffect(toggle,on,off,1,0,true); }).not.toThrow();
+    expect(() => { assertRemoteEffect(toggle,off,{...on,index:1},0,1,true); }).toThrow('off Teams');
+    expect(() => { assertRemoteEffect(toggle,off,{...on,liftRows:['Job','Other','Teams','Start','Back']},0,1,true); }).toThrow('Only Crew count');
+    expect(() => { assertRemoteEffect(toggle,before,on,0,1,true); }).toThrow('membership change');
+  });
   it('rejects two value notches and focus drift', () => {
     expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, before, before, 1, 3, true); }).toThrow('one notch');
     expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, before, { ...before, index: 2 }, 1, 2, true); }).toThrow('moved the highlight');
