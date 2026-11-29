@@ -20,6 +20,7 @@ import models
 from crew import boot, glove, trunk
 from furnishings import cargo, folding_stall, caster_fork, caster_wheel
 from venues import architecture
+from venue_cargo import LOADS, transport_envelope
 
 VERTEX = struct.Struct('<3h3b3B')
 TARGET = GAME / 'host/meshes'
@@ -76,6 +77,8 @@ def write_model(name, make, *args):
         if part is not None:
             groups.setdefault(part, []).append((obj, matrix))
     for part, members in groups.items():
+        if name.startswith('venue-cargo-'):
+            members=transport_envelope(members,name,catalogue)
         write_geometry(name + ('-' + part if part else ''), members)
     for obj in list(collection.objects):
         child = obj.instance_collection
@@ -148,6 +151,8 @@ if __name__ == '__main__':
     TARGET.mkdir(parents=True, exist_ok=True)
     catalogue = json.loads((GAME/'src/furniture.json').read_text())
     stages = json.loads((GAME/'src/stages.json').read_text())
+    for number, model in enumerate(LOADS, 1):
+        write_model(f'venue-cargo-{number}', model)
     for kind, item in catalogue.items():
         write_model('furniture-' + kind, cargo, kind, item['w'], item['h'])
     for seat in range(8):

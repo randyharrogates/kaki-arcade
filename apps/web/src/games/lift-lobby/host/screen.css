@@ -129,3 +129,5 @@
 }
 
 .ll-receipt-loaded:not([hidden]) { display:inline-block; padding:.15cqw .4cqw; border:.1cqw solid var(--ka-ink); font:700 clamp(11px,.95cqw,20px)/1.15 var(--ka-font-mono); }
+
+.ll-venue-cargo-icon { background-image:var(--ll-venue-sheet); background-size:800% 100%; }

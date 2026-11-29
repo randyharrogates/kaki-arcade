@@ -8,6 +8,7 @@ import { bodyOf, distanceToBody, inside, overlaps, pointInside } from './geometr
 import type { Body } from './geometry';
 import { collisionParts, descentContact, groundAt, insideField, insideStage, intersects, nearestSurface, obstacles, offPlanContact, verticalSpan } from './volume';
 import type { Solid } from './volume';
+import { cargoName } from './venue-cargo';
 import { FURNITURE, getStage } from './stages';
 import type { Kind, Point, Stage } from './stages';
 export type Medal = 'gold' | 'silver' | 'bronze';
@@ -228,7 +229,7 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
       if(piano) signal(arena,tick,'unlock',piano,null,piano.id);
     }
     arena.score += 100;
-    if (stage.id === 4 && item.kind === 'chiller' && arena.items.some(i => i.kind === 'crate' && !i.delivered))
+    if (stage.id === 4 && item.kind === 'chiller' && arena.items.some(i => i.kind === 'crate' && !i.signature && !i.delivered))
       arena.challengeMet = false;
     if (stage.id === 8 && item.kind === 'sofa' && arena.delivered < arena.total)
       arena.challengeMet = false;
@@ -644,7 +645,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       hint = 'Use to fold the stall';
     else {
       const near = nearest(mover, arena, stage);
-      hint = near ? 'Grip ' + FURNITURE[near.kind].name : 'Grip a load · deliver to the lorry';
+      hint = near ? 'Grip ' + cargoName(near,stage.id) : 'Grip a load · deliver to the lorry';
     }
     if (hint !== mover.hint) {
       mover.hint = hint;

@@ -26,13 +26,13 @@ it('aligns one opening entry with the bay and stamps only the delivering crew on
 it('requires a clear and a strictly faster time for a new best; timeout lists unfinished cargo',()=>{
   const a=initLift(players,{stage:1},false,null).arenas[0];
   if(!a) throw Error('Missing arena');
-  expect(receiptCargo(a)).toMatchObject({record:false,label:'Still to load'});
-  expect(receiptCargo(a).list).toContain('Packing carton');
+  expect(receiptCargo(a,1)).toMatchObject({record:false,label:'Still to load'});
+  expect(receiptCargo(a,1).list).toContain('Packing carton');
   a.items.forEach(item=>{item.delivered=true;});a.finishTick=500;
-  expect(receiptCargo(a)).toMatchObject({record:true,label:'Loaded'});
-  a.bestTicks=500;expect(receiptCargo(a).record).toBe(false);
-  a.bestTicks=499;expect(receiptCargo(a).record).toBe(false);
-  a.bestTicks=501;expect(receiptCargo(a).record).toBe(true);
+  expect(receiptCargo(a,1)).toMatchObject({record:true,label:'Loaded'});
+  a.bestTicks=500;expect(receiptCargo(a,1).record).toBe(false);
+  a.bestTicks=499;expect(receiptCargo(a,1).record).toBe(false);
+  a.bestTicks=501;expect(receiptCargo(a,1).record).toBe(true);
 });
 it('identifies both independently returning phones by original seat and retires each pulse without more input',()=>{
   let state=initLift(players,{stage:2},true,null);
@@ -48,4 +48,14 @@ it('identifies both independently returning phones by original seat and retires 
   const done=liftLobby.privateView(state,'r');
   expect(done?.headerBadge?.text).toBe('Red crew');
   expect(done?.revision).toBeGreaterThan(returning?.revision??0);
+});
+it('names a venue load in the manifest and receipt independently of the ordinary boxes',()=>{
+  const arena=initLift(players,{stage:8},false,null).arenas[0];
+  const load=arena?.items.find(item=>item.kind==='box');
+  if(!arena || !load) throw Error('The last job needs a packing carton');
+  load.signature=true;
+  expect(receiptCargo(arena,8).list).toContain('Wayang gong');
+  load.delivered=true;
+  arena.finishTick=20;
+  expect(receiptCargo(arena,8).list).toBe('Wayang gong');
 });

@@ -8,7 +8,7 @@ import type { Mesh } from './live-mesh';
 
 export const art = manifest;
 const meshUrls = import.meta.glob<string>('./meshes/*.bin',{eager:true,import:'default',query:'?url&no-inline'});
-const uiUrls = import.meta.glob<string>(['./art/furniture-half.webp','./art/lorry-receipt.webp','./art/claim-poses.webp'],{eager:true,import:'default',query:'?url&no-inline'});
+const uiUrls = import.meta.glob<string>(['./art/furniture-half.webp','./art/lorry-receipt.webp','./art/claim-poses.webp','./art/venue-cargo.webp'],{eager:true,import:'default',query:'?url&no-inline'});
 const meshCache = new Map<string,Promise<Mesh>>();
 const imageCache = new Map<string,Promise<HTMLImageElement>>();
 
@@ -37,6 +37,7 @@ function mesh(name:string) {
 export function requiredJobMeshes(job:Stage & {wingCargo?:Stage['items']}) {
   const names=new Set(['stage-'+String(job.id),'boot','glove-left-open','glove-right-open','glove-left-closed','glove-right-closed']);
   for (let i=0;i<8;i++) names.add('trunk-'+String(i));
+  names.add('venue-cargo-'+String(job.id));
   names.add('stage-'+String(job.id)+'-chassis');
   names.add('stage-'+String(job.id)+'-tailgate');
   for (const {kind} of job.items.concat(job.wingCargo??[])) {
@@ -53,14 +54,14 @@ export function requiredJobMeshes(job:Stage & {wingCargo?:Stage['items']}) {
 export async function prepareArt(stage:number) {
   const job=getStage(stage),names=requiredJobMeshes(job);
   for(const key of meshCache.keys()) if(!names.has(key)) meshCache.delete(key);
-  const [entries,receipt,furniture]=await Promise.all([
+  const [entries,receipt,furniture,venueCargo]=await Promise.all([
     Promise.all(Array.from(names,async key=>[key,await mesh(key)] as const)),
-    image('lorry-receipt'),image('furniture-half'),image('claim-poses'),
+    image('lorry-receipt'),image('furniture-half'),image('venue-cargo'),image('claim-poses'),
   ]);
   const meshes=new Map(entries);
   prepareVenueMeshes(job.id,meshes);
   meshes.set('round',roundedMesh()); meshes.set('block',blockMesh());
-  return {meshes,receipt,furniture};
+  return {meshes,receipt,furniture,venueCargo};
 }
 export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;
 

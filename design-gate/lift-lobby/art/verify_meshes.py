@@ -37,6 +37,7 @@ if __name__ == '__main__':
     expected.update('trunk-' + str(i) for i in range(8))
     expected.update('fold-' + str(i) for i in range(5))
     expected.update('glove-' + s + '-' + g for s in ('left','right') for g in ('open','closed'))
+    expected.update('venue-cargo-' + str(i) for i in range(1,9))
     expected.add('boot')
     files = sorted(FOLDER.glob('*.bin'))
     assert {p.stem for p in files} == expected

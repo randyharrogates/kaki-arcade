@@ -1,5 +1,5 @@
 import { eventsOf, OPENING_CUE_TICKS } from '../src/feedback';
-import { FURNITURE } from '../src/stages';
+import { cargoName } from '../src/venue-cargo';
 import type { Arena } from '../src/types';
 
 const stampTicks=48;
@@ -12,11 +12,11 @@ export function cargoState(arena:Arena,tick:number) {
   }
   return {opening,stamped,nextChange};
 }
-export function receiptCargo(arena:Arena) {
+export function receiptCargo(arena:Arena,stage:number) {
   const cleared=arena.finishTick!==null;
   const counts=new Map<string,number>();
   for(const item of arena.items) if(item.delivered===cleared) {
-    const name=FURNITURE[item.kind].name;
+    const name=cargoName(item,stage);
     counts.set(name,(counts.get(name)??0)+1);
   }
   return {
