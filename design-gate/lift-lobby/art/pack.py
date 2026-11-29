@@ -11,8 +11,9 @@ ART = HERE.parents[2] / 'apps/web/src/games/lift-lobby/host/art'
 ART.mkdir(parents=True, exist_ok=True)
 scratch = Path(sys.argv[1])
 mode = sys.argv[2] if len(sys.argv) > 2 else 'all'
-manifest = json.loads((scratch / 'manifest.json').read_text())
-if mode != 'crew-photos':
+if mode != 'campaign':
+    manifest = json.loads((scratch / 'manifest.json').read_text())
+if mode not in ('crew-photos','campaign'):
     shutil.copyfile(scratch / 'manifest.json', ART / 'manifest.json')
 
 
@@ -53,3 +54,10 @@ if mode in ('all', 'stages', 'crew-photos'):
 
     with Image.open(scratch / 'lorry-receipt.png') as illustration:
         save(illustration, 'lorry-receipt.webp', 87)
+
+if mode == 'campaign':
+    for number in range(1,9):
+        with Image.open(scratch / f'stage-{number}.png') as image:
+            save(image, f'stage-{number}.webp', 88)
+            save(image.resize((800,450),Image.Resampling.LANCZOS), f'stage-{number}-half.webp', 83)
+            save(image.resize((540,304),Image.Resampling.LANCZOS), f'thumb-{number}.webp', 86)
