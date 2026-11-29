@@ -33,6 +33,39 @@ function hold(arena:Arena, index:number, player=0) {
   return {mover,item};
 }
 describe('Lift Lobby moving jobs',()=>{
+  it('opens only the racing crew’s office window with a thrown carton, then vaults the loading shortcut',()=>{
+    let state=arenaAt(5,2,true);
+    const office=STAGES.find(job=>job.id===5),window=office?.window;
+    if(!window) throw Error('Missing office glass');
+    const arena=first(state.arenas),m=first(arena.movers),carton=arena.items.find(i=>i.kind==='box');
+    if(!carton) throw Error('Missing office carton');
+    // Start one metre west of the pane. An empty mover cannot walk through the glazing.
+    m.x=window.x-1;m.y=window.y;
+    for(let i=0;i<25;i++) state=step(state,[[m.id,frame(1)]]);
+    expect(first(first(state.arenas).movers).x).toBeLessThan(window.x-.40);
+    const after=first(state.arenas),runner=first(after.movers),box=after.items[carton.id];
+    if(!box) throw Error('Missing load');
+    runner.x=window.x-2; runner.y=window.y; runner.angle=0;
+    box.x=runner.x+.6;box.y=runner.y;
+    state=step(state,[[m.id,frame(0,0,grip)]]);
+    expect(first(first(state.arenas).movers).holding).toBe(box.id);
+    state=step(state,[[m.id,frame(0,0,toss)]]);
+    for(let i=0;i<12;i++) state=step(state);
+    const broken=first(state.arenas);
+    expect(broken.glassBrokenAt).toBeGreaterThan(0);
+    expect(broken.events.filter(e=>e.kind==='shatter')).toHaveLength(1);
+    expect(state.arenas[1]?.glassBrokenAt).toBeUndefined();
+    expect(broken.items[box.id]?.x).toBeGreaterThan(window.x);
+    for(let i=0;i<16;i++) state=step(state,[[m.id,frame(1)]]);
+    state=step(state,[[m.id,frame(0,0,use)]]);
+    for(let i=0;i<5;i++) state=step(state);
+    expect(first(first(state.arenas).movers).z).toBeGreaterThan(.45);
+    for(let i=0;i<7;i++) state=step(state);
+    const landed=first(first(state.arenas).movers);
+    expect(landed.x).toBeGreaterThan(window.x+.55);
+    expect(landed.z).toBe(0);
+    expect(landed.vault).toBeUndefined();
+  });
   it('starts all job manifests and crews clear of walls, furniture and folding stalls',()=>{
     for(const stage of STAGES) {
       const a=first(arenaAt(stage.id,8).arenas);

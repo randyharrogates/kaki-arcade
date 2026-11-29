@@ -2199,15 +2199,23 @@
     "id": 5,
     "name": "Office Hours",
     "location": "Office floor",
-    "brief": "Swivel chairs coast when released. Take the cabinet through the glass partitions.",
+    "brief": "Throw light cargo through the striped window for a shortcut. Use to vault the opening.",
     "seconds": 270,
     "challenge": "Deliver the cabinet without a hard knock.",
+    "window": { "x": 11.425, "y": 3.7, "w": 0.45, "h": 2.6, "angle": 0, "height": 1.65 },
     "walls": [
       {
         "x": 11.2,
         "y": 0,
         "w": 0.45,
-        "h": 7.1,
+        "h": 2.4,
+        "tag": "glass"
+      },
+      {
+        "x": 11.2,
+        "y": 5,
+        "w": 0.45,
+        "h": 2.1,
         "tag": "glass"
       },
       {
