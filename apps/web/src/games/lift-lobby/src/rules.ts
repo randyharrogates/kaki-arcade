@@ -39,6 +39,8 @@ export interface Load extends Body {
   signature?:boolean;
   usedLift?:boolean;
   thrown?:boolean;
+  pass?:{from:string; tick:number};
+  relayCaught?:boolean;
   clearedStall?:boolean;
   id: number;
   snag?: {x:number; y:number; z:number; end:GripEnd; tick:number; dx:number; dy:number; spin:number};
@@ -57,6 +59,7 @@ export interface Arena {
   secretOpenedAt?:number;
   secretFound?:boolean;
   skillStamp?:string;
+  relayStampTick?:number;
   traffic?: (TrafficTiming | null)[];
   trafficTick?: number;
   equipmentUntil?: number;
@@ -271,6 +274,7 @@ function deliverOrTransfer(item: Load, stage: Stage, arena: Arena, tick: number)
       if(piano) signal(arena,tick,'unlock',piano,null,piano.id);
     }
     arena.score += 100;
+    if (item.relayCaught && arena.relayStampTick === undefined) arena.relayStampTick = tick;
     const stamp=skillDelivery(stage,item);
     if(stamp) arena.skillStamp=stamp;
     if(stage.id===3 && !item.usedLift) arena.challengeMet=false;
@@ -386,6 +390,8 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
           airborne ? {incoming:{x:target.vx,y:target.vy}} : {});
         mover.holding = target.id;
         target.holders.push(mover.id);
+        if (airborne && target.pass && target.pass.from !== mover.id && target.pass.tick < tick) target.relayCaught = true;
+        delete target.pass;
         delete target.thrown;
         if (carryMode(arena,target)!=='waiting') signal(arena,tick,'lift',target,mover.id,target.id,handle.end);
         target.vx = 0;
@@ -402,6 +408,9 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     item.vx = Math.cos(mover.angle) * .16;
     item.vy = Math.sin(mover.angle) * .16;
     item.vz = .14;
+    if (arena.relayStampTick === undefined && arena.movers.some(m => m.id !== mover.id && m.connected)) {
+      item.pass = {from:mover.id,tick};
+    }
     if(stage.id===1 || stage.id===4) item.thrown=true;
     item.z = Math.max(item.z,(mover.z??0)+.51);
     signal(arena,tick,'throw',item,mover.id,item.id);
@@ -621,6 +630,7 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
       item.vz-=.009;
       const rising={...item,z:item.z+item.vz};
       if (item.vz<=0 && before.lo+item.vz<=base.top+.0001) {
+        delete item.pass;
         const fallSpeed=-item.vz;
         lowerToSupport(item,stage,arena);
         if(!FURNITURE[item.kind].rolls) { item.vx*=.22;item.vy*=.22; }
@@ -718,6 +728,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
         : old.delivered===old.total-1;
     }
   }
+  const relayAvailable = arena.relayStampTick === undefined && arena.movers.filter(m => m.connected).length > 1;
   for (const mover of arena.movers) {
     const held = mover.holding === null ? undefined : arena.items[mover.holding];
     let hint: string;
@@ -729,10 +740,16 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       }
       else if (inside(held, stage.truck))
         hint = 'Drop to deliver';
+      else if (held.relayCaught && arena.relayStampTick === undefined)
+        hint = 'Relay catch! Deliver this load for a stamp';
       else if (stage.lift && inside(held, stage.lift.entry))
         hint = 'Drop to send down the lift';
-      else
-        hint = (arena.skillStamp ? undefined : skillHint(stage.id,held.kind)) ?? (FURNITURE[held.kind].heavy ? 'Turn to pivot · hold Throw / lift to tilt' : 'Carry to lorry · throw or drop');
+      else {
+        const stageHint = arena.skillStamp ? undefined : skillHint(stage.id,held.kind);
+        if (stageHint) hint = stageHint;
+        else if (FURNITURE[held.kind].heavy) hint = 'Turn to pivot · hold Throw / lift to tilt';
+        else hint = relayAvailable ? 'Relay stamp: toss to a teammate, catch and deliver' : 'Carry to lorry · throw or drop';
+      }
     }
     else if (actionHint)
       hint = actionHint;
@@ -742,7 +759,9 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       hint = 'Use to fold the stall';
     else {
       const near = nearest(mover, arena, stage);
-      hint = near ? 'Grip ' + cargoName(near,stage.id) : 'Grip a load · deliver to the lorry';
+      if (near?.pass && near.pass.from !== mover.id) hint = 'Grip to catch the pass';
+      else if (near) hint = 'Grip ' + cargoName(near,stage.id);
+      else hint = relayAvailable && !arena.delivered ? 'Relay stamp: toss, team catch, deliver' : 'Grip a load · deliver to the lorry';
     }
     if (hint !== mover.hint) {
       mover.hint = hint;

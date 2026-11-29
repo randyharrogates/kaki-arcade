@@ -197,7 +197,7 @@ export const LiftScreen: MountedHostScreen = {
         }
         if(p.lastDelivered!==a.delivered || visualTick>=p.nextManifest || visualTick<p.lastTick) {
           setText(p.count,String(a.delivered)+' / '+String(a.total));
-          const {opening,stamped,nextChange}=cargoState(a,visualTick);
+          const {opening,stamped,nextChange,relayStamped}=cargoState(a,visualTick);
           p.nextManifest=nextChange;
           let visible=false;
           const next=quad?nextRaceCargo(a,v.stage):undefined;
@@ -209,7 +209,7 @@ export const LiftScreen: MountedHostScreen = {
             visible ||= !row.hidden;
           });
           p.manifest.dataset.visible=String(visible);
-          setText(p.cargoHeading,quad?(stamped.size?'Loaded':'To load'):split?(stamped.size?'Loading manifest':'Still to load'):stamped.size?'Loading receipt':'First load');
+          setText(p.cargoHeading,relayStamped ? 'Relay stamp earned' : quad?(stamped.size?'Loaded':'To load'):split?(stamped.size?'Loading manifest':'Still to load'):stamped.size?'Loading receipt':'First load');
           p.lastDelivered=a.delivered;
         }
         p.lastTick=visualTick;
@@ -228,7 +228,7 @@ export const LiftScreen: MountedHostScreen = {
             .map(e=>a.items.find(item=>item.id===e.item)).filter(item=>item!==undefined);
           p.lastLoad.hidden=!delivered.length;
           if(delivered.length) setText(p.lastLoad,delivered.map(item=>cargoName(item,v.stage)).join(' · ')+'  ✓ Loaded');
-          p.detail.textContent = ['Delivered ' + String(a.delivered) + ' of ' + String(a.total), a.skillStamp, a.secretFound && 'Secret relic recovered'].filter(Boolean).join(' · ');
+          p.detail.textContent = ['Delivered ' + String(a.delivered) + ' of ' + String(a.total), a.skillStamp, a.relayStampTick !== undefined && 'Relay stamp', a.secretFound && 'Secret relic recovered'].filter(Boolean).join(' · ');
           const elapsed = a.finishTick ?? v.tick;
           p.report.dataset.medal = a.medal ?? '';
           p.hero.alt = a.finishTick === null ? 'The job floor at the end of the shift' : 'The crew and their loaded lorry';
