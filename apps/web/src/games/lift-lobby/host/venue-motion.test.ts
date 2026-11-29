@@ -1,4 +1,6 @@
 import {expect,it} from 'vitest';
+import {getStage} from '../src/stages';
+import {requiredJobMeshes} from './artwork';
 import {initLift} from '../src/rules';
 import {makeLandmark} from './venue-motion';
 import {prepareVenueMeshes} from './venue-mesh';
@@ -40,5 +42,13 @@ it('fits ground, work surfaces and roofline in the local shadow map on opposite 
   for(const x of [-18,24]) for(const y of [-13,31]) for(const z of [0,6]) for(let axis=0;axis<3;axis++) {
     const n=x*(matrix[axis]??0)+y*(matrix[4+axis]??0)+z*(matrix[8+axis]??0)+(matrix[12+axis]??0);
     expect(Math.abs(n)).toBeLessThan(.99);
+  }
+});
+
+it('preloads a wing-only cargo body, articulated part and wheels in both room detail settings',()=>{
+  const names=requiredJobMeshes({...getStage(1),items:[{kind:'box',x:1,y:1,angle:0}],
+    wingCargo:[{kind:'fan',x:-12,y:3,angle:0},{kind:'chair',x:-11,y:4,angle:0}]});
+  for(const key of ['furniture-fan','furniture-fan-head','furniture-chair','caster-fork','caster-wheel']) {
+    expect(names.has(key)).toBe(true);
   }
 });

@@ -44,8 +44,12 @@ function roastery(part:Part,t:number) {
   part(drum,.72,.01,.23,.32,.32,.14,steel);
   part(drum,.72,.01,.38,.26,.26,.02,clay);
   part(block,.72,.01,.43,.26,.032,.025,brass,-spin*.55);
-  part(round,-.60,0,1.20,.21,.21,.23,ink);
-  part(drum,-.60,0,1.41,.25,.25,.035,brass);
+  part(drum,-.55,-.05,1.06,.11,.11,.15,ink);
+  part(round,-.55,-.05,1.28,.26,.24,.19,brass);
+  part(drum,-.55,-.05,1.43,.25,.23,.035,clay);
+  part(drum,-.55,-.05,1.47,.207,.192,.013,ink);
+  part(drum,.31,.353,.86,.092,.092,.034,ivory,0,0,across);
+  part(block,.31,.393,.87,.047,.008,.009,ink,0,-.5);
 }
 function mailroom(part:Part,t:number) {
   part(block,0,-.03,.24,1.12,.34,.22,teal);
@@ -70,10 +74,13 @@ function satay(part:Part,t:number) {
   part(block,0,0,.40,1.02,.29,.035,clay);
   for(let i=0;i<6;i++) {
     const x=-.81+i*.325,twist=t*.026+i*.58;
-    part(round,x,.015,.54,.028,.38,.028,brass);
+    part(round,x,.064,.58,.023,.43,.023,brass);
+    part(round,x,.37,.58,.042,.13,.041,ivory);
     for(const y of [-.19,-.035,.12]) {
-      part(block,x,y,.54,.10,.082,.077,(i%2)?clay:red,0,twist);
-      part(block,x+.09*Math.cos(twist),y,.54-.09*Math.sin(twist),.011,.063,.050,ink,0,twist);
+      const offset=i%2?.018:-.016;
+      part(round,x+offset*Math.cos(twist),y,.58-offset*Math.sin(twist),.105,.092,.068,clay,0,twist);
+      part(round,x+.085*Math.cos(twist),y,.58-.085*Math.sin(twist),.024,.065,.045,red,0,twist);
+      part(block,x+.10*Math.cos(twist),y-.014,.58-.10*Math.sin(twist),.006,.024,.030,ink,0,twist);
     }
   }
 }
@@ -109,10 +116,13 @@ function washBay(part:Part,t:number) {
   const x=.73*Math.sin(t*.020);
   part(block,x,-.15,1.50,.19,.16,.075,ink);
   part(drum,x,-.07,.91,.075,.075,.50,steel);
-  for(let row=0;row<6;row++) {
-    const z=.49+row*.145,yaw=t*.09+row*.24;
-    part(block,x,-.07,z,.32,.106,.085,row%2===0?indigo:jade,yaw);
-    part(block,x,-.07,z,.32,.106,.085,row%2===0?indigo:jade,yaw+across);
+  for(let row=0;row<5;row++) {
+    const z=.48+row*.165,colour=row%2===0?indigo:jade;
+    part(drum,x,-.07,z,.225,.225,.095,colour);
+    for(let strand=0;strand<4;strand++) {
+      const yaw=t*.065+row*.48+strand*across;
+      part(round,x+.20*Math.cos(yaw),-.07+.20*Math.sin(yaw),z-.018,.13,.07,.075,colour,yaw,.28);
+    }
   }
 }
 function opera(part:Part,t:number,delivered:number,total:number) {
