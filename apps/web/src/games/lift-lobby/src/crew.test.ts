@@ -21,6 +21,7 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     const state=setup(8,teams);
     const layout=liftLobby.controllerLayout(state,'p1');
     expect(checkLayout(layout)).toEqual([]);
+    expect(layout.controls.map(c=>c.kind)).toEqual(['text','stick','button']);
     expect(packPhone(layout,null).fits).toBe(true);
     expect(liftLobby.privateView(state,'p1')).toBeNull();
     const raced=choose(state,[['p6',3],['p1',3],['p8',5],['p7',6]]);
@@ -28,8 +29,7 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     expect(raced.tick).toBe(0);
     expect(raced.crew?.find(p=>p.id==='p1')).toMatchObject({cursor:3,choice:null});
     expect(raced.crew?.find(p=>p.id==='p6')?.choice).toBe(3);
-    const blocked=liftLobby.controllerLayout(raced,'p1').controls.find(c=>c.kind==='grid');
-    expect(blocked?.kind==='grid' && blocked.cells[3]?.state).toBe('disabled');
+    expect(liftLobby.controllerLayout(raced,'p1').controls[0]).toMatchObject({text:'Community cat · Taken by P6'});
     const next=choose(serialise(raced),[['p1',4],['p2',2],['p3',7],['p4',0],['p5',1]]);
     expect(next.crew).toBeUndefined();
     const all=next.arenas.flatMap(a=>a.movers).sort((a,b)=>a.seat-b.seat);

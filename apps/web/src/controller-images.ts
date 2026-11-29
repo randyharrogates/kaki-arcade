@@ -5,14 +5,6 @@ export function preloadControllerImages(id: string): Promise<Readonly<Record<str
   const existing = pending.get(id);
   if (existing) return existing;
   const task = (async () => {
-    if (id === 'lift-lobby') {
-      const { crewPortraitUrls } = await import('./games/lift-lobby/portraits');
-      const ready = await Promise.allSettled(Object.entries(crewPortraitUrls).map(async ([key,url]) => {
-        const image = new Image(); image.src = url; await image.decode();
-        return [key,url] as const;
-      }));
-      return Object.fromEntries(ready.flatMap(result => result.status === 'fulfilled' ? [result.value] : []));
-    }
     const declared = await (await import('./controller-image-declarations')).loadControllerImages(id);
     if (Object.keys(declared).length === 0) return {};
     const manifestURL = new URL('../../../assets/dist/manifest.json', import.meta.url);

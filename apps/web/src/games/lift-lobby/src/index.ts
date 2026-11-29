@@ -1,7 +1,7 @@
 import { TEAM_COLOURS, TEAM_LABELS } from '@kaki/platform';
 import type { ControllerLayout, GameModule, PrivateView, Results } from '@kaki/platform';
 import { seatReturning } from './feedback';
-import { CREW, crewLayout, makePick, portraitId } from './crew';
+import { CREW, crewLayout, makePick } from './crew';
 import { meta } from './meta';
 import { advanceLift, initLift, joinLift, leaveLift, liftProgress, validCrewSave } from './rules';
 import type { LiftSettings, LiftState, LiftView } from './rules';
@@ -53,7 +53,7 @@ function privateView(state: LiftState, id: string): PrivateView | null {
   return null;
 }
 export const liftLobby: GameModule<LiftState, LiftSettings, LiftView> = {
-  meta, controllerImages: Object.fromEntries(CREW.map((_,i)=>[portraitId(i),'art/'+portraitId(i)+'.webp'])), settings: { fields: [{
+  meta, settings: { fields: [{
         id: 'stage', kind: 'choice', label: 'Job',
         options: STAGES.map(stage => ({ value: stage.id, label: `${String(stage.id)}. ${stage.name}` })), default: 1,
       }] },
