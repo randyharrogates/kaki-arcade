@@ -1,7 +1,8 @@
 import { displayedCamera, followCrew } from './follow-camera';
 import { PLAYER_COLOURS } from '@kaki/ui';
+import { equipmentActive } from '../src/service-equipment';
 import { getStage, FURNITURE } from '../src/stages';
-import { groundAt, transformPoint } from '../src/volume';
+import { floorHeight, transformPoint } from '../src/volume';
 import { eventsOf } from '../src/feedback';
 import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
@@ -13,6 +14,7 @@ import { makeMotion, loadPose } from './motion';
 import type { Joint } from './motion';
 import { add, clearQueue, device, white } from './gpu';
 import type { Queue } from './gpu';
+import { makeStageFixtures } from './stage-fixtures';
 import { makeLandmark } from './venue-motion';
 import { gameCamera, makeTransforms, origin, stageSun } from './transforms';
 import type { Vector } from './transforms';
@@ -46,10 +48,10 @@ function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean,camera:type
 
 /** Fit a native-pixel 16:9 room inside object-fit:contain, bounded independently of the baked artwork dimensions. */
 export function roomRasterWidth(width:number,height:number,dpr:number,lower:boolean) {
-  const cap=lower ? 800 : 1920;
-  if(width<=0 || height<=0) return cap;
+  if(width<=0 || height<=0) return lower ? 800 : 1920;
   const displayed=Math.min(width,height*16/9)*dpr;
-  return Math.min(cap,Math.max(16,Math.ceil(displayed/16)*16));
+  const target=lower ? Math.min(displayed,Math.max(800,displayed/2),1920) : Math.min(displayed,3840);
+  return Math.max(16,Math.ceil(target/16)*16);
 }
 
 export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean|'quadrant',inspectionCamera?:typeof gameCamera) {
@@ -102,6 +104,12 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',restored);
   const solid:Queue=new Map(),labels:Queue=new Map(),effects:Queue=new Map();
+  if(job.id===9) {
+    const truck=job.truck;
+    const line={x:truck.x+truck.w*.56,y:truck.y+truck.h/2,z:floorHeight({x:truck.x+truck.w*.56,y:truck.y+truck.h/2},job)+.025};
+    add(scenery,'route-block',pose(line,0,0,0,.045,truck.h*.47,.016),gold);
+  }
+  const fixtures=makeStageFixtures(scenery,solid,job);
   const landmark=makeLandmark(solid,job.id,job.landmark);
   function draw(arena:Arena,tick:number) {
     if(dead || !gl) return;
@@ -143,7 +151,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       if(!item.signature) props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
       if(mode==='dolly') {
         const offset=dollyOffset(arena,item,tick,reduced);
-        const floor=groundAt(item,job.truck);
+        const floor=floorHeight(item,job);
         const dolly=(x:number,y:number,z:number)=>transformPoint({...item,z:floor,pitch:0,roll:0},x,y+offset,z);
         add(solid,'block',pose(dolly(0,0,.17),item.angle,0,0,item.w*.37,item.h*.53,.055),dark);
         add(solid,'block',pose(dolly(0,0,.224),item.angle,0,0,item.w*.36,item.h*.52,.014),gold);
@@ -166,7 +174,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
             }
         }
       }
-      if(job.wet && !reduced && FURNITURE[item.kind].rolls && item.z<.06 && mode!=='carried') {
+      if(job.wet && !equipmentActive(arena,tick) && !reduced && FURNITURE[item.kind].rolls && item.z<.06 && mode!=='carried') {
         const speed=Math.hypot(item.vx,item.vy),wet=job.wet;
         if(speed>.012 && item.x>wet.x && item.x<wet.x+wet.w && item.y>wet.y && item.y<wet.y+wet.h) {
           const dx=item.vx/speed,dy=item.vy/speed;
@@ -208,6 +216,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     }
     if(hit && hit.snag===undefined && tick-hit.tick<20) for(const s of [-1,0,1])
       line({x:hit.x+s*.07,y:hit.y,z:.52},{x:hit.x+s*.23,y:hit.y,z:.75},.029,gold);
+    fixtures(arena,tick,reduced);
     landmark(arena,tick,reduced);
     const count=gpu.render(scenery,solid,labels,view,effects);
     displayedCamera.set(canvas,view);

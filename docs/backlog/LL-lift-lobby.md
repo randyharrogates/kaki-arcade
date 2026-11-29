@@ -66,3 +66,5 @@ LL-30 separates four arenas, assignments, results and local records. LL-31 prese
 ## TV playtest revisions
 
 Use the standard controller for crew selection and draw cargo indicators on the TV. Rebuild all ten collision meshes and stage photos together, compare solo and paired heavy travel, and replay the existing jobs within their original time limits. [Controller](../slices/LL-34-controller-crew.md) · [Moving routes](../slices/LL-35-carrying-challenge.md) · [Rendering](../slices/LL-36-cargo-clarity.md)
+
+[LL-38](../slices/LL-38-moving-stages.md) adds moving crossings, selected second floors, hidden rooms and distinct delivery tasks to the ten jobs, with TV resolution checks.

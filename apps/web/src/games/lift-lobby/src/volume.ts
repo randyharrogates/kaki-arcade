@@ -1,3 +1,4 @@
+import { stairHeight } from './stairs';
 import { workshopSolids } from './workshop-solids';
 import { bodyOf, inside, overlaps } from './geometry';
 import type { Body } from './geometry';
@@ -38,6 +39,10 @@ export function obstacles(stage: Stage) {
 export function groundAt(p:Point,truck:Rect) {
   const outside=Math.max(truck.x-p.x,p.x-truck.x-truck.w,truck.y-p.y,p.y-truck.y-truck.h,0);
   return DECK_HEIGHT*Math.max(0,1-outside/.35);
+}
+
+export function floorHeight(p: Point, stage: Stage) {
+  return Math.max(groundAt(p,stage.truck),stairHeight(p,stage));
 }
 
 function axes(s:Solid): [Vec3,Vec3,Vec3] {

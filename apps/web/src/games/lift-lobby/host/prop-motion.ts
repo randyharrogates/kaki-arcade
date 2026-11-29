@@ -1,3 +1,4 @@
+import { equipmentActive } from '../src/service-equipment';
 import { eventsOf } from '../src/feedback';
 import { FURNITURE } from '../src/stages';
 import { add, white } from './gpu';
@@ -97,7 +98,7 @@ export function makePropMotion(stage:Stage) {
       }
     }
     if(!FURNITURE[item.kind].rolls) return;
-    const wet=isInside(item.x,item.y,stage.wet);
+    const wet=!equipmentActive(arena,tick) && isInside(item.x,item.y,stage.wet);
     const wheel=wheelTravel(wheels.get(item.id),item,tick,wet,reduced,grounded);
     wheels.set(item.id,wheel);
     function caster(x:number,y:number) {

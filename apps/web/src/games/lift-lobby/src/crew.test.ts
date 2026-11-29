@@ -59,11 +59,11 @@ describe('LL-001 LL-006 personal crew selection',()=>{
     expect(next.arenas[0]?.movers.map(m=>m.characterIndex)).toEqual([4,3]);
   });
   it('preserves old saves and resumes old jobs without opening a crew picker halfway through play',()=>{
-    const saved={'3:coop:1':{ticks:300,medal:'gold',challenge:true},'v2:3:coop:1':{ticks:600,medal:'gold',challenge:true}};
+    const saved={'3:coop:1':{ticks:300,medal:'gold',challenge:true},'v2:3:coop:1':{ticks:600,medal:'gold',challenge:true},'v3:3:coop:1':{ticks:900,medal:'gold',challenge:true}};
     const state=setup(1,false,saved);
     expect(state.previous).toEqual(saved);
     expect(state.arenas[0]?.bestTicks).toBeNull();
-    const current=setup(1,false,{...saved,'v3:3:coop:1':{ticks:1800,medal:'gold',challenge:true}});
+    const current=setup(1,false,{...saved,'v4:3:coop:1':{ticks:1800,medal:'gold',challenge:true}});
     expect(current.arenas[0]?.bestTicks).toBe(1800);
     expect(choose(state,[['p1',9]]).crew?.[0]?.choice).toBeNull();
     const legacy=initLift(actors(1),{stage:3},false,saved);

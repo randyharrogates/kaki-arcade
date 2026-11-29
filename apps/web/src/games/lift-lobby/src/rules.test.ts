@@ -5,6 +5,7 @@ import { bodyOf, overlaps } from './geometry';
 import { liftLobby } from './index';
 import { advanceLift, initLift, liftProgress, validLiftRecord } from './rules';
 import type { Arena, LiftState } from './rules';
+import { floorHeight } from './volume';
 import { STAGES, FURNITURE } from './stages';
 
 const players = (count: number): PlayerInfo[] => Array.from({length:count}, (_, i) => ({
@@ -135,7 +136,7 @@ describe('Lift Lobby moving jobs',()=>{
     expect(done.arenas.map(a=>a.finishTick)).toEqual([1,1]);
     expect(liftLobby.results(done).teams?.map(t=>t.place)).toEqual([1,1]);
     const record=liftProgress(done);expect(validLiftRecord(record)).toBe(true);
-    expect(record['v3:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
+    expect(record['v4:1:versus:2']).toMatchObject({ticks:1,medal:'gold',challenge:true});
     const replay=structuredClone(done);replay.previous=record;
     for(const arena of replay.arenas){arena.finishTick=50;arena.challengeMet=false;}
     expect(liftProgress(replay)).toBe(record);
@@ -182,12 +183,13 @@ it.each([9,10])('tracks the signature delivery order for job %i and saves its re
       if(!load)throw Error('Missing load');
       load.x=stage.truck.x+stage.truck.w/2;
       load.y=stage.truck.y+stage.truck.h/2;
+      load.z=floorHeight(load,stage);
       state=step(state,[['p1',frame(1,0)]]);
     }
     expect(state.over).toBe(true);
     const saved=liftProgress(state);
     expect(validLiftRecord(saved)).toBe(true);
-    expect(saved['v3:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
+    expect(saved['v4:'+String(stageId)+':coop:1']).toMatchObject({challenge:!signatureFirst,medal:'gold'});
   }
 });
 
@@ -205,6 +207,7 @@ it.each([9,10])('rejects tied deliveries in either manifest order for job %i',st
       if(!load.delivered) {
         load.x=stage.truck.x+stage.truck.w/2;
         load.y=stage.truck.y+stage.truck.h/2+(index===0 ? -1.2 : 1.2);
+        load.z=floorHeight(load,stage);
       }
     }
     arena.delivered=arena.total-2;

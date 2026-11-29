@@ -1,0 +1,223 @@
+import { trafficBody, trafficClock, trafficRoutes, type TrafficRoute } from '../src/traffic';
+import { secretDoor } from '../src/secret-rooms';
+import { staircase } from '../src/stairs';
+import type { Stage } from '../src/stages';
+import type { Arena } from '../src/types';
+import { add, type Queue } from './gpu';
+import { makeServiceEquipment } from './service-equipment';
+import { makeTransforms, type Vector } from './transforms';
+
+const {basis,rod}=makeTransforms();
+const ink:Vector=[.12,.18,.20], zinc:Vector=[.57,.68,.69], paint:Vector=[.15,.43,.42];
+const amber:Vector=[.93,.64,.19], cream:Vector=[.97,.89,.70], wood:Vector=[.59,.35,.19];
+const rust:Vector=[.70,.25,.16], green:Vector=[.24,.50,.26], plum:Vector=[.45,.24,.41];
+
+// Static scenery has a separate GPU instance buffer from the moving cart bodies.
+const fixed='route-block';
+function frame(q:Queue,mesh:string,x:number,y:number,dx:number,dy:number,base=0) {
+  const point=(along:number,across:number,z:number)=>({x:x+dx*along-dy*across,y:y+dy*along+dx*across,z:base+z});
+  return {
+    box(a:number,b:number,z:number,l:number,w:number,h:number,colour:Vector) {
+      add(q,mesh,basis([dx*l,dy*l,0],[-dy*w,dx*w,0],[0,0,h],point(a,b,z)),colour);
+    },
+    bar(a:number,b:number,z:number,c:number,d:number,top:number,r:number,colour:Vector) {
+      add(q,mesh,rod(point(a,b,z),point(c,d,top),r),colour);
+    }
+  };
+}
+
+function addLane(q:Queue,route:TrafficRoute) {
+  const x=route.end.x-route.start.x,y=route.end.y-route.start.y,length=Math.hypot(x,y);
+  const f=frame(q,fixed,route.start.x,route.start.y,x/length,y/length);
+  const margin=route.h/2+.08, start=-route.w/2, end=length+route.w/2;
+  // Open dashed sides show the sweep. Chevron pairs point inward at the stops.
+  const count=Math.max(3,Math.round((end-start)/.95)),pitch=(end-start)/count;
+  for(const side of [-1,1]) for(let i=0;i<count;i++) {
+    const a=start+(i+.5)*pitch;
+    f.box(a,side*margin,.094,pitch*.28,.069,.008,ink);
+    f.box(a,side*margin,.106,pitch*.24,.045,.006,amber);
+  }
+  for(const [tip,sign] of [[start,1],[end,-1]] as const) for(const side of [-1,1])
+    f.bar(tip,side*margin*.70,.105,tip+.28*sign,0,.105,.049,cream);
+}
+
+function addStaircase(q:Queue,job:Stage) {
+  const s=staircase(job);
+  if(!s) return;
+  const f=frame(q,fixed,s.x,s.y,s.dx,s.dy),depth=s.run/s.steps,height=s.rise/s.steps,half=s.width/2;
+  for(let i=0;i<s.steps;i++) {
+    const top=height*(i+1),a=(i+.5)*depth;
+    f.box(a,0,top/2,depth/2,half,top/2,i%2?zinc:paint);
+    f.box(i*depth+.035,0,top+.006,.037,half,.009,cream);
+  }
+  f.box(s.run+s.landing/2,0,s.rise/2,s.landing/2,half,s.rise/2,paint);
+  f.box(s.run+s.landing/2,0,s.rise-.025,s.landing/2,half+.013,.028,zinc);
+  const rear=s.run+s.landing,edge=half-.042;
+  for(const sign of [-1,1]) {
+    const b=edge*sign;
+    // One continuous banister over the flight and landing. Leave the low entrance clear.
+    f.bar(depth,b,height+.72,s.run,b,s.rise+.72,.032,wood);
+    f.bar(s.run,b,s.rise+.72,rear,b,s.rise+.72,.032,wood);
+    for(const [a,z] of [[depth,height],[s.run/2,s.rise/2],[s.run,s.rise],[rear,s.rise]] as const)
+      f.box(a,b,z+.355,.026,.026,.355,ink);
+  }
+  f.bar(rear,-edge,s.rise+.72,rear,edge,s.rise+.72,.032,wood);
+}
+
+function cart(q:Queue,route:TrafficRoute,clock:number) {
+  const body=trafficBody(route,clock), x=body.x,y=body.y,dx=Math.cos(body.angle),dy=Math.sin(body.angle);
+  const f=frame(q,'block',x,y,dx,dy,body.z), r=frame(q,'round',x,y,dx,dy,body.z);
+  const l=body.w/2,w=body.h/2,h=route.height,deck=h*.24;
+  for(const a of [-1,1]) for(const b of [-1,1])
+    r.box(a*l*.72,b*w*.79,deck*.48,deck*.50,w*.13,deck*.49,ink);
+  f.box(0,0,deck,l,w,h*.048,ink);
+  f.box(0,0,deck+.037,l*.95,w*.96,.036,amber);
+  const base=deck+.073, available=h-base;
+  for(const b of [-1,1]) f.bar(-l*.88,b*w*.80,deck,-l*.88,b*w*.80,h*.94,.032,zinc);
+  f.bar(-l*.88,-w*.80,h*.94,-l*.88,w*.80,h*.94,.041,ink);
+  const load=(z:number)=>base+available*z;
+  switch(route.theme) {
+    case 'flowers':
+    case 'produce': {
+      f.box(.04*l,0,load(.22),l*.76,w*.89,available*.22,wood);
+      for(const side of [-1,1]) f.box(.04*l,side*w*.91,load(.37),l*.78,.028,.041,cream);
+      for(const a of [-.36,.35]) for(const b of [-.44,.44]) {
+        if(route.theme==='flowers') {
+          f.bar(a*l,b*w,load(.4),a*l,b*w,load(.83),.026,green);
+          r.box(a*l,b*w,load(.82),l*.22,w*.32,available*.18,plum);
+        } else r.box(a*l,b*w,load(.58),l*.27,w*.38,available*.24,a*b>0?green:rust);
+      }
+      break;
+    }
+    case 'coffee':
+    case 'dishes':
+      for(const side of [-1,1]) {
+        const a=side*l*.34;
+        if(route.theme==='coffee') {
+          r.box(a,0,load(.44),l*.28,w*.71,available*.46,zinc);
+          r.box(a,0,load(.91),l*.11,w*.22,available*.075,ink);
+        } else for(let i=0;i<4;i++) r.box(a,0,load(.13+i*.21),l*.31,w*.76,available*.093,i%2?cream:zinc);
+      }
+      break;
+    case 'files':
+    case 'scenery':
+      for(let i=0;i<4;i++) {
+        const a=(i-1.5)*l*.39,tall=available*(.77+i*.07);
+        f.box(a,0,base+tall/2,l*.14,w*.78,tall/2,route.theme==='scenery'?(i%2?plum:rust):(i%2?paint:wood));
+        f.box(a,w*.79,base+tall*.67,l*.085,.012,tall*.10,cream);
+      }
+      break;
+    case 'laundry':
+    case 'linen':
+      f.box(0,0,load(.40),l*.79,w*.86,available*.40,route.theme==='linen'?paint:plum);
+      for(const b of [-1,1]) f.box(0,b*w*.875,load(.72),l*.81,.028,.038,zinc);
+      for(const a of [-.46,0,.46]) r.box(a*l,0,load(.81),l*.25,w*.78,available*.18,cream);
+      break;
+    case 'parcel':
+    case 'freight':
+      for(const a of [-.35,.39]) {
+        const tall=available*(a<0?1:.65);
+        f.box(a*l,0,base+tall/2,l*.32,w*.84,tall/2,route.theme==='freight'?paint:wood);
+        f.box(a*l,0,base+tall+.008,.034,w*.85,.011,cream);
+        f.box(a*l,w*.85,base+tall/2,.034,.014,tall/2,cream);
+      }
+  }
+}
+
+/** Job 3 hides an archive behind a tambour. The backlot has a bolted stage-flat portcullis. */
+function secretPassage(job:Stage,solid:Queue) {
+  const secret=secretDoor(job);
+  if(!secret) return;
+  const {gate,room,exit,relic}=secret,archive=job.id===3;
+  const x=gate.x+gate.w/2,y=gate.y+gate.h/2,w=gate.w/2,thick=gate.h/2;
+  const door=frame(solid,'block',x,y,1,0);
+  const back=frame(solid,'block',room.x,room.y,1,0);
+  const palette=archive?paint:plum,edge=archive?zinc:wood;
+  return (arena:Arena,tick:number,reduced:boolean)=>{
+    const discovered=arena.secretOpenedAt!==undefined;
+    const slide=discovered?(reduced?1:Math.min(1,Math.max(0,(tick-(arena.secretOpenedAt??tick))/18))):0;
+    const lintel=1.97,base=slide*(lintel-.12);
+    for(const sign of [-1,1]) door.box(sign*w,0,1.0,.047,thick+.05,1,edge);
+    door.box(0,0,lintel+.075,w+.082,thick+.085,.085,ink);
+    const panel=(lintel-base)/2;
+    door.box(0,0,base+panel,w-.035,thick,panel,palette);
+    if(archive) {
+      for(let i=1;i<=5;i++) {
+        const z=base+i*.32;
+        if(z<lintel) door.box(0,0,z,w-.036,thick+.022,.018,zinc);
+      }
+    } else {
+      for(const a of [-.7,-.3,.3,.7]) door.box(a*w,0,base+panel,.028,thick+.025,panel,ink);
+      if(base+.45<lintel) door.box(0,0,base+.45,w-.037,thick+.04,.04,wood);
+    }
+    if(base+.9<lintel) {
+      door.box(0,0,base+.90,w*.17,thick+.08,.12,amber);
+      door.box(0,0,base+.91,.025,thick+.09,.06,ink);
+    }
+    if(!discovered) return;
+    const middle=room.w/2,half=room.h/2;
+    back.box(middle,half,-.055,middle,half,.08,archive?paint:ink);
+    // Flush tiles preserve the entire collision footprint and leave the collection pad accessible.
+    const tiles=4;
+    for(let i=0;i<tiles;i++) for(let j=0;j<tiles;j++) {
+      const a=room.w*(i+.5)/tiles,b=room.h*(j+.5)/tiles;
+      back.box(a,b,.025,middle/tiles-.021,half/tiles-.021,.008,
+        archive?((i+j)%2?zinc:cream):((i+j)%2?plum:wood));
+    }
+    for(const side of [0,room.h]) {
+      const height=side===0?.65:.16;
+      back.box(middle,side,height/2,middle,.054,height/2,edge);
+      back.box(middle,side,height,middle,.07,.026,amber);
+    }
+    for(const side of [0,room.w]) back.box(side,half,.10,.052,half,.10,edge);
+    if(archive) {
+      // A bank of recessed letter slots runs along the low back wall.
+      for(let i=0;i<6;i++) {
+        const x=(i+.5)*room.w/6,span=room.w/12-.05;
+        back.box(x,.05,.40,span,.055,.19,paint);
+        back.box(x,.112,.44,span*.68,.018,.023,ink);
+        back.box(x,.116,.32,.068,.021,.032,amber);
+      }
+    } else {
+      for(let i=0;i<7;i++) back.box((i+.5)*room.w/7,0,.83,.22,.075,.16,plum);
+      // A painted opera dragon mask hangs above the backlot vault seal.
+      const mask=frame(solid,'round',room.x+middle,room.y,1,0);
+      mask.box(0,.08,1.11,.40,.13,.40,rust);
+      for(const side of [-1,1]) {
+        back.bar(middle+side*.21,.10,1.33,middle+side*.37,.10,1.63,.045,amber);
+        mask.box(side*.15,.20,1.16,.075,.032,.065,cream);
+        mask.box(side*.15,.228,1.16,.034,.018,.041,ink);
+      }
+      mask.box(0,.21,.99,.16,.06,.10,amber);
+    }
+    // Two floor chevrons identify the return pad. The seal's silhouette survives small split views.
+    const pad=frame(solid,'block',exit.x,exit.y,1,0);
+    pad.box(0,0,.048,.47,.43,.014,ink);
+    for(const offset of [-.18,.12]) for(const side of [-1,1])
+      pad.bar(-.20*side,offset+.12,.082,0,offset-.10,.082,.044,cream);
+    if(!arena.secretFound) {
+      const token=frame(solid,'block',relic.x,relic.y,1,0);
+      token.box(0,0,.067,.39,.39,.036,edge);
+      token.box(0,0,.22,.24,.24,.14,palette);
+      token.box(0,0,.38,.27,.27,.038,amber);
+      token.bar(-.17,0,.58,0,0,.81,.047,amber);
+      token.bar(0,0,.81,.17,0,.58,.047,amber);
+      token.bar(.17,0,.58,0,0,.43,.047,amber);
+      token.bar(0,0,.43,-.17,0,.58,.047,amber);
+    }
+  };
+}
+
+/** Static floor markings and rails are uploaded once. The obstacle always shows its collision position. */
+export function makeStageFixtures(scenery:Queue,solid:Queue,job:Stage) {
+  const routes=trafficRoutes(job);
+  for(const route of routes) addLane(scenery,route);
+  addStaircase(scenery,job);
+  const reveal=secretPassage(job,solid);
+  const equipment=makeServiceEquipment(scenery,solid,job);
+  return (arena:Arena,tick:number,reduced=false)=>{
+    for(const [index,route] of routes.entries()) cart(solid,route,trafficClock(arena,index,arena.finishTick??tick));
+    reveal?.(arena,tick,reduced);
+    equipment(arena,tick,reduced);
+  };
+}
