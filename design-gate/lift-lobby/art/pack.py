@@ -69,17 +69,18 @@ if mode == 'campaign':
     # Use Pillow's bundled scalable font so export works on a non-Mac build machine.
     heading = ImageFont.load_default(size=26)
     label = ImageFont.load_default(size=17)
+    caption = ImageFont.load_default(size=20)
     for mode, title in [('stage','The moving jobs'), ('workshop','A workshop in every neighbourhood')]:
-        board = Image.new('RGB',(1440, 100 + 394 * ((len(jobs) + 3) // 4)),'#FAF3E3')
+        board = Image.new('RGB',(1440, 890),'#FAF3E3')
         draw = ImageDraw.Draw(board)
         draw.text((30,19),title,font=heading,fill='#303B39')
         for i,job in enumerate(jobs):
-            x=24+(i%4)*350
-            y=82+(i//4)*394
+            x=18+(i%5)*282
+            y=82+(i//5)*394
             with Image.open(scratch / f'{mode}-{job["id"]}.png') as photograph:
-                photograph.thumbnail((342,240),Image.Resampling.LANCZOS)
+                photograph.thumbnail((274,240),Image.Resampling.LANCZOS)
                 board.paste(photograph,(x,y))
-            draw.text((x,y+205),f'{job["id"]}. {job["name"]}',font=heading,fill='#303B39')
+            draw.text((x,y+205),f'{job["id"]}. {job["name"]}',font=caption,fill='#303B39')
             draw.multiline_text((x,y+248),'\n'.join(r['name'] for r in job['rooms'][:3]),
                                 font=label,fill='#63594D',spacing=5)
         board.save(HERE / f'expanded-{mode}s.webp',quality=92,method=5)
