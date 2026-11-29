@@ -4,10 +4,25 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
 try{
-    const {page,field,phone,button,steer}=await phoneShift(browser,process.argv[2],process.env.JUN_PHONE_CHOP?readFileSync(0,'utf8').trim():undefined);
+    const {page,field,phone,button,steer}=await phoneShift(browser,process.argv[2],(process.env.JUN_PHONE_CHOP||process.env.JUN_MOVEMENT_CLIP)?readFileSync(0,'utf8').trim():undefined);
     const info=()=>field.evaluate(node=>{const v=node.currentView;return {id:v.level.id,phase:v.phase,tick:v.tick,total:v.timer.total,cooks:v.cooks.length,position:[v.cooks[0].x,v.cooks[0].y],score:v.kitchens[0].score,served:v.kitchens[0].completed};});
     const before=await info();console.log('initial',before);assert.equal(before.id,'zi-char-full-house');assert.equal(before.phase,'play');
     const read=()=>field.evaluate(n=>{const v=n.currentView,c=v.cooks[0];return {c,item:v.items.find(i=>i.place.kind==='held'&&i.place.cook===c.id),stations:v.stations};});
+    if(process.env.JUN_MOVEMENT_CLIP){
+        await field.evaluate(node=>{
+            const stream=node.querySelector('canvas').captureStream(30);
+            const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8'}),chunks=[];
+            recorder.ondataavailable=e=>chunks.push(e.data);
+            node.finishMovement=()=>new Promise(resolve=>{
+                recorder.onstop=async()=>{
+                    stream.getTracks().forEach(track=>track.stop());
+                    resolve(Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer())));
+                };
+                recorder.stop();
+            });
+            recorder.start();
+        });
+    }
     await steer(0,1,()=>document.querySelector('[data-full-stage]').currentView.cooks[0].y>=3.45);
     await steer(-1,0,()=>{const v=document.querySelector('[data-full-stage]').currentView;return v.level.tiles[v.cooks[0].targetTile]?.ingredient==='pineapple';});
     await button('cross').tap();
@@ -68,6 +83,16 @@ try{
     await page.waitForFunction(id=>document.querySelector('[data-full-stage]').currentView.items.some(i=>i.id===id&&i.place.cook==='seat-1'),food);
     await button('triangle').tap();
     await page.waitForFunction(id=>document.querySelector('[data-full-stage]').currentView.items.some(i=>i.id===id&&i.place.kind!=='held'),food);
+    if(process.env.JUN_MOVEMENT_CLIP){
+        await steer(1,0,()=>document.querySelector('[data-full-stage]').currentView.cooks[0].x>3.2);
+        const beforeDash=(await read()).c;
+        await button('square').tap();
+        await page.waitForFunction(at=>document.querySelector('[data-full-stage]').currentView.cooks[0].dashReadyAt>at,beforeDash.dashReadyAt??0);
+        await page.waitForTimeout(350);
+        const afterDash=(await read()).c;
+        assert.ok(Math.hypot(afterDash.x-beforeDash.x,afterDash.y-beforeDash.y)>.25);
+        writeFileSync(process.env.JUN_MOVEMENT_CLIP,Buffer.from(await field.evaluate(node=>node.finishMovement())));
+    }
     console.log('Verified mobile pickup, work, collect and throw of item',food);
     assert.notDeepEqual((await info()).position,before.position);
 }finally{await browser.close();}

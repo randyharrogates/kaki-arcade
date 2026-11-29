@@ -137,3 +137,11 @@ Jun's front texture now lowers her upper eyelids, shifts her gaze and lifts one 
 The co-op test unlocked Jun, collected pineapple, chopped it with the phone work button, retrieved it and threw it. The paired Teams test unlocked Jun, moved both seats and checked blade height and overlap against the ingredient at eight headings and two distances. The other library poses use controlled renderer snapshots. On the final local co-op recording, 181 host animation-frame intervals had median and p95 of 16.7 ms. One browser-controller press took 35.1 ms to appear as work on the host. This is a local diagnostic measurement.
 
 Review: clean for the addressed contact, ownership, maximum-reach and event-timestamp findings. Randy's visual sign-off is pending.
+
+### Revised walking, dashing and item transfers
+
+Jun plants her support ankle in world space and plans the next landing from the distance traveled. The renderer adjusts her pelvis height to keep the planted leg within reach. Dashing transitions through push-off, suspension and landing. Prepared sets and bowls have two supporting hands, while loose ingredients use her throwing hand. Direct transfers use an item path shared by giver and receiver. A throw gathers at the carrying hand, releases and joins the published flight.
+
+The paired renderer checks planted ankle positions through full-speed walking and stopping against their world-space targets (maximum permitted error 0.035 tiles). The phone-controller shift exercised pickup, carry, work, collect, throw and dash. The handoff and receiving poses in the close-up reel come from controlled paired-room snapshots. [Movement close-ups](../../design-gate/wok-kaki-anime/jun-actions/movement-review.mp4) · [Controller recording](../../design-gate/wok-kaki-anime/jun-actions/live-movement.mp4)
+
+Review: clean on the walking reach, dish transition and dash-reset findings.

@@ -1,6 +1,7 @@
 import { festivalCostumes } from '../../apps/web/src/festival-costumes';
+import {footwork} from './footwork.js';
 import { boardPosition,chopStroke } from './work-stroke.js';
-import { heldPosition, motionHistory, progress } from './kitchen-motion.js';
+import { throwGrip, heldPosition, motionHistory, progress } from './kitchen-motion.js';
 import { drawFood } from './food.js';
 import { action, flightPose, saboPose, TILE } from '../../games/tabao-rush/host/model.ts';
 import { DASH_COOLDOWN } from '../../games/tabao-rush/src/rules/state.ts';
@@ -13,7 +14,7 @@ export function kitchen(canvas) {
     const scene = geometry(canvas), part = scene.part;
     const history=motionHistory();
     const dashLaunch=new Map(), previousPosition=new Map();
-    const workOffsets=new Map();
+    const workOffsets=new Map(),step=footwork(),renderedCooks=new Map();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const food=(...args)=>drawFood(part,...args);
     function counter(x, z, tile, tilt=0) {
@@ -95,7 +96,7 @@ export function kitchen(canvas) {
         const dx=Math.cos(angle),dz=Math.sin(angle);
         const chopping=station?.type==='chop' && pose!=='extinguish';
         const lift=chopping?chopStroke(station.progress,station.total,reduced.matches):0;
-        const carry=held&&heldPosition(held,c,view,history);
+
         const service=[...history.servings.values()].find(s=>s.cook.id===c.id);
         const pour=station?null:[...history.clips.values()].find(clip=>clip.cook===c.id && clip.tile===c.targetTile && !held && !clip.kind);
         const tick=reduced.matches?0:view.tick, phase=tick*.33+index;
@@ -105,13 +106,22 @@ export function kitchen(canvas) {
         const t=dash?dashAge/18:1;
         const drive=dash?Math.pow(1-t,1.7):0;
         const brake=dash?Math.sin(Math.PI*Math.max(0,(t-.36)/.64)):0;
+        if(!dash||previousPosition.get(c.id)?.tick>view.tick)dashLaunch.delete(c.id);
         let launch=dashLaunch.get(c.id);
-        if(dash && launch?.ready!==c.dashReadyAt){
+        if(dash && (launch?.ready!==c.dashReadyAt||launch.level!==view.level.id||view.tick<launch.tick)){
             const previous=previousPosition.get(c.id);
-            const from=previous && previous.tick<view.tick?previous:c;
-            launch={ready:c.dashReadyAt,x:from.x,z:from.y??c.y,angle};dashLaunch.set(c.id,launch);
+            const from=previous?.level===view.level.id && previous.tick<view.tick?previous:c;
+            launch={ready:c.dashReadyAt,level:view.level.id,tick:view.tick,x:from.x,z:from.y??c.y,angle,travel:Math.hypot(c.x-from.x,c.y-from.y)};dashLaunch.set(c.id,launch);
         }
-        previousPosition.set(c.id,{x:c.x,y:c.y,tick:view.tick});
+        previousPosition.set(c.id,{x:c.x,y:c.y,tick:view.tick,level:view.level.id});
+        if(dash && launch){
+            const u=Math.min(1,dashAge/8),lag=.85*(1-u)**2;
+            c={...c,x:c.x+(launch.x-c.x)*lag,y:c.y+(launch.z-c.y)*lag};
+        }
+        renderedCooks.set(c.id,c);
+        const carry=held&&heldPosition(held,c,view,history);
+        const gait=step(c,view,angle,reduced.matches,dash);
+        const airborne=dash&&launch.travel>.24?Math.sin(Math.PI*Math.min(1,Math.max(0,(t-.08)/.55))):0;
         const pickup=held&&history.clips.get('carry'+held.id);
         const crouch=pickup?.low?(1-progress(pickup,view.tick))*.21:0;
         const bob=Math.abs(stride)*.045+(chopping?.025*lift:0)-crouch;
@@ -123,7 +133,11 @@ export function kitchen(canvas) {
         };
         const flight=view.items.find(i=>i.place.kind==='flight'&&i.place.thrower===c.id);
         const releaseClip=history.clips.get('release'+c.id);
-        const throwing=pose==='throw'||(releaseClip&&!held&&!station);
+        const passing=releaseClip?.kind==='handoff'&&!held&&!station;
+        const passed=passing&&view.items.find(i=>i.id===releaseClip.item&&i.place.kind==='held');
+        const receiver=passed&&view.cooks.find(p=>p.id===passed.place.cook);
+        const transfer=receiver&&heldPosition(passed,receiver,view,history);
+        const throwing=pose==='throw'||(releaseClip?.kind==='throw'&&!held&&!station);
         const release=releaseClip?progress(releaseClip,view.tick):throwing&&flight?Math.min(1,(view.tick-flight.place.startStep)/14):0;
         const beat=reduced.matches?.5:(1+Math.sin(phase))/2;
         at('oval', 0, 0, .018, .40, .018, .33, 'bb9c79');
@@ -134,27 +148,30 @@ export function kitchen(canvas) {
                 (.18+.13*t)*alpha,.085*alpha,.11*alpha,n%2?'e6c89a':'f4dfb8',launch.angle);
         }
         const style=view.heads?.[c.id]??'cap';
-        const model=scene.cook(style,festivalCostumes.get(seat),{x:c.x,z:c.y,c:dx,s:dz,bob,lean:crouch*.80+drive*.32-brake*.08+(chopping?.34-.13*lift:station?.22:0),stride,drive,release,throwing,working:!!station,chopping,lift,beat:reduced.matches?0:Math.sin(phase*.28),holding:!!held,serving:!!(service||placed||pour)});
+        const model=scene.cook(style,festivalCostumes.get(seat),{x:c.x,z:c.y,c:dx,s:dz,bob,lean:crouch*.80+drive*.32-brake*.08+(chopping?.34-.13*lift:station?.22:0),airborne,gaitFeet:gait.feet,stride:gait.wave,weight:gait.weight,gaitLift:gait.lift,brake,drive,release,throwing,passing,working:!!station,chopping,lift,beat:reduced.matches?0:Math.sin(phase*.28),holding:!!held,serving:!!(service||placed||pour)});
         const limbs=[];
         for(const side of [-1,1]){
-            const swing=stride*side, foot=point(.15*swing+side*(drive*.43+brake*.22),side*.13,.082+.085*Math.max(0,swing)+(side<0?.12*drive:.035*brake));
+            const swing=(model?.jun?gait.wave:stride)*side, foot=model?.jun?gait.feet[(side+1)/2]:point(.15*swing+side*(drive*.43+brake*.22),side*.13,.082+.085*Math.max(0,swing)+(side<0?.12*drive:.035*brake));
+            if(model?.jun && airborne>.001){
+                const flight=point(side*.19,side*.10,side>0?.24:.18);
+                for(let k=0;k<3;k++)foot[k]+=(flight[k]-foot[k])*airborne;
+            }
             if(!model){link(point(0,side*.12,.31),foot,.115,'55534b');
             part('oval',...foot,.24,.13,.145,dark,angle);}
-            let hand=point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
+            let hand=model?.jun?point(.09-swing*.17,side*.19,.62+.075*Math.abs(swing)):point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
             if(pose==='carry-walk')hand=point(.32,side*.16,.51+bob);
             if(carry){
-                hand=[carry.x-dz*side*.16,carry.y+.04,carry.z+dx*side*.16];
+                const vessel=!!held.container||['plate','dirty-plate','dish'].includes(held.kind);
+                if(vessel||side>0||pickup?.meet){
+                    const rim=held.container==='cup'?.065:held.container==='bowl'?.13:vessel?.17:.03;
+                    hand=[carry.x-dz*side*rim,carry.y+(vessel?.055:.037),carry.z+dx*side*rim];
+                }else hand=point(.085-swing*.09,-.22,.65+.045*Math.abs(swing));
             }
             if(placed&&!held&&!station){
                 const t=progress(placed,view.tick),reach=1-t*t;
                 const fx=placed.tile%view.level.width+.5,cx=Math.floor(placed.tile/view.level.width)+.5;
                 const aim=point(.16,side*.105,.52);
                 hand=[aim[0]+(fx-aim[0])*.68*reach,.52+.17*reach,aim[2]+(cx-aim[2])*.68*reach];
-            }
-            const refused=history.clips.get('refused'+c.id);
-            if(refused&&held){
-                const retreat=Math.sin(Math.PI*progress(refused,view.tick));
-                hand=point(.38-.11*retreat,side*.14,.55+.08*retreat);
             }
             if(pour){
                 const tx=pour.tile%view.level.width+.5,tz=Math.floor(pour.tile/view.level.width)+.5;
@@ -166,8 +183,16 @@ export function kitchen(canvas) {
                 const reach=Math.sin(progress(service,view.tick)*Math.PI);
                 hand=point(.28+.35*reach,side*.16,.58+.08*reach);
             }
-            if(throwing)hand=point(.54-.28*release,side*(.15+.08*release),.72-.26*release);
-            if(dash && pose!=='carry-walk')hand=point(side*(drive*.37-brake*.16),side*.22,.46+side*.14*drive);
+            if(throwing){
+                const follow=Math.sin(Math.PI*Math.min(1,release/.46));
+                hand=side>0?point(...throwGrip(release))
+                    :point(.08-.12*follow,-.23,.64+.035*follow);
+            }
+            if(transfer && side>0){
+                const retreat=Math.max(0,Math.min(1,(release-.45)/.55)),home=point(.09,.21,.57);
+                hand=[transfer.x,transfer.y+.035,transfer.z].map((v,i)=>v+(home[i]-v)*retreat);
+            }
+            if(dash && !held&&!throwing&&!passing)hand=point(.12+side*(drive*.26-brake*.13),side*.19,.64+side*.12*drive);
             if(pose==='extinguish'){
                 hand=point(.35,side*.12,.54);
                 if(side===1)for(let n=0;n<3;n++)at('oval',.44+n*.13,0,.62+n*.075,.12+n*.045,.08+n*.035,.11+n*.04,'e5e4d2');
@@ -230,14 +255,14 @@ export function kitchen(canvas) {
                 }
             }
             const shoulder=point(.02+drive*.10,side*.20,.57+bob);
-            if(carry && history.clips.has('carry'+held.id)){
+            if(!model?.jun && carry && history.clips.has('carry'+held.id)){
                 const reach=Math.hypot(hand[0]-shoulder[0],hand[1]-shoulder[1],hand[2]-shoulder[2]);
                 if(reach>.57)hand=hand.map((v,i)=>shoulder[i]+(v-shoulder[i])*.57/reach);
             }
             const elbow=station
                 ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
                 : point(.06-swing*.09,side*.28,.445+bob);
-            if(model){limbs.push([side,{hand,foot}]);continue;}
+            if(model){limbs.push([side,{hand,foot,pitch:gait.pitches[(side+1)/2]}]);continue;}
             link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,throwing?.065:.13,.13,skin,angle);
             if(throwing)for(let n=-1;n<2;n++)
                 part('oval',hand[0]+dx*.07-dz*n*.039,hand[1],hand[2]+dz*.07+dx*n*.039,.11,.035,.031,skin,angle);
@@ -275,7 +300,7 @@ export function kitchen(canvas) {
         let x, z, y;
         if(placement){({x,z,y}=placement);}
         else if (loc.kind === 'held') {
-            const c = view.cooks.find(c => c.id === loc.cook);
+            const c = renderedCooks.get(loc.cook)??view.cooks.find(c => c.id === loc.cook);
             if (!c)
                 return;
             ({x,z,y}=heldPosition(i,c,view,history));
@@ -283,6 +308,16 @@ export function kitchen(canvas) {
         else if (loc.kind === 'flight') {
             const arc=flightPose(i,view.tick,{});
             x=arc.x;z=arc.y;y=.13+arc.release*.4+arc.height/TILE;
+            const shot=history.clips.get('release'+loc.thrower);
+            if(shot?.item===i.id && shot.origin){
+                const sender=renderedCooks.get(loc.thrower);
+                if(sender){
+                    const age=view.tick-shot.start,u=Math.min(1,Math.max(0,(age-4)/5)),blend=u*u*(3-2*u);
+                    const [f,side,h]=throwGrip(progress(shot,view.tick)),a=sender.facing*Math.PI/4;
+                    const gx=sender.x+Math.cos(a)*f-Math.sin(a)*side,gz=sender.y+Math.sin(a)*f+Math.cos(a)*side;
+                    x=gx+(x-gx)*blend;z=gz+(z-gz)*blend;y=h-.037+(y-h+.037)*blend;
+                }
+            }
         }
         else {
             x = loc.tile % view.level.width + .5;
@@ -361,6 +396,7 @@ export function kitchen(canvas) {
     }
     function draw(view) {
         const { width, height, tiles } = view.level;
+        renderedCooks.clear();
         const served=history.update(view,reduced.matches);
         const woks=new Map(view.stations.filter(s=>s.type==='wok'&&s.worker!=null&&!s.fire&&s.contents?.kind!=='burnt')
             .map(s=>[s.tile,reduced.matches?0:Math.max(0,Math.sin(view.tick*.33))]));
@@ -417,8 +453,8 @@ export function kitchen(canvas) {
         for(const clip of history.servings.values()){
             const t=progress(clip,view.tick), c=clip.cook, a=c.facing*Math.PI/4;
             const endX=clip.tile%width+.5+.19*Math.cos(a),endZ=Math.floor(clip.tile/width)+.5+.19*Math.sin(a);
-            const startX=c.x+.39*Math.cos(a),startZ=c.y+.39*Math.sin(a);
-            item(clip.dish,view,null,{x:startX+(endX-startX)*t,z:startZ+(endZ-startZ)*t,y:.51+.16*Math.min(1,t*3)});
+            const {x:startX,z:startZ,y:startY}=clip.origin;
+            item(clip.dish,view,null,{x:startX+(endX-startX)*t,z:startZ+(endZ-startZ)*t,y:startY+(.67-startY)*Math.min(1,t*3)});
         }
         scene.draw(width, height);
         return served;

@@ -14,12 +14,12 @@ export async function captureJunActions({renderer,actorKey}){
     const base=document.querySelector('[data-full-stage]').currentView;
     const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=900;
     const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
-    let bones,bob=0,lean=0;
+    let bones,bob=0,lean=0,uploads=0;
     const locations=new Map(),location=gl.getUniformLocation.bind(gl);
     gl.getUniformLocation=(program,name)=>{const loc=location(program,name);locations.set(loc,name);return loc;};
     // Programs already exist; the skinned cook is the only mat4 array in this renderer.
     const set=gl.uniformMatrix4fv.bind(gl);
-    gl.uniformMatrix4fv=(loc,transpose,data)=>{if(data.length===53*16)bones=Array.from(data);set(loc,transpose,data);};
+    gl.uniformMatrix4fv=(loc,transpose,data)=>{if(data.length===53*16){bones=Array.from(data);uploads++;}set(loc,transpose,data);};
     const scalar=gl.uniform1f.bind(gl);
     gl.uniform1f=(loc,val)=>{
         if(locations.get(loc)==='bob')bob=val;
@@ -44,6 +44,9 @@ export async function captureJunActions({renderer,actorKey}){
         ['Wash plate','sink'],['Extinguish','wok'],['Discard','bin'],['Serve','serving'],
         ['Collect plate','dish-rack'],['Collect return','return-counter'],['Shared pantry'],['Refused service','serving'],['Sabo hatch'],['Gold order','serving']
     ];
+    const {footwork}=await import(new URL('footwork.js',globalThis.location.origin+renderer).pathname);
+    const probe=footwork();
+    let plantedSamples=0,maxSlip=0;
     const clips=[];
     const crop=document.createElement('canvas');crop.width=200;crop.height=180;
     const ctx=crop.getContext('2d');
@@ -51,13 +54,15 @@ export async function captureJunActions({renderer,actorKey}){
         for(const [label,type] of rows){
             const station={...base.stations.find(s=>s.type==='chop'),type:type??'plating',tile,contents:null,worker:null,supply:[]};
             const tiles=base.level.tiles.map((t,i)=>i===tile?{kind:'station',stationType:station.type}:t);
-            const c={...jun,x:x-.73,y:z+.02,facing:0,targetTile:tile,vx:0,vy:0,dashReadyAt:undefined};
+            const movingProp=['Handoff','Receive handoff','Throw','Catch'].includes(label);
+            const c={...jun,x:x-(movingProp?1.65:.73),y:z+.02,facing:0,targetTile:tile,vx:0,vy:0,dashReadyAt:undefined};
             const level={...base.level,id:'jun-'+label,tiles},frames=[];
-            for(let tick=0;tick<=24;tick+=2){
+            const extended=movingProp||['Walk','Dash','Carry ingredient','Carry set','Carry bowl','Dash carrying'].includes(label);
+            for(let tick=0;tick<=(extended?54:24);tick+=2){
                 const moving=['Walk','Carry ingredient','Carry set','Carry bowl','Dash','Dash carrying'].includes(label);
-                const cook={...c,vx:moving?1:0,x:c.x+(moving?.008*tick:0)};
+                const cook={...c,vx:moving&&tick<40?3:0,x:moving?c.x-1.55+.05*Math.min(40,tick):c.x,y:c.y+(moving?1:0)};
                 const dash=label.startsWith('Dash');
-                if(dash)cook.dashReadyAt=60;
+                if(dash && tick>=6){cook.dashReadyAt=66;cook.x+=.90;}
                 const contents=label==='Spread kaya'?{...prepared,contents:[{...raw,ingredient:'bread',processes:['grill']}]}:
                     label==='Wash plate'?{...plate,kind:'dirty-plate'}:type==='wok'?{...raw,ingredient:'kway-teow',kind:'chopped'}:type==='pot'?broth:raw;
                 const st={...station,progress:90+tick,total:180,status:'working'};
@@ -81,15 +86,16 @@ export async function captureJunActions({renderer,actorKey}){
                     const item=label==='Sabo hatch'?{...plate,kind:'dirty-plate'}:raw;
                     if(tick<4)held(item);else if(label==='Place')counter(item);
                 }
-                if(label==='Receive handoff')items.push({...raw,place:{kind:'held',cook:tick<4?'other':cook.id}});
-                if(label==='Handoff')items.push({...raw,place:{kind:'held',cook:tick<4?cook.id:'other'}});
+                if(label==='Receive handoff')items.push({...raw,place:{kind:'held',cook:tick<12?base.cooks[0].id:cook.id}});
+                if(label==='Handoff')items.push({...raw,place:{kind:'held',cook:tick<12?cook.id:base.cooks[0].id}});
                 if(label==='Pour broth'){
                     counter(tick<4?bowl:{...bowl,contents:[broth]});if(tick<4)held(broth);
                 }
                 if(label==='Catch'||label==='Throw'){
                     const outgoing=label==='Throw';
-                    if(outgoing?tick<4:tick>=10)held(raw);
-                    else items.push({...raw,place:{kind:'flight',thrower:outgoing?cook.id:'other',duration:22,startStep:outgoing?4:0,start:{x:cook.x-.3,y:cook.y},end:{x:cook.x+.65,y:cook.y}}});
+                    if(outgoing?tick<12:tick>=16)held(raw);
+                    else if(outgoing&&tick>=34)items.push({...raw,place:{kind:'floor',tile:tile-1}});
+                    else items.push({...raw,place:{kind:'flight',thrower:outgoing?cook.id:base.cooks[0].id,duration:22,startStep:outgoing?12:0,start:{x:cook.x-(outgoing?0:.85),y:cook.y},end:{x:cook.x+(outgoing?1.6:.10),y:cook.y}}});
                 }
                 if(label==='Serve'||label==='Gold order'){
                     if(tick<4)held(prepared);
@@ -108,17 +114,39 @@ export async function captureJunActions({renderer,actorKey}){
                 }
                 if(label==='Grill'){st.turned=tick>=4;st.worker=tick===4?seat:null;}
                 if(label==='Wok toss')st.worker=tick===4?seat:null;
-                const other={...c,id:'other',x:c.x-.55,facing:0};
-                const participants=label==='Receive handoff'?[other,cook]:[cook];
+                const other={...c,id:base.cooks[0].id,x:c.x+(label==='Receive handoff'?-.60:.60),facing:label==='Receive handoff'?0:4};
+                if(label==='Receive handoff')cook.facing=4;
+                const participants=['Receive handoff','Handoff'].includes(label)?[other,cook]:[cook];
                 const view={...base,level,tick,cooks:participants,items,stations:label==='Gold order'?[]:[st],orderEvents,serviceEvents};
                 if(!clips.length&&!frames.length){
                     for(let n=0;n<150&&!bones;n++){draw(view);await new Promise(r=>setTimeout(r,25));}
                 }
+                if(label==='Handoff'&&!frames.length){
+                    let ready=false;
+                    for(let n=0;n<150&&!ready;n++){
+                        uploads=0;draw(view);ready=uploads>=4;
+                        if(!ready)await new Promise(r=>setTimeout(r,25));
+                    }
+                    if(!ready)throw Error('Handoff partner skin did not load');
+                }
                 bones=null;draw(view);
                 if(!bones)throw Error('No Jun bone palette in '+label);
+                if(label==='Walk'){
+                    const targets=probe(cook,view,0,false,false).feet;
+                    for(let side=0;side<2;side++){
+                        if(targets[side][1]>.084)continue;
+                        const b=names.indexOf(side?'foot_r':'foot_l'),rest=[12,13,14].map(i=>-binds[b*16+i]);
+                        const m=bones.slice(b*16,b*16+16);
+                        const p=[0,1,2].map(i=>.72*(m[i]*rest[0]+m[4+i]*rest[1]+m[8+i]*rest[2]+m[12+i]));
+                        const [cx,cz,cs,sn]=placement,f=p[2]+lean*p[1];
+                        const actual=[cx+cs*f+sn*p[0],p[1]+bob,cz+sn*f-cs*p[0]];
+                        const slip=Math.hypot(...actual.map((v,i)=>v-targets[side][i]));
+                        maxSlip=Math.max(maxSlip,slip);plantedSamples++;
+                    }
+                }
                 const scale=Math.min(1.52/w,1.55/(base.level.height*.74+1.5)*900/1920);
                 const dz=cook.y-base.level.height/2+.6,h=.64,f=scale*960/(1-(dz*.66913+h*.74314)/14);
-                const sx=960+(c.x+.24-w/2)*f,sy=450-(h*.66913-dz*.74314-.20)*f;
+                const sx=960+((moving?cook.x:c.x)+.18-w/2)*f,sy=450-(h*.66913-dz*.74314-.20)*f;
                 ctx.drawImage(canvas,sx-100,sy-90,200,180,0,0,200,180);
                 frames.push({tick,bob,lean,bones:bones.map(v=>Math.round(v*100000)/100000),image:crop.toDataURL('image/jpeg',.9).split(',')[1]});
             }
@@ -147,6 +175,7 @@ export async function captureJunActions({renderer,actorKey}){
                     throw Error('Board contact failed '+JSON.stringify({facing,distance,edge,reach,cross}));
             }
         }
+        if(plantedSamples<10||maxSlip>.035)throw Error('Planted ankle error '+JSON.stringify({plantedSamples,maxSlip}));
         return clips;
     }finally{draw.destroy();}
 }

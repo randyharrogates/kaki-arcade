@@ -112,15 +112,35 @@ export function cookMeshes(gl){
     // Hinge the upper body at the hips. Keep the feet on the floor as the
     // knees flex, instead of tilting the whole cook toward the counter.
     if(model.jun && pose.working)pose={...pose,lean:.105,bob:pose.bob-.072};
+    else if(model.jun)pose={...pose,lean:Math.min(.17,pose.lean),bob:pose.bob-Math.abs(pose.stride)*.045-.078+.018*pose.gaitLift-.09*pose.drive-.038*pose.brake+.11*pose.airborne,
+        x:pose.x-pose.s*pose.weight*.025,z:pose.z+pose.c*pose.weight*.025};
     const transforms={},rest=model.rest;
     function local(p){
        const x=p[0]-pose.x,z=p[2]-pose.z,y=(p[1]-pose.bob)/.72;
        return [(x*pose.s-z*pose.c)/.72,y,(x*pose.c+z*pose.s)/.72-y*pose.lean];
     }
-    const active=pose.working||pose.holding||pose.throwing||pose.serving;
+    const active=pose.working||pose.holding||pose.passing||pose.throwing||pose.serving;
+    const hips=model.jun&&!pose.working?rotateAt(rest.pelvis,'y',-.10*pose.stride):identity;
+    if(model.jun&&!pose.working&&!pose.drive){
+        // Lower the pelvis just enough that a planted leg can reach its anchor,
+        // including the final deceleration step. Keep a slight bend in the knee.
+        for(const [i,foot] of pose.gaitFeet.entries()){
+            if(foot[1]>.084)continue;
+            const side=i?'_r':'_l',hip=position(hips,rest['thigh'+side]);
+            const length=.72*(Math.hypot(...subtract(rest['calf'+side],rest['thigh'+side]))+
+                Math.hypot(...subtract(rest['foot'+side],rest['calf'+side])))-.008;
+            const forward=.72*(hip[2]+hip[1]*pose.lean);
+            const x=pose.x+forward*pose.c+.72*hip[0]*pose.s;
+            const z=pose.z+forward*pose.s-.72*hip[0]*pose.c;
+            const horizontal=Math.hypot(x-foot[0],z-foot[2]);
+            const height=Math.sqrt(Math.max(0,length*length-horizontal*horizontal));
+            pose.bob=Math.min(pose.bob,Math.max(-.22,foot[1]+height-.72*hip[1]));
+        }
+    }
+    if(model.jun)transforms.pelvis=hips;
     const torso=model.jun?compose(
-        rotateAt(rest.spine_01,'x',pose.working?.52-.18*pose.lift:pose.drive*.20+pose.beat*.009),
-        rotateAt(rest.spine_01,'y',pose.working?.10-.18*pose.lift:pose.throwing?.25*(1-pose.release):pose.stride*.075)
+        rotateAt(rest.spine_01,'x',pose.working?.52-.18*pose.lift:pose.drive*.38-pose.brake*.11+pose.gaitLift*.045+pose.beat*.009),
+        rotateAt(rest.spine_01,'y',pose.working?.10-.18*pose.lift:pose.throwing?.37*Math.sin(2*Math.PI*pose.release):pose.passing?.12:pose.stride*(pose.holding?.045:.12))
     ):identity;
     if(model.jun){
         transforms.spine_01=torso;
@@ -140,7 +160,7 @@ export function cookMeshes(gl){
             ['upperarm','lowerarm','hand',endpoints.hand,[model.jun?-side*.72:side*.4,-.48,-.35]],
             ['thigh','calf','foot',endpoints.foot,[0,0,1]]]){
             const shoulder=root==='upperarm',origin=rest[root+suffix],b=rest[mid+suffix],d=rest[tip+suffix];
-            const a=shoulder?position(torso,origin):origin;
+            const a=position(shoulder?torso:hips,origin);
             const to=shoulder?subtract(local(target),palm):local(target);
             const dir=unit(subtract(to,a)),l1=Math.hypot(...subtract(b,origin)),l2=Math.hypot(...subtract(d,b));
             const reach=Math.max(Math.abs(l1-l2)+.0001,Math.min(l1+l2-.0001,Math.hypot(...subtract(to,a))));
@@ -166,7 +186,9 @@ export function cookMeshes(gl){
                 }
             }
             if(model.jun&&!shoulder){
-                transforms[tip+suffix]=compose(segment(b,d,joint,end),rotateAt(d,'x',side*pose.stride*.22-pose.drive*.14));
+                const sole=rotateAt(d,'x',endpoints.pitch);
+                for(let i=0;i<3;i++)sole[12+i]+=end[i]-d[i];
+                transforms[tip+suffix]=sole;
             }
         }
       }
@@ -174,6 +196,7 @@ export function cookMeshes(gl){
       for(const [i,name] of model.names.entries()){let n=name;while(n&&!transforms[n])n=model.parents[n];matrices.set(transforms[n]??identity,16*i);}
       queue.push({model,pose,matrices});
     };
+    animate.jun=model.jun;
     animate.grip=(side,target)=>{
         const suffix=side<0?'_l':'_r',a=rest['upperarm'+suffix],b=rest['lowerarm'+suffix],d=rest['hand'+suffix];
         const start=position(torso,a),palm=palmOffset(side);

@@ -43,12 +43,19 @@ export function motionHistory(){
         for(const i of view.items){
             const old=before.get(i.id), from=old?.place;
             if(from?.kind==='held' && (i.place.kind==='flight'||(i.place.kind==='held'&&i.place.cook!==from.cook))){
-                start('release'+from.cook,view.tick,14);
+                const giver=previous.cooks.find(c=>c.id===from.cook);
+                const origin=giver?heldPosition(old,giver,previous,{clips}):null;
+                start('release'+from.cook,view.tick,18,{item:i.id,origin,kind:i.place.kind==='flight'?'throw':'handoff'});
             }
             if(i.place.kind!=='held')continue;
             if(from?.kind==='held'&&from.cook!==i.place.cook){
                 const giver=previous.cooks.find(c=>c.id===from.cook);
-                if(giver)start('carry'+i.id,view.tick,13,heldPosition(old,giver,previous,{clips}));
+                if(giver){
+                    const receiver=view.cooks.find(c=>c.id===i.place.cook);
+                    const fromPoint=heldPosition(old,giver,previous,{clips});
+                    const meet=receiver?{x:(giver.x+receiver.x)/2,z:(giver.y+receiver.y)/2,y:.70}:fromPoint;
+                    start('carry'+i.id,view.tick,18,{...fromPoint,meet});
+                }
             }
             if(from?.kind==='flight' && from.thrower!==i.place.cook){
                 const p=flightPose(before.get(i.id),previous.tick,{});
@@ -102,7 +109,7 @@ export function motionHistory(){
             const dish=previous.items.find(i=>i.place.kind==='held'&&i.place.cook===e.cook);
             const cook=previous.cooks.find(c=>c.id===e.cook);
             const tile=view.serviceEvents?.find(s=>s.type==='served'&&s.cook===e.cook&&s.step===e.step)?.counter??cook?.targetTile;
-            if(dish&&cook&&tile!=null&&(e.order===-1||view.stations.some(s=>s.type==='serving'&&s.tile===tile)))servings.set(id,{dish,cook,tile,start:e.step,end:e.step+24});
+            if(dish&&cook&&tile!=null&&(e.order===-1||view.stations.some(s=>s.type==='serving'&&s.tile===tile)))servings.set(id,{dish,cook,tile,origin:heldPosition(dish,cook,previous,{clips}),start:e.step,end:e.step+24});
         }
         previous=view;
         return served;
@@ -110,16 +117,34 @@ export function motionHistory(){
     return {update,clips,servings};
 }
 export const progress=(clip,tick)=>Math.max(0,Math.min(1,(tick-clip.start)/(clip.end-clip.start)));
+// The first four ticks gather and release from the carrying hand; the
+// published flight remains authoritative for catches, collisions and landing.
+export function throwGrip(t){
+    const keys=[[0,.23,.13,.647],[.14,.12,.19,.71],[.30,.46,.07,.80],[.52,.48,-.02,.76],[1,.09,.19,.59]];
+    const i=keys.findIndex(k=>k[0]>=t);
+    if(i<=0)return keys[i===0?0:keys.length-1].slice(1);
+    const a=keys[i-1],b=keys[i],u=(t-a[0])/(b[0]-a[0]),v=u*u*(3-2*u);
+    return a.slice(1).map((n,k)=>n+(b[k+1]-n)*v);
+}
 export function heldPosition(i,c,view,history){
     const angle=c.facing*Math.PI/4;
-    const x=c.x+.39*Math.cos(angle),z=c.y+.39*Math.sin(angle);
+    const vessel=!!i.container || ['dish','dirty-plate','plate'].includes(i.kind);
+    const side=vessel?0:.13,forward=vessel?.27:.23;
+    const x=c.x+forward*Math.cos(angle)-side*Math.sin(angle),z=c.y+forward*Math.sin(angle)+side*Math.cos(angle);
+    const height=vessel?.625:.61;
     const clip=history.clips.get('carry'+i.id);
     const refused=history.clips.get('refused'+c.id);
     if(refused){
         const t=Math.sin(Math.PI*progress(refused,view.tick));
-        return {x:x-.11*t*Math.cos(angle),z:z-.11*t*Math.sin(angle),y:.48+.08*t};
+        return {x:x-.11*t*Math.cos(angle),z:z-.11*t*Math.sin(angle),y:height+.08*t};
     }
-    if(!clip)return {x,z,y:.48};
-    const t=1-(1-progress(clip,view.tick))**2;
-    return {x:clip.x+(x-clip.x)*t,z:clip.z+(z-clip.z)*t,y:clip.y+(.48-clip.y)*t+.09*Math.sin(Math.PI*t)};
+    if(!clip)return {x,z,y:height};
+    const phase=progress(clip,view.tick);
+    let start=clip,end={x,z,y:height},u=phase;
+    if(clip.meet){
+        if(phase<.45){end=clip.meet;u=phase/.45;}
+        else{start=clip.meet;u=(phase-.45)/.55;}
+    }
+    const t=u*u*(3-2*u);
+    return {x:start.x+(end.x-start.x)*t,z:start.z+(end.z-start.z)*t,y:start.y+(end.y-start.y)*t+.03*Math.sin(Math.PI*t)};
 }
