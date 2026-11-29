@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { startMovingJob } from './LL-07-manifest-clearance.mjs';
 import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
+import { assertQuadRoomCodeClear } from '../../tools/lift-lobby/room-code-clearance.js';
 import { walkPoints } from '../../tools/uat/walk.js';
 import { remotePress } from '../../tools/uat/tv-select.js';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function fourCrews(h) {
   assert.ok(h.maxPhones===4 || h.maxPhones===8);
+  if(h.maxPhones===4) await h.host.setViewportSize({width:1280,height:720});
   await h.createRoom();
   const phones=await startMovingJob(h,true,true,1,4);
   const game=h.host.locator('.ll-game').last();
@@ -24,6 +26,7 @@ export default async function fourCrews(h) {
   assert.ok(boxes[0].right<=boxes[1].left+1 && boxes[0].bottom<=boxes[2].top+1);
   assert.ok(Math.abs(boxes[1].top-boxes[0].top)<2 && Math.abs(boxes[2].left-boxes[0].left)<2);
   assert.ok(Math.abs(boxes[3].left-boxes[1].left)<2 && Math.abs(boxes[3].top-boxes[2].top)<2);
+  await assertQuadRoomCodeClear(h.host);
   await h.shot('four-live-rooms');
   const green=initial.arenas.find(a=>a.team===3);
   const mover=green?.movers[0],carton=green?.items.find(i=>i.id===0);
@@ -43,7 +46,12 @@ export default async function fourCrews(h) {
   const finalHint=h.host.locator('.game-final-hint').filter({hasText:'Continue'});
   await finalHint.waitFor({timeout:240000});
   assert.equal(await game.locator('.ll-report:visible').count(),4);
+  await assertQuadRoomCodeClear(h.host);
   await h.shot('four-receipts');
+  await h.host.setViewportSize({width:1280,height:720});
+  await assertQuadRoomCodeClear(h.host);
+  await h.shot('four-receipts-720p');
+  await h.host.setViewportSize({width:1920,height:1080});
   const results=h.host.getByRole('main',{name:'Results',exact:true});
   await remotePress(h,phone,'Circle',()=>results.isVisible(),'Advance to four crew results',{expect:'group'});
   const ranks=results.locator('.results-ranking > li[data-team]');
