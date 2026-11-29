@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { liftLobby } from '../src';
 import { seatReturning, signal } from '../src/feedback';
 import { advanceLift, initLift } from '../src/rules';
-import { cargoState,receiptCargo } from './manifest';
+import { cargoState,nextRaceCargo,receiptCargo } from './manifest';
 
 const players=[{id:'r',seat:1,name:'R',team:0 as const,colour:'seat-1' as const},
   {id:'b',seat:2,name:'B',team:1 as const,colour:'seat-2' as const}];
@@ -58,4 +58,21 @@ it('names a venue load in the manifest and receipt independently of the ordinary
   load.delivered=true;
   arena.finishTick=20;
   expect(receiptCargo(arena,8).list).toBe('Wayang gong');
+});
+
+it.each([
+  [4,'chiller','crate'],[6,'piano','table'],[8,'sofa','fan'],
+  [9,'signature','chiller'],[10,'signature','washer'],
+] as const)('keeps the stage %i race hint in legal delivery order', (stage,deferred,prerequisite)=>{
+  const arena=initLift(players,{stage},false,null).arenas[0];
+  if(!arena) throw Error('Expected a full arena');
+  const last=arena.items.find(item=>deferred==='signature'?item.signature:item.kind===deferred);
+  const first=arena.items.find(item=>item.kind===prerequisite && !item.signature);
+  if(!last || !first) throw Error('Expected both loads in the authored manifest');
+  arena.items=[last,first];
+  expect(nextRaceCargo(arena,stage)).toBe(first.id);
+  first.delivered=true;
+  expect(nextRaceCargo(arena,stage)).toBe(last.id);
+  last.delivered=true;
+  expect(nextRaceCargo(arena,stage)).toBeUndefined();
 });
