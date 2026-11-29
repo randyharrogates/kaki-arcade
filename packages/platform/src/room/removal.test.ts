@@ -95,3 +95,14 @@ it('PLAT-011 PLAT-034 owner takeover rotates the token and allows both browsers 
   expect(applyPhoneEvent(state, identity(3), { type: 'join', name: null, seatToken: token(7) }, 1004).result.ok).toBe(true);
   expect(applyPhoneEvent(state, identity(8), { type: 'join', name: null, seatToken: token(7) }, 1004).result.ok).toBe(true);
 });
+
+it('PLAT-011 rejects a stale owner tab after a claimed seat is removed and its owner joins anew', () => {
+  const owner = identity(3);
+  let state = applyHostEvent(room(), { type: 'disconnect', seat: 3 }, 1000).state;
+  state = applyPhoneEvent(state, identity(8), { type: 'claim', seat: 3, seatToken: token(9) }, 1001).state;
+  state = applyHostEvent(state, { type: 'remove', seat: 3 }, 1002).state;
+  state = applyPhoneEvent(state, owner, { type: 'join', name: null, seatToken: token(7) }, 1003).state;
+  const stale = applyPhoneEvent(state, { ...owner, connectionId: 'old-tab' }, { type: 'resume', seatToken: token(6) }, 1004);
+  expect(stale.result).toMatchObject({ ok: false, reason: 'seat-expired' });
+  expect(stale.state.players.find(p => p.seat === 3)?.connectionId).toBe(owner.connectionId);
+});
