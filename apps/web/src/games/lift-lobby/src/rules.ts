@@ -1,6 +1,7 @@
 import { fallHazard, stepFalls, type Fall } from './falls';
 import { skillDelivery, skillHint } from './skill-deliveries';
 import { secretAction, secretDoor } from './secret-rooms';
+import { crossingFor } from './timed-crossings';
 import { nextTraffic, trafficSolids, type TrafficTiming } from './traffic';
 import { dispatching, equipmentActive, equipmentHint, runEquipment } from './service-equipment';
 import { crossesStairEdge, stairHeight } from './stairs';
@@ -97,7 +98,7 @@ export interface Best extends Record<string, string | number | boolean> {
 }
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
-  courseVersion?:2|3|4|5|6;
+  courseVersion?:2|3|4|5|6|7;
   previous: LiftRecord;
 }
 export interface CrewSave { records: LiftRecord; characters: number[] }
@@ -108,12 +109,12 @@ export function validCrewSave(value: unknown): value is CrewSave {
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[23456]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value as Record<string, unknown>).every(([key, best]) => /^(?:v[234567]:)?(?:[1-9]|10):(?:(?:coop|versus):[1-8]|versus[34]:[1-8](?::[1-8])?)$/.test(key) && best !== null && typeof best === 'object'
     && 'ticks' in best && typeof best.ticks === 'number' && Number.isInteger(best.ticks) && best.ticks > 0
     && 'medal' in best && ['gold', 'silver', 'bronze'].includes(String(best.medal))
     && 'challenge' in best && typeof best.challenge === 'boolean');
 }
-function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5|6,arenas:readonly Arena[]) {
+function courseKey(stage:number,mode:LiftView['mode'],crew:number,version:1|2|3|4|5|6|7,arenas:readonly Arena[]) {
   const prefix=version===1?'':'v'+String(version)+':';
   if (mode==='versus' && arenas.length>2) {
     const manifestCrew=Math.max(...arenas.map(a=>a.startingCrew));
@@ -206,7 +207,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
   const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
-  const courseVersion = stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
+  const courseVersion = crossingFor(stage) ? 7 : stage.breakawayPane ? 6 : fallHazard(stage) ? 5 : 4;
   for (const arena of arenas) {
     arena.bestTicks = record[courseKey(stage.id,mode,arena.startingCrew,courseVersion,arenas)]?.ticks ?? null;
   }

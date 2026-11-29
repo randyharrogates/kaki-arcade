@@ -73,7 +73,7 @@ it('keeps the resting tilt when straightening a carton would clip the jamb',()=>
   let state=initLift([{id:'a',seat:1,name:'A',colour:'seat-1'}],{stage:1},false,null);
   const box=state.arenas[0]?.items[0],wall=obstacles(getStage(1))[0];
   if(!box||!wall) throw Error('Missing carton or partition');
-  Object.assign(box,{x:9.58,y:3.05,z:.9,vz:-.05,pitch:-.65});
+  Object.assign(box,{x:9.58,y:wall.y,z:.9,vz:-.05,pitch:-.65});
   for(let i=0;i<90;i++) {
     state=advanceLift(state,createTick({}));
     const current=state.arenas[0]?.items[box.id];
