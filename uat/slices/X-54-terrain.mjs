@@ -5,6 +5,13 @@ import { pickGame, tvAction, changeSetting } from '../../tools/uat/tv-select';
 /** @param {import('../../tools/uat/harness').Harness} h */
 export default async function terrain(h) {
   await h.createRoom();
+  // Exercise the 95-point transition with live Gemma and three measured reference clues.
+  // The full-bank rotation tests cover secrets with lower-scoring reference clues.
+  const unseen = new Set(['ambush', 'revival', 'charisma']);
+  await h.host.evaluate(counts => {
+    localStorage.setItem('kaki.host-device.game.turing-terrain.progress-v1',
+      JSON.stringify({ schemaVersion: 1, data: { counts, recent: [] } }));
+  }, bank.map(({ word }) => unseen.has(word) ? 0 : 1));
   /** @type {import("playwright").Page[]} */
   const phones = [];
   for (const name of ['Ari', 'Mei', 'Jo']) {
