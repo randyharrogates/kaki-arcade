@@ -1,0 +1,219 @@
+{
+  "slice": "X-54-terrain",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- X-54-terrain --phones 3 --out full-bank-main-1130",
+  "commit": "3a036aaa24df8ace84cb95102753297b06f343d3",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1196.4666659999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 128.95258300000023,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 173.7529169999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 168.36729099999957,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 179.09100000000035,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 208.24966700000004,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus Setter turns each",
+      "ms": 160.7844580000001,
+      "status": "completed",
+      "notes": {
+        "Focus Setter turns each presses": 1
+      }
+    },
+    {
+      "name": "Change Setter turns each to 1",
+      "ms": 177.02004099999976,
+      "status": "completed",
+      "notes": {
+        "Change Setter turns each to 1 presses": 1
+      }
+    },
+    {
+      "name": "Change Setter turns each to 1",
+      "ms": 184.02224999999999,
+      "status": "completed",
+      "notes": {
+        "Change Setter turns each to 1 presses": 1
+      }
+    },
+    {
+      "name": "Change Setter turns each to 1",
+      "ms": 180.1990420000002,
+      "status": "completed",
+      "notes": {
+        "Change Setter turns each to 1 presses": 1
+      }
+    },
+    {
+      "name": "Change Setter turns each to 1",
+      "ms": 178.2548339999994,
+      "status": "completed",
+      "notes": {
+        "Change Setter turns each to 1 presses": 1
+      }
+    },
+    {
+      "name": "Focus Clue score target",
+      "ms": 175.36974999999984,
+      "status": "completed",
+      "notes": {
+        "Focus Clue score target presses": 1
+      }
+    },
+    {
+      "name": "Change Clue score target to 95",
+      "ms": 179.1910829999997,
+      "status": "completed",
+      "notes": {
+        "Change Clue score target to 95 presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 152.5518749999992,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 185.39341700000114,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 150.82799999999952,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-leader-setup.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-private-setter.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-one-locked.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-simultaneous-winners.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-completed-match.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-leader-setup.jpg",
+    "02-phone1-private-setter.jpg",
+    "03-host-one-locked.jpg",
+    "04-host-simultaneous-winners.jpg",
+    "05-host-completed-match.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-leader-setup.jpg",
+      "bytes": 178755
+    },
+    {
+      "file": "02-phone1-private-setter.jpg",
+      "bytes": 111495
+    },
+    {
+      "file": "03-host-one-locked.jpg",
+      "bytes": 182132
+    },
+    {
+      "file": "04-host-simultaneous-winners.jpg",
+      "bytes": 166237
+    },
+    {
+      "file": "05-host-completed-match.jpg",
+      "bytes": 181306
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2916
+    },
+    {
+      "file": "run.json",
+      "bytes": 4869
+    }
+  ],
+  "totalBytes": 827747,
+  "maxBytes": 12582912
+}

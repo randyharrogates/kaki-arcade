@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## Turing Terrain
+
+- TT-04. All 1,594 setter words are available at every target. Gemma scores each submitted clue, and completed matches retain the host’s word history. [Three-controller match](uat/evidence/X-54-terrain/full-bank-main-1130/REPORT.md)
+
 ## Shift House
 
 - LL-002/003/004/006/009. Ten connected districts add 56–93% more playable floor. Operate job-specific equipment for a dispatch bonus, transport parked light freight on four machines, and ride the estate tram. [Floor plans and gameplay](docs/slices/LL-51-interactive-districts.md)
