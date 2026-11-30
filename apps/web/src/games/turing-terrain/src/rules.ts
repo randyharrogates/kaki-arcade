@@ -17,7 +17,7 @@ interface Seat {
   feedback: string;
   revision: number;
 }
-export interface ScoreRequest { round: number; submitted: number; clue: string; word: string }
+export interface ScoreRequest { round: number; submitted: number; remainingAtSubmission?: number; clue: string; word: string }
 export interface ScoreEvent { round: number; submitted: number; score: number | null }
 interface Clue { text: string; score: number; tick: number }
 export interface TerrainState {
@@ -32,6 +32,7 @@ export interface TerrainState {
   players: readonly Seat[];
   clues: readonly Clue[];
   setterReady: boolean;
+  scoringUnavailable?: boolean;
   remaining: number;
   pending: ScoreRequest | null;
 }
@@ -122,7 +123,7 @@ function updateSeat(state: TerrainState, id: string, change: Partial<Seat>): Ter
 function setPhase(state: TerrainState, phase: TerrainPhase, remaining: number): TerrainState {
   // Permanent departures can end a turn between two simulation ticks.
   const revision = state.players.reduce((latest, player) => Math.max(latest, player.revision), state.revision) + 1;
-  return { ...state, phase, remaining, pending: null, revision };
+  return { ...state, phase, remaining, pending: null, scoringUnavailable: false, revision };
 }
 
 function submit(state: TerrainState, action: PlayerAction): TerrainState {
@@ -137,11 +138,11 @@ function submit(state: TerrainState, action: PlayerAction): TerrainState {
     }
     return updateSeat(state, action.player, { answer: text, feedback: '' });
   }
-  if (state.phase !== 'clue' || state.remaining <= 0 || state.pending || active.setter !== action.player) return state;
+  if (state.phase !== 'clue' || (state.remaining <= 0 && !state.scoringUnavailable) || state.pending || active.setter !== action.player) return state;
   const feedback = clueReason(state, text);
   const next = updateSeat(state, action.player, { feedback });
   if (feedback) return next;
-  return { ...next, pending: { round: state.round, submitted: state.tick, clue: text, word: active.word } };
+  return { ...next, pending: { round: state.round, submitted: state.tick, remainingAtSubmission: state.remaining, clue: text, word: active.word } };
 }
 
 function applyScore(state: TerrainState, event: ScoreEvent | undefined): TerrainState {
@@ -151,13 +152,13 @@ function applyScore(state: TerrainState, event: ScoreEvent | undefined): Terrain
   const belowTarget = event.score !== null && event.score < state.target;
   const checked = updateSeat({ ...state, pending: null }, setterId,
     {
-      feedback: event.score === null ? 'Scoring unavailable. Try your clue again.' : belowTarget ? lowClueFeedback : '',
+      feedback: event.score === null ? 'Gemma unavailable. Clock paused. Retry your clue.' : belowTarget ? lowClueFeedback : '',
     });
-  if (event.score === null) return checked;
+  if (event.score === null) return { ...checked, remaining: request.remainingAtSubmission ?? state.remaining, scoringUnavailable: true };
   const clues = [...checked.clues, { text: request.clue, score: event.score, tick: checked.tick }];
   return event.score >= state.target
     ? setPhase({ ...checked, clues }, 'guess', guessTicks)
-    : { ...checked, clues };
+    : { ...checked, clues, scoringUnavailable: false };
 }
 
 function settleWinners(state: TerrainState): TerrainState {
@@ -211,6 +212,7 @@ export function advanceTerrain(initial: TerrainState, inputs: StepInputs, receip
   // The controls in this batch came from the pre-tick layout. A transition opens a fresh batch.
   if (state.phase !== initial.phase) return state;
   for (const action of inputs.actions) state = submit(state, action);
+  if (state.scoringUnavailable) return state;
   state = { ...state, remaining: Math.max(0, state.remaining - 1) };
   switch (state.phase) {
     case 'clue':

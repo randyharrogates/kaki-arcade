@@ -11,3 +11,11 @@ Review: clean
 ## Requests
 
 Keep this candidate available for comparison with direct model judging. Integration and the paired-device X-54 acceptance run are pending the model choice.
+
+## Gemma-only replacement
+
+The Mac and future game server use the same Gemma 3 4B Ollama endpoint. The readiness request loads the model. Gemma classifies the relationship, then scores within the category. An unrelated judgment receives 1. Invalid, timed-out or unavailable model responses leave the clue unscored. The setter can retry after recovery with the pre-request clock restored. The embedding worker and dictionary rank calculation have been removed.
+
+Targeted middleware, rules and conformance tests passed (43). TypeScript, ESLint and design lint passed. Live Mac readiness and scoring returned 200, and both returned 503 with an unreachable inference endpoint. The previous full-bank reachability measurements above apply only to the retired model. Deployment and paired-device acceptance remain pending.
+
+Review: clean for the Gemma backend and outage handling.

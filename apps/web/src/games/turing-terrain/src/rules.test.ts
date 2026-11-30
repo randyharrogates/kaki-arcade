@@ -208,14 +208,26 @@ describe('Turing Terrain', () => {
     expect(awards).toEqual([150, 200, 200, 0, 150]);
   });
 
+  it('restores time spent waiting on a failed request and pauses until a scored retry', () => {
+    const pending = send({ ...start(), remaining: 240 }, 'Ari', 'Port');
+    const offline = repeat(pending, 600);
+    expect(repeat(offline, 120).remaining).toBe(240);
+    const recovered = score(send(offline, 'Ari', 'Port'), 80);
+    expect(recovered.scoringUnavailable).toBe(false);
+    expect(recovered.remaining).toBe(239);
+  });
+
   it('holds a timely final clue for its receipt and never revives an expired request', () => {
     const pending = send(repeat(start(), 5399), 'Ari', 'Port');
     expect(pending.remaining).toBe(0);
     expect(score(pending, 90).phase).toBe('guess');
     expect(score(pending, 89).phase).toBe('forfeit');
-    expect(score(pending, null).phase).toBe('forfeit');
+    expect(score(pending, null).scoringUnavailable).toBe(true);
     const expired = repeat(pending, 600);
-    expect(expired.phase).toBe('forfeit');
+    expect(expired.scoringUnavailable).toBe(true);
+    expect(expired.phase).toBe('clue');
+    const retry = send(expired, 'Ari', 'Port');
+    expect(score(retry, 90).phase).toBe('guess');
     const stale = step(expired, { gameData: { round: 0, submitted: pending.tick, score: 100 } });
     expect(stale.clues).toEqual([]);
   });

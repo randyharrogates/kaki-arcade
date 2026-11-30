@@ -29,7 +29,7 @@ export function controllerLayout(state: TerrainState, id: string): ControllerLay
   const player = state.players.find(p => p.info.id === id);
   const setter = turn(state).setter === id;
   const revision = Math.max(state.revision, player?.revision ?? 0);
-  const canClue = state.phase === 'clue' && setter && !state.pending && state.remaining > 0;
+  const canClue = state.phase === 'clue' && setter && !state.pending && (state.remaining > 0 || state.scoringUnavailable === true);
   const canGuess = state.phase === 'guess' && !setter && player?.answer === null;
   return {
     privatePick: true, portraitRemote: true, revision, inputEpoch: state.revision,

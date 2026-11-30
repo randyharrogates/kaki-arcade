@@ -2,7 +2,6 @@ import { festivalPreview } from './festival-preview';
 import { rabakzBank } from '@kaki/content-rabakz/vite';
 import { defineConfig, loadEnv } from 'vite';
 import preact from '@preact/preset-vite';
-import { fileURLToPath } from 'node:url';
 import { terrainScorer } from './terrain-scorer';
 import { atlasAssets } from './atlas-assets';
 export default defineConfig(({ mode, command }) => {
@@ -15,7 +14,7 @@ export default defineConfig(({ mode, command }) => {
     } catch { throw new Error('KAKI_SIGNAL_URL must be an absolute HTTP(S) URL; omit it for same-origin production signalling.'); }
   }
   return {
-    plugins: [festivalPreview(), preact(process.env.KAKI_SOAK_PREACT_DEBUG === 'off' ? { devToolsEnabled: false } : {}), rabakzBank(), atlasAssets(), terrainScorer(fileURLToPath(new URL('../..', import.meta.url))), {
+    plugins: [festivalPreview(), preact(process.env.KAKI_SOAK_PREACT_DEBUG === 'off' ? { devToolsEnabled: false } : {}), rabakzBank(), atlasAssets(), terrainScorer(env.KAKI_TERRAIN_OLLAMA_URL ?? process.env.KAKI_TERRAIN_OLLAMA_URL), {
       // REL-006: Vite hoists the entry into head. Load it only after the ES5 preflight.
       name: 'unsupported-entry-guard',
       transformIndexHtml: {

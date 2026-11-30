@@ -122,8 +122,9 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
     data: {
       'semantic-model': async () => {
         const response = await fetch('/api/turing-terrain/ready');
-        if (!response.ok) throw new Error('Turing Terrain needs its local word model. See tools/terrain/README.md.');
+        if (!response.ok) throw new Error('Turing Terrain requires Gemma 3 4B on the game server. See tools/terrain/README.md.');
         const info = await response.json() as { revision: string };
+        if (info.revision !== 'gemma3:4b') throw new Error('Gemma 3 4B is required.');
         return info.revision;
       },
     },
