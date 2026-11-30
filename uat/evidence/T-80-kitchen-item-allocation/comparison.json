@@ -1,0 +1,136 @@
+{
+  "baseline": {
+    "revision": "479c542515ca5d10248187b8a17aeb0a53a0a1df",
+    "build": "production",
+    "browser": "158.0.8127.37",
+    "workload": {
+      "level": "zi-char-full-house",
+      "cooks": 8
+    },
+    "roundSeconds": 211.878946625,
+    "framesMs": {
+      "count": 12708,
+      "median": 16.69999999999709,
+      "p95": 18.39999999999418,
+      "p99": 18.60000000000582,
+      "max": 83.29999999998836,
+      "over50": 1
+    },
+    "refresh": {
+      "samples": 60,
+      "medianMs": 16.699999999999932,
+      "measuredHz": 59.88023952095833,
+      "osRefreshHz": null,
+      "osRefreshHzEnd": null,
+      "guardPassed": false,
+      "guardReason": "OS-reported display refresh rate unknown; requires 60 Hz"
+    },
+    "longTasksMs": {
+      "count": 0,
+      "median": null,
+      "p95": null,
+      "p99": null,
+      "max": null,
+      "over50": 0
+    },
+    "tracedGarbageCollection": {
+      "MinorGC": {
+        "count": 380,
+        "totalMs": 289.71199999999976,
+        "maxMs": 1.953
+      },
+      "MajorGC": {
+        "count": 78,
+        "totalMs": 109.37600000000002,
+        "maxMs": 2.025
+      }
+    },
+    "simulation": {
+      "players": 8,
+      "steps": 12601,
+      "hash": "ddfda9378e8d7854",
+      "complete": true,
+      "stepMs": {
+        "count": 12601,
+        "median": 0.007875000000012733,
+        "p95": 0.01358299999992596,
+        "p99": 0.024540999999999258,
+        "max": 0.14454200000000128,
+        "over50": 0
+      },
+      "assessmentSeeds": [
+        808
+      ],
+      "gameBytesPerStep": 86124.04793270375,
+      "estimated95ErrorBytesPerStep": 329.721182613462,
+      "stateModuleBytesPerStep": 16078.864217125625
+    }
+  },
+  "optimized": {
+    "revision": "3137ad0953215a87f9dd731fb8894b4fcacd6067",
+    "build": "production",
+    "browser": "158.0.8127.37",
+    "workload": {
+      "level": "zi-char-full-house",
+      "cooks": 8
+    },
+    "roundSeconds": 211.917679292,
+    "framesMs": {
+      "count": 12714,
+      "median": 16.69999999999709,
+      "p95": 18.39999999999418,
+      "p99": 18.60000000000582,
+      "max": 33.29999999998836,
+      "over50": 0
+    },
+    "refresh": {
+      "samples": 60,
+      "medianMs": 16.699999999999818,
+      "measuredHz": 59.88023952095874,
+      "osRefreshHz": null,
+      "osRefreshHzEnd": null,
+      "guardPassed": false,
+      "guardReason": "OS-reported display refresh rate unknown; requires 60 Hz"
+    },
+    "longTasksMs": {
+      "count": 0,
+      "median": null,
+      "p95": null,
+      "p99": null,
+      "max": null,
+      "over50": 0
+    },
+    "tracedGarbageCollection": {
+      "MinorGC": {
+        "count": 362,
+        "totalMs": 270.0639999999999,
+        "maxMs": 1.618
+      },
+      "MajorGC": {
+        "count": 74,
+        "totalMs": 103.409,
+        "maxMs": 2.225
+      }
+    },
+    "simulation": {
+      "players": 8,
+      "steps": 12601,
+      "hash": "ddfda9378e8d7854",
+      "complete": true,
+      "stepMs": {
+        "count": 12601,
+        "median": 0.008124999999949978,
+        "p95": 0.013832999999976892,
+        "p99": 0.02520900000013171,
+        "max": 0.15483400000005076,
+        "over50": 0
+      },
+      "assessmentSeeds": [
+        808
+      ],
+      "gameBytesPerStep": 82316.8592968812,
+      "estimated95ErrorBytesPerStep": 322.70283482045323,
+      "stateModuleBytesPerStep": 12579.995238473137
+    }
+  }
+}

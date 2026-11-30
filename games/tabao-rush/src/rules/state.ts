@@ -197,13 +197,19 @@ export interface Inventory {
 }
 
 export function items(state: TabaoState): readonly Item[] {
-  return [...Object.values(state.inventory.held).filter((i): i is Item => i !== undefined),
-    ...Object.values(state.inventory.counters).filter((i): i is Item => i !== undefined),
-    ...Object.values(state.inventory.floor).flatMap((pile) => pile ?? []),
-    ...state.inventory.flights,
-    ...(state.returns ?? []).map((r) => r.item),
-    ...(state.sabo ?? []).map((f) => f.item),
-    ...Object.values(state.stations ?? {}).flatMap((s) => [...(s.content ? [s.content] : []), ...(s.supply ?? [])])].sort((a, b) => a.id - b.id);
+  const all: Item[] = [];
+  const { held, counters, floor, flights } = state.inventory;
+  for (const item of Object.values(held)) if (item) all.push(item);
+  for (const item of Object.values(counters)) if (item) all.push(item);
+  for (const pile of Object.values(floor)) if (pile) for (const item of pile) all.push(item);
+  for (const item of flights) all.push(item);
+  if (state.returns) for (const entry of state.returns) all.push(entry.item);
+  if (state.sabo) for (const entry of state.sabo) all.push(entry.item);
+  if (state.stations) for (const station of Object.values(state.stations)) {
+    if (station.content) all.push(station.content);
+    if (station.supply) for (const item of station.supply) all.push(item);
+  }
+  return all.sort((a, b) => a.id - b.id);
 }
 
 export function inventory(entries: readonly Item[] = []): Inventory {
