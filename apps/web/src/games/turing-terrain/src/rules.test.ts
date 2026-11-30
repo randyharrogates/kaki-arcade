@@ -7,7 +7,6 @@ import { createTuringTerrain } from './index';
 import { controlId, initTerrain, saveWordHistory, turn } from './rules';
 import type { TerrainState } from './rules';
 import bank from './secrets.json';
-import pendingBank from '../../../../../../tools/terrain/expansion-candidates.json';
 
 const players: PlayerInfo[] = ['Ari', 'Mei', 'Jo', 'Lin', 'Bo', 'Sol', 'Rae', 'Cal'].map((name, i) => ({
   id: name, seat: i + 1, name, colour: `seat-${String(i + 1)}` as PlayerInfo['colour'],
@@ -41,7 +40,8 @@ function repeat(state: TerrainState, times: number): TerrainState {
 describe('Turing Terrain', () => {
   it('assigns each normalized answer form to a single secret', () => {
     const forms = new Set<string>();
-    for (const entry of [...bank, ...pendingBank]) {
+    expect(bank.length).toBeGreaterThanOrEqual(1594);
+    for (const entry of bank) {
       expect(entry.forms).toContain(entry.word);
       for (const form of entry.forms) {
         const key = form.normalize('NFKC').trim().toLowerCase();
@@ -60,45 +60,36 @@ describe('Turing Terrain', () => {
     expect(game.settings).toMatchObject({ fields: [{ default: 90, options: Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map(value => ({ value })) }, { default: 5 }] });
   });
 
-  it.each([5, 90, 95, 100])('shuffles and exhausts the eligible vocabulary twice at target %i', target => {
+  it.each(Array.from({ length: 20 }, (_, i) => (i + 1) * 5))('shuffles and exhausts the full vocabulary twice at target %i', target => {
     const settings = { target, turns: 10 };
-    const eligible = bank.filter(entry => entry.maxTarget >= settings.target);
     const first = initTerrain(10, players, settings);
     expect(first.turns).toEqual(initTerrain(10, players, settings).turns);
     expect(first.turns).not.toEqual(initTerrain(11, players, settings).turns);
     expect(saveWordHistory(first).counts.reduce((sum, count) => sum + count, 0)).toBe(1);
     let history: ReturnType<typeof saveWordHistory> = { counts: [], recent: [] };
     const played: string[] = [];
-    while (played.length <= eligible.length * 2) {
+    while (played.length <= bank.length * 2) {
       const match = game.init(10, players, settings, { ...EMPTY_SETUP, saved: history });
       const words = match.turns.map(t => t.word);
       expect(new Set(words).size).toBe(words.length);
       played.push(...words);
       history = saveWordHistory({ ...match, round: words.length - 1 });
     }
-    for (const offset of [0, eligible.length]) {
-      expect(new Set(played.slice(offset, offset + eligible.length)).size).toBe(eligible.length);
+    for (const offset of [0, bank.length]) {
+      expect(new Set(played.slice(offset, offset + bank.length)).size).toBe(bank.length);
     }
     expect(history.counts.reduce((sum, count) => sum + count, 0)).toBe(played.length);
   });
 
-  it('remembers previously ineligible words when lowering the target after a rollover', () => {
-    const high = bank.filter(entry => entry.maxTarget === 100);
-    const lower = bank.filter(entry => entry.maxTarget < 100 && entry.maxTarget >= 5);
-    expect(lower.length).toBeGreaterThan(0);
-    const rollover = initTerrain(1, players, { target: 100, turns: 10 }, high.map(entry => entry.word));
-    const history = saveWordHistory({ ...rollover, round: rollover.turns.length - 1 });
-    const next = initTerrain(1, players, { target: 5, turns: 10 }, history);
-    const fresh = new Set(lower.map(entry => entry.word));
-    expect(next.turns.slice(0, fresh.size).every(t => fresh.has(t.word))).toBe(true);
-  });
-
-  it('deals only verified words through a target-100 rollover, including older saved histories', () => {
-    const eligible = new Set(bank.filter(entry => entry.maxTarget >= 100).map(entry => entry.word));
-    const state = initTerrain(321, players, { target: 100, turns: 10 }, bank.map(entry => entry.word));
-    expect(state.turns).toHaveLength(80);
-    expect(new Set(state.turns.map(t => t.word)).size).toBe(80);
-    expect(state.turns.every(t => eligible.has(t.word))).toBe(true);
+  it('preserves old bank slots and draws unseen additions when the target changes', () => {
+    const previousSize = 619;
+    const oldWords = bank.slice(0, previousSize).map(entry => entry.word);
+    const previousCounts = { counts: oldWords.map(() => 1), recent: [] };
+    const settings = { target: 100, turns: 10 };
+    const state = initTerrain(1, players, settings, previousCounts);
+    expect(state.turns).toEqual(initTerrain(1, players, settings, oldWords).turns);
+    expect(state.turns).toEqual(initTerrain(1, players, { ...settings, target: 5 }, previousCounts).turns);
+    expect(state.turns.every(t => !oldWords.includes(t.word))).toBe(true);
   });
 
   it('shows the word only to the setter, rejects forbidden and repeated clues privately, accepts names', () => {

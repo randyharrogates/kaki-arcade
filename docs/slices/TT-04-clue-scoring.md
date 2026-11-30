@@ -43,3 +43,9 @@ Gemma readiness and scoring both use a 1,024-token context to avoid reloading th
 The expansion was screened for collisions across normalized secret words and their accepted answer forms. Its candidate nouns and some reference clues draw on Princeton WordNet 3.0 (license in tools/terrain/WordNet-LICENSE.txt). Reference clues are offline evaluation data. The Mac's live Gemma results for new secrets admitted under the existing 95-point rule are in uat/evidence/TT-04-clue-scoring/bank-expansion/verified-clues.csv. Other proposals remain in tools/terrain/expansion-candidates.json pending qualification.
 
 Review: clean for deal persistence, mixed-target rollover and model warm-up. The targeted scorer, rules, storage and session-loading suites passed 70 tests. A host refresh during an unfinished match can discard turns since the last save. The expansion's admission audit remains in progress.
+
+## Full setter bank
+
+Randy approved using all 1,594 secrets at every target and removing the 95-point admission rule. The 975 remaining words follow the previous 619 in the live bank so saved slots keep their meanings. The reference-clue tool now reports Gemma scores for offline analysis. The match target applies when scoring submitted clues.
+
+Review: clean. The 85 targeted tests passed, including two full rotations at each of the 20 target settings. TypeScript, changed-file ESLint and design lint passed. The bank contains 3,158 distinct accepted forms. The independent review also exercised the reporting tool with a mock endpoint scoring every clue at 1.

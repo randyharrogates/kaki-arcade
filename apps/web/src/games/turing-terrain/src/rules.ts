@@ -84,9 +84,9 @@ export function saveWordHistory(state: TerrainState): DealHistory {
 export function initTerrain(seed: number, players: readonly PlayerInfo[], settings: TerrainSettings, saved?: unknown): TerrainState {
   const history = readHistory(saved);
   const recent = new Set(history.recent);
-  const eligible = bank.map((entry, id) => ({ entry, id })).filter(({ entry }) => entry.maxTarget >= settings.target);
-  // A stable sort preserves the seeded shuffle among equally fresh, eligible words.
-  const deck = shuffled(createRng(seed), eligible).sort((a, b) =>
+  const pool = bank.map((entry, id) => ({ entry, id }));
+  // A stable sort preserves the seeded shuffle among equally fresh words.
+  const deck = shuffled(createRng(seed), pool).sort((a, b) =>
     (history.counts[a.id] ?? 0) - (history.counts[b.id] ?? 0) || Number(recent.has(a.id)) - Number(recent.has(b.id)));
   const turns: Turn[] = [];
   for (let lap = 0; lap < settings.turns; lap++) {
