@@ -27,25 +27,30 @@ async function request(path = 'score') {
   });
 }
 
-it.each([['UNRELATED', 7], ['IDENTIFYING', 52], ['ASSOCIATED', 93], ['EQUIVALENT', 100], ['UNRELATED', 1]])(
-  'accepts the direct Gemma score for %s at %i', async (category, score) => {
-    upstream.mockResolvedValueOnce(judgment(category)).mockResolvedValueOnce(judgment(JSON.stringify({ score })));
-    expect(await request()).toEqual({ status: 200, body: { score } });
-    const body = upstream.mock.calls[1]?.[1]?.body;
-    if (typeof body !== 'string') throw new Error('Expected Gemma scoring request');
-    const payload = JSON.parse(body) as { format: { properties: { score: unknown } } };
-    expect(payload.format.properties.score).toEqual({ type: 'integer', minimum: 1, maximum: 100 });
-  },
-);
-it('requires the named model for readiness and valid judgments for both scoring calls', async () => {
+it.each([1, 25, 26, 50, 51, 75, 76, 90, 91, 97, 100])('returns the single Gemma semantic similarity score at %i', async score => {
+  upstream.mockResolvedValueOnce(judgment(JSON.stringify({ score })));
+  expect(await request()).toEqual({ status: 200, body: { score } });
+  expect(upstream).toHaveBeenCalledTimes(1);
+  const body = upstream.mock.calls[0]?.[1]?.body;
+  if (typeof body !== 'string') throw new Error('Expected Gemma scoring request');
+  const payload = JSON.parse(body) as { messages: { role: string; content: string }[]; format: { properties: { score: unknown } } };
+  const prompt = payload.messages[0]?.content;
+  for (const term of ['semantic similarity', '1-25%', '26-50%', '51-75%', '76-90%', '91-100%']) {
+    expect(prompt).toContain(term);
+  }
+  expect(payload.messages[1]).toEqual({ role: 'user', content: JSON.stringify({ secret: 'zebra', clue: 'striped equid' }) });
+  expect(payload.format.properties.score).toEqual({ type: 'integer', minimum: 1, maximum: 100 });
+});
+
+it('requires the named model for readiness and a valid scoring response', async () => {
   upstream.mockRejectedValueOnce(new Error('offline'));
   expect((await request('ready')).status).toBe(503);
-  upstream.mockResolvedValueOnce(judgment('UNRELATED', 'different-model'));
+  upstream.mockResolvedValueOnce(judgment('{"score":95}', 'different-model'));
   expect((await request()).status).toBe(503);
-  upstream.mockResolvedValueOnce(judgment('UNKNOWN'));
-  expect((await request()).status).toBe(503);
-  upstream.mockResolvedValueOnce(judgment('IDENTIFYING')).mockResolvedValueOnce(judgment('{"score":101}'));
-  expect((await request()).status).toBe(503);
-  upstream.mockResolvedValueOnce(judgment('ASSOCIATED')).mockRejectedValueOnce(new Error('offline'));
+  for (const content of ['UNKNOWN', '{"score":101}', '{"score":0}', '{"score":80.5}']) {
+    upstream.mockResolvedValueOnce(judgment(content));
+    expect((await request()).status).toBe(503);
+  }
+  upstream.mockRejectedValueOnce(new Error('offline'));
   expect((await request()).status).toBe(503);
 });

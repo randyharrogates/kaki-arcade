@@ -25,3 +25,11 @@ Review: clean for the Gemma backend and outage handling.
 Every valid category now proceeds to the same numeric prompt and schema, allowing any integer from 1 through 100. Missing Gemma or an invalid response still fails the request. The classifier retains the original prompt. In a paired Mac run with 10 new secrets and 10 legal clues per secret, the example-guided variant appended six illustrations (typewriter with ink ribbon or keys strike paper, skunk with forest floor or walking stink bomb, sofa with couch or tidal wave). Each arm used the identical numeric prompt and alternated run order across clues. Both produced 29/40 strong clues at 90+. Among 40 associations or plausible alternatives, 7 reached 90+ without examples and 9 with them. The 20 unrelated controls all stayed below 90 in both arms. Expected clue types are author judgments. Both variants used nine unique scores. See `uat/evidence/TT-04-clue-scoring/prompt-comparison/matrix.csv`.
 
 Review: clean for removing category limits. The verified outgoing schema is identical for every category. Targeted tests passed (47), along with TypeScript, ESLint and design lint.
+
+## Direct semantic similarity
+
+Each submitted clue now receives one Gemma 3 4B semantic similarity judgment. The prompt describes all five requested ranges and covers figurative meaning, similes and exact descriptions. The score is the integer returned by Gemma. Earlier two-call benchmarks above apply to the previous prompt.
+
+Live endpoint checks for umbrella returned 5 for “tax rebate”, 65 for “raincoat” and 76 for “collapsible rain cover”. With Ollama unreachable, readiness and scoring returned 503. All 53 targeted tests, TypeScript, ESLint and design lint passed. The live checks cover three clues, not full-bank target reachability.
+
+Review: clean
