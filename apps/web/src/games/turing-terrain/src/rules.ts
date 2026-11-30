@@ -27,7 +27,8 @@ export interface TerrainState {
   phase: TerrainPhase;
   round: number;
   turns: readonly Turn[];
-  previousWords?: readonly string[];
+  previousWords?: readonly string[]; // Legacy host snapshots.
+  history?: DealHistory;
   target: number;
   players: readonly Seat[];
   clues: readonly Clue[];
@@ -44,40 +45,58 @@ export const lowClueFeedback = 'Below target. Try another clue.';
 export const answersDelay = 39;
 export const revealDuration = 5 * 60;
 
-const vocabulary = new Set(bank.map(entry => entry.word));
+// Bank positions are stable save IDs. Append new entries after the existing bank.
+const slots = new Map(bank.map((entry, index) => [entry.word, index]));
+const recentLimit = 80; // Maximum turns in one match.
+interface DealHistory extends Record<string, number[]> { counts: number[]; recent: number[] }
 
-export function validWordHistory(value: unknown): value is string[] {
-  return Array.isArray(value) && value.length <= vocabulary.size && value.every(word => typeof word === 'string')
+export function validWordHistory(value: unknown): value is string[] | DealHistory {
+  if (Array.isArray(value)) return value.length <= bank.length && value.every(word => typeof word === 'string')
     && new Set(value).size === value.length;
+  if (!value || typeof value !== 'object' || Object.keys(value).length !== 2 || !('counts' in value) || !('recent' in value)) return false;
+  return Array.isArray(value.counts) && value.counts.length <= bank.length
+    && value.counts.every(count => Number.isSafeInteger(count) && count >= 0)
+    && Array.isArray(value.recent) && value.recent.length <= recentLimit
+    && value.recent.every(id => Number.isInteger(id) && id >= 0 && id < bank.length);
 }
 
-export function saveWordHistory(state: TerrainState): string[] {
-  const seen = new Set(state.previousWords);
+function readHistory(value: unknown): DealHistory {
+  if (!validWordHistory(value)) return { counts: [], recent: [] };
+  if (!Array.isArray(value)) return value;
+  const ids = value.flatMap(word => slots.get(word) ?? []);
+  const seen = new Set(ids);
+  return { counts: bank.map((_, index) => Number(seen.has(index))), recent: ids.slice(-recentLimit) };
+}
+
+export function saveWordHistory(state: TerrainState): DealHistory {
+  const previous = state.history ?? readHistory(state.previousWords);
+  const counts = bank.map((_, index) => previous.counts[index] ?? 0);
+  const recent = [...previous.recent];
   for (const { word } of state.turns.slice(0, state.round + 1)) {
-    if (seen.has(word)) seen.clear();
-    seen.add(word);
+    const id = slots.get(word);
+    if (id === undefined) continue;
+    counts[id] = (counts[id] ?? 0) + 1;
+    recent.push(id);
   }
-  return [...seen];
+  return { counts, recent: recent.slice(-recentLimit) };
 }
 
 export function initTerrain(seed: number, players: readonly PlayerInfo[], settings: TerrainSettings, saved?: unknown): TerrainState {
-  const previousWords = validWordHistory(saved) ? saved.filter(word => vocabulary.has(word)) : [];
-  const seen = new Set(previousWords);
-  const recent = new Set(previousWords.slice(-80));
-  const random = shuffled(createRng(seed), bank.filter(entry => entry.maxTarget >= settings.target));
-  // Finish the current cycle first. At rollover, favour words from older matches.
-  const deck = [...random.filter(entry => !seen.has(entry.word)),
-    ...random.filter(entry => seen.has(entry.word) && !recent.has(entry.word)),
-    ...random.filter(entry => recent.has(entry.word))];
+  const history = readHistory(saved);
+  const recent = new Set(history.recent);
+  const eligible = bank.map((entry, id) => ({ entry, id })).filter(({ entry }) => entry.maxTarget >= settings.target);
+  // A stable sort preserves the seeded shuffle among equally fresh, eligible words.
+  const deck = shuffled(createRng(seed), eligible).sort((a, b) =>
+    (history.counts[a.id] ?? 0) - (history.counts[b.id] ?? 0) || Number(recent.has(a.id)) - Number(recent.has(b.id)));
   const turns: Turn[] = [];
   for (let lap = 0; lap < settings.turns; lap++) {
     for (const player of players) {
-      const secret = deck[turns.length];
+      const secret = deck[turns.length]?.entry;
       if (!secret) throw new Error('Turing Terrain has too few unique secrets for the match.');
       turns.push({ setter: player.id, word: secret.word, forms: secret.forms });
     }
   }
-  return { pointUnit: 100, tick: 0, revision: 0, round: 0, turns, previousWords, target: settings.target, phase: 'clue',
+  return { pointUnit: 100, tick: 0, revision: 0, round: 0, turns, history, target: settings.target, phase: 'clue',
     players: players.map(info => seat(info, false)), clues: [], setterReady: false, remaining: clueTicks, pending: null };
 }
 

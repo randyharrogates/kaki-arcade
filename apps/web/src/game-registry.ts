@@ -113,6 +113,10 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
     data: {},
   },
   'turing-terrain': {
+    record: async () => {
+      const { validWordHistory } = await import('./games/turing-terrain/src/rules');
+      return { version: 1, validate: validWordHistory, empty: () => [], savedView: view => view };
+    },
     screen: async () => {
       const table = await import('./games/turing-terrain/host');
       await table.prepareTerrainArt();

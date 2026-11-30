@@ -54,3 +54,14 @@ it('requires the named model for readiness and a valid scoring response', async 
   upstream.mockRejectedValueOnce(new Error('offline'));
   expect((await request()).status).toBe(503);
 });
+
+it('preloads the same context size used to judge the first clue', async () => {
+  upstream.mockResolvedValueOnce(Response.json({ model: 'gemma3:4b', done: true, done_reason: 'load' }));
+  expect((await request('ready')).status).toBe(200);
+  upstream.mockResolvedValueOnce(judgment('{"score":86}'));
+  expect((await request()).status).toBe(200);
+  for (const [, init] of upstream.mock.calls) {
+    if (typeof init?.body !== 'string') throw new Error('Expected a JSON body');
+    expect(JSON.parse(init.body)).toMatchObject({ options: { num_ctx: 1024 } });
+  }
+});

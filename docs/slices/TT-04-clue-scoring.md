@@ -33,3 +33,13 @@ Each submitted clue now receives one Gemma 3 4B semantic similarity judgment. Th
 Live endpoint checks for umbrella returned 5 for “tax rebate”, 65 for “raincoat” and 76 for “collapsible rain cover”. With Ollama unreachable, readiness and scoring returned 503. All 53 targeted tests, TypeScript, ESLint and design lint passed. The live checks cover three clues, not full-bank target reachability.
 
 Review: clean
+
+## Secret rotation and matched Gemma warm-up
+
+The host's game record stores per-secret draw counts and the most recent 80 slots. On Start the shell reads this browser's record, draws a fresh cryptographic match seed, and shuffles the eligible words. The deal takes the least-used eligible words first and avoids the previous 80 on ties. A completed match or an explicit Quit/Setup records only the turns reached. Replay still uses the original seed and starting history. Bank positions are stable record IDs; append new secrets. Older lists of previously seen words and older host snapshots can be read.
+
+Gemma readiness and scoring both use a 1,024-token context to avoid reloading the model with a different context on the first clue. The prompt and score bands are unchanged.
+
+The expansion was screened for collisions across normalized secret words and their accepted answer forms. Its candidate nouns and some reference clues draw on Princeton WordNet 3.0 (license in tools/terrain/WordNet-LICENSE.txt). Reference clues are offline evaluation data. The Mac's live Gemma results for new secrets admitted under the existing 95-point rule are in uat/evidence/TT-04-clue-scoring/bank-expansion/verified-clues.csv. Other proposals remain in tools/terrain/expansion-candidates.json pending qualification.
+
+Review: clean for deal persistence, mixed-target rollover and model warm-up. The targeted scorer, rules, storage and session-loading suites passed 70 tests. A host refresh during an unfinished match can discard turns since the last save. The expansion's admission audit remains in progress.
