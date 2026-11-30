@@ -27,10 +27,16 @@ async function request(path = 'score') {
   });
 }
 
-it('returns only the score selected by Gemma within its judged band', async () => {
-  upstream.mockResolvedValueOnce(judgment('EQUIVALENT')).mockResolvedValueOnce(judgment('{"score":99}'));
-  expect(await request()).toEqual({ status: 200, body: { score: 99 } });
-});
+it.each([['UNRELATED', 7], ['IDENTIFYING', 52], ['ASSOCIATED', 93], ['EQUIVALENT', 100], ['UNRELATED', 1]])(
+  'accepts the direct Gemma score for %s at %i', async (category, score) => {
+    upstream.mockResolvedValueOnce(judgment(category)).mockResolvedValueOnce(judgment(JSON.stringify({ score })));
+    expect(await request()).toEqual({ status: 200, body: { score } });
+    const body = upstream.mock.calls[1]?.[1]?.body;
+    if (typeof body !== 'string') throw new Error('Expected Gemma scoring request');
+    const payload = JSON.parse(body) as { format: { properties: { score: unknown } } };
+    expect(payload.format.properties.score).toEqual({ type: 'integer', minimum: 1, maximum: 100 });
+  },
+);
 it('requires the named model for readiness and valid judgments for both scoring calls', async () => {
   upstream.mockRejectedValueOnce(new Error('offline'));
   expect((await request('ready')).status).toBe(503);
@@ -38,7 +44,7 @@ it('requires the named model for readiness and valid judgments for both scoring 
   expect((await request()).status).toBe(503);
   upstream.mockResolvedValueOnce(judgment('UNKNOWN'));
   expect((await request()).status).toBe(503);
-  upstream.mockResolvedValueOnce(judgment('IDENTIFYING')).mockResolvedValueOnce(judgment('{"score":5}'));
+  upstream.mockResolvedValueOnce(judgment('IDENTIFYING')).mockResolvedValueOnce(judgment('{"score":101}'));
   expect((await request()).status).toBe(503);
   upstream.mockResolvedValueOnce(judgment('ASSOCIATED')).mockRejectedValueOnce(new Error('offline'));
   expect((await request()).status).toBe(503);
