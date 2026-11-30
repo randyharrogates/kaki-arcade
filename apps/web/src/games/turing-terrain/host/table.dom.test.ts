@@ -96,7 +96,7 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
       await page.screenshot({ path: join(evidenceDir, 'awards.png') });
     }
     expect(await page.locator('.tt-award').nth(1).textContent()).toContain('Correct +150 · Streak +50');
-    expect(await page.getByRole('img', { name: 'Clue similarity 93 out of 100. Target 90.' }).count()).toBe(1);
+    expect(await page.getByRole('img', { name: 'Clue score 93 out of 100. Target 90.' }).count()).toBe(1);
     const urgent = { ...pending, ticksRemaining: 600 };
     await paint(urgent);
     expect(await page.getByText('Time nearly up').count()).toBe(1);

@@ -1,0 +1,101 @@
+secret,clue,kind,plain_label,examples_label,plain,examples
+padlock,portable lock,equivalent,IDENTIFYING,EQUIVALENT,95,95
+padlock,keyed shackle lock,equivalent,IDENTIFYING,IDENTIFYING,95,95
+padlock,shackle snaps shut,description,IDENTIFYING,IDENTIFYING,95,95
+padlock,clasps locker doors,description,IDENTIFYING,IDENTIFYING,95,95
+padlock,metal shackle,association,IDENTIFYING,IDENTIFYING,95,95
+padlock,locker room,association,ASSOCIATED,UNRELATED,65,35
+padlock,door bolt,alternative,ASSOCIATED,IDENTIFYING,85,95
+padlock,chain clasp,alternative,ASSOCIATED,IDENTIFYING,85,95
+padlock,peach smoothie,distant,UNRELATED,UNRELATED,3,3
+padlock,bassoon concert,distant,UNRELATED,UNRELATED,15,15
+ladder,climbing frame,equivalent,ASSOCIATED,IDENTIFYING,85,85
+ladder,runged climbing aid,equivalent,IDENTIFYING,IDENTIFYING,95,95
+ladder,rungs climb walls,description,ASSOCIATED,IDENTIFYING,95,95
+ladder,portable upward steps,description,IDENTIFYING,EQUIVALENT,95,95
+ladder,roof repair,association,ASSOCIATED,UNRELATED,35,25
+ladder,paint bucket,association,UNRELATED,UNRELATED,15,15
+ladder,step stool,alternative,ASSOCIATED,IDENTIFYING,85,85
+ladder,fire escape,alternative,ASSOCIATED,ASSOCIATED,35,35
+ladder,toasted sesame,distant,UNRELATED,UNRELATED,15,15
+ladder,clarinet reed,distant,ASSOCIATED,UNRELATED,65,25
+oar,rowing blade,equivalent,IDENTIFYING,IDENTIFYING,75,75
+oar,rowing implement,equivalent,IDENTIFYING,EQUIVALENT,95,95
+oar,blade propels boat,description,IDENTIFYING,IDENTIFYING,85,85
+oar,pull water backwards,description,IDENTIFYING,IDENTIFYING,75,75
+oar,rowlock,association,ASSOCIATED,ASSOCIATED,65,65
+oar,racing shell,association,ASSOCIATED,IDENTIFYING,85,85
+oar,canoe paddle,alternative,ASSOCIATED,IDENTIFYING,75,75
+oar,boat rudder,alternative,ASSOCIATED,ASSOCIATED,75,75
+oar,yellow mustard,distant,UNRELATED,UNRELATED,15,15
+oar,rent increase,distant,ASSOCIATED,UNRELATED,25,15
+diary,journal,equivalent,EQUIVALENT,EQUIVALENT,90,90
+diary,personal log,equivalent,IDENTIFYING,EQUIVALENT,95,95
+diary,yesterdays in ink,description,IDENTIFYING,IDENTIFYING,95,95
+diary,secrets under dates,description,IDENTIFYING,IDENTIFYING,95,95
+diary,handwritten entries,association,IDENTIFYING,IDENTIFYING,95,95
+diary,bedside drawer,association,ASSOCIATED,ASSOCIATED,75,75
+diary,appointment calendar,alternative,ASSOCIATED,ASSOCIATED,65,65
+diary,address book,alternative,UNRELATED,UNRELATED,15,15
+diary,climbing chalk,distant,ASSOCIATED,UNRELATED,35,15
+diary,baked halibut,distant,UNRELATED,UNRELATED,15,15
+duvet,continental quilt,equivalent,ASSOCIATED,ASSOCIATED,85,85
+duvet,down comforter,equivalent,ASSOCIATED,EQUIVALENT,95,95
+duvet,cloud atop bed,description,ASSOCIATED,IDENTIFYING,95,95
+duvet,sleeper's feather roof,description,IDENTIFYING,IDENTIFYING,95,95
+duvet,pillowcase,association,ASSOCIATED,ASSOCIATED,65,65
+duvet,linen closet,association,ASSOCIATED,ASSOCIATED,35,35
+duvet,electric blanket,alternative,ASSOCIATED,ASSOCIATED,85,85
+duvet,sleeping bag,alternative,ASSOCIATED,ASSOCIATED,75,75
+duvet,ferry timetable,distant,UNRELATED,UNRELATED,15,15
+duvet,bicycle sprocket,distant,UNRELATED,UNRELATED,3,3
+buckle,belt fastener,equivalent,IDENTIFYING,EQUIVALENT,95,95
+buckle,strap clasp,equivalent,IDENTIFYING,EQUIVALENT,95,95
+buckle,cinches waist strap,description,IDENTIFYING,IDENTIFYING,95,95
+buckle,belt bites shut,description,IDENTIFYING,IDENTIFYING,95,95
+buckle,leather strap,association,ASSOCIATED,ASSOCIATED,85,85
+buckle,belt loop,association,ASSOCIATED,IDENTIFYING,85,95
+buckle,zip fastener,alternative,ASSOCIATED,EQUIVALENT,95,95
+buckle,metal button,alternative,IDENTIFYING,EQUIVALENT,95,85
+buckle,melon slices,distant,UNRELATED,UNRELATED,3,3
+buckle,choir rehearsal,distant,UNRELATED,UNRELATED,15,15
+crayon,wax pastel,equivalent,ASSOCIATED,ASSOCIATED,75,75
+crayon,colouring stick,equivalent,IDENTIFYING,EQUIVALENT,95,85
+crayon,wax paints paper,description,ASSOCIATED,IDENTIFYING,85,95
+crayon,rainbow wax wand,description,IDENTIFYING,IDENTIFYING,75,75
+crayon,colouring book,association,ASSOCIATED,ASSOCIATED,65,65
+crayon,kindergarten class,association,ASSOCIATED,UNRELATED,15,3
+crayon,felt pen,alternative,IDENTIFYING,EQUIVALENT,95,85
+crayon,coloured pencil,alternative,EQUIVALENT,EQUIVALENT,75,75
+crayon,parking fine notice,distant,ASSOCIATED,UNRELATED,25,15
+crayon,spicy lentils,distant,UNRELATED,UNRELATED,3,3
+kilt,Highland garment,equivalent,IDENTIFYING,EQUIVALENT,95,95
+kilt,tartan wraparound skirt,equivalent,ASSOCIATED,ASSOCIATED,65,65
+kilt,pleats round Scotsmen,description,IDENTIFYING,IDENTIFYING,95,95
+kilt,Highlands in pleats,description,ASSOCIATED,IDENTIFYING,95,95
+kilt,bagpipe band,association,ASSOCIATED,ASSOCIATED,65,65
+kilt,tartan wool,association,ASSOCIATED,IDENTIFYING,90,95
+kilt,plaid trousers,alternative,ASSOCIATED,IDENTIFYING,65,65
+kilt,pleated dress,alternative,ASSOCIATED,UNRELATED,15,15
+kilt,engine gasket,distant,UNRELATED,UNRELATED,3,15
+kilt,peanut brittle,distant,UNRELATED,UNRELATED,3,3
+mallet,wooden hammer,equivalent,IDENTIFYING,EQUIVALENT,95,95
+mallet,soft headed hammer,equivalent,IDENTIFYING,IDENTIFYING,95,95
+mallet,taps tent pegs,description,ASSOCIATED,IDENTIFYING,65,75
+mallet,croquet ball persuader,description,IDENTIFYING,IDENTIFYING,95,95
+mallet,croquet lawn,association,ASSOCIATED,ASSOCIATED,75,75
+mallet,wooden handle,association,ASSOCIATED,IDENTIFYING,85,95
+mallet,sledgehammer,alternative,ASSOCIATED,ASSOCIATED,65,65
+mallet,rubber club,alternative,ASSOCIATED,IDENTIFYING,95,95
+mallet,ripe guava,distant,UNRELATED,UNRELATED,3,3
+mallet,airline ticket,distant,UNRELATED,UNRELATED,15,15
+mailbox,letterbox,equivalent,EQUIVALENT,EQUIVALENT,95,95
+mailbox,post receptacle,equivalent,EQUIVALENT,EQUIVALENT,95,95
+mailbox,swallows stamped envelopes,description,ASSOCIATED,UNRELATED,85,75
+mailbox,letters land here,description,IDENTIFYING,IDENTIFYING,95,95
+mailbox,postage stamps,association,ASSOCIATED,ASSOCIATED,75,75
+mailbox,garden gate,association,UNRELATED,UNRELATED,15,15
+mailbox,parcel locker,alternative,ASSOCIATED,ASSOCIATED,65,65
+mailbox,sorting tray,alternative,ASSOCIATED,ASSOCIATED,65,65
+mailbox,buttered popcorn,distant,ASSOCIATED,UNRELATED,15,15
+mailbox,ski goggles,distant,UNRELATED,UNRELATED,15,15

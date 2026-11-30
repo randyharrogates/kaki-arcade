@@ -5,6 +5,7 @@
     "festival-preview.ts",
     "atlas-assets.ts",
     "terrain-scorer.ts",
+    "terrain-scorer.test.ts",
     "atlas-assets.test.ts"
   ]
 }

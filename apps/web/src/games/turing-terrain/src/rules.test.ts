@@ -38,6 +38,20 @@ function repeat(state: TerrainState, times: number): TerrainState {
 }
 
 describe('Turing Terrain', () => {
+  it('assigns each normalized answer form to a single secret', () => {
+    const forms = new Set<string>();
+    expect(bank.length).toBeGreaterThanOrEqual(1594);
+    for (const entry of bank) {
+      expect(entry.forms).toContain(entry.word);
+      for (const form of entry.forms) {
+        const key = form.normalize('NFKC').trim().toLowerCase();
+        expect(key).toBe(form);
+        expect(forms.has(key), form).toBe(false);
+        forms.add(key);
+      }
+    }
+  });
+
   it('draws fresh nouns for a complete 8-seat, 10-turn rotation and defaults to five turns', () => {
     const state = initTerrain(98765, players, { target: 95, turns: 10 });
     expect(state.turns).toHaveLength(80);
@@ -46,24 +60,36 @@ describe('Turing Terrain', () => {
     expect(game.settings).toMatchObject({ fields: [{ default: 90, options: Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map(value => ({ value })) }, { default: 5 }] });
   });
 
-  it('shuffles by match seed and exhausts the vocabulary across saved matches', () => {
-    const settings = { target: 90, turns: 10 };
-    expect(bank.length).toBeGreaterThanOrEqual(580);
+  it.each(Array.from({ length: 20 }, (_, i) => (i + 1) * 5))('shuffles and exhausts the full vocabulary twice at target %i', target => {
+    const settings = { target, turns: 10 };
     const first = initTerrain(10, players, settings);
     expect(first.turns).toEqual(initTerrain(10, players, settings).turns);
     expect(first.turns).not.toEqual(initTerrain(11, players, settings).turns);
-    expect(saveWordHistory(first)).toEqual([turn(first).word]);
-    let history: string[] = [];
+    expect(saveWordHistory(first).counts.reduce((sum, count) => sum + count, 0)).toBe(1);
+    let history: ReturnType<typeof saveWordHistory> = { counts: [], recent: [] };
     const played: string[] = [];
-    while (played.length <= bank.length) {
+    while (played.length <= bank.length * 2) {
       const match = game.init(10, players, settings, { ...EMPTY_SETUP, saved: history });
       const words = match.turns.map(t => t.word);
       expect(new Set(words).size).toBe(words.length);
       played.push(...words);
       history = saveWordHistory({ ...match, round: words.length - 1 });
     }
-    expect(new Set(played.slice(0, bank.length)).size).toBe(bank.length);
-    expect(history).toEqual(played.slice(bank.length));
+    for (const offset of [0, bank.length]) {
+      expect(new Set(played.slice(offset, offset + bank.length)).size).toBe(bank.length);
+    }
+    expect(history.counts.reduce((sum, count) => sum + count, 0)).toBe(played.length);
+  });
+
+  it('preserves old bank slots and draws unseen additions when the target changes', () => {
+    const previousSize = 619;
+    const oldWords = bank.slice(0, previousSize).map(entry => entry.word);
+    const previousCounts = { counts: oldWords.map(() => 1), recent: [] };
+    const settings = { target: 100, turns: 10 };
+    const state = initTerrain(1, players, settings, previousCounts);
+    expect(state.turns).toEqual(initTerrain(1, players, settings, oldWords).turns);
+    expect(state.turns).toEqual(initTerrain(1, players, { ...settings, target: 5 }, previousCounts).turns);
+    expect(state.turns.every(t => !oldWords.includes(t.word))).toBe(true);
   });
 
   it('shows the word only to the setter, rejects forbidden and repeated clues privately, accepts names', () => {
@@ -200,14 +226,26 @@ describe('Turing Terrain', () => {
     expect(awards).toEqual([150, 200, 200, 0, 150]);
   });
 
+  it('restores time spent waiting on a failed request and pauses until a scored retry', () => {
+    const pending = send({ ...start(), remaining: 240 }, 'Ari', 'Port');
+    const offline = repeat(pending, 600);
+    expect(repeat(offline, 120).remaining).toBe(240);
+    const recovered = score(send(offline, 'Ari', 'Port'), 80);
+    expect(recovered.scoringUnavailable).toBe(false);
+    expect(recovered.remaining).toBe(239);
+  });
+
   it('holds a timely final clue for its receipt and never revives an expired request', () => {
     const pending = send(repeat(start(), 5399), 'Ari', 'Port');
     expect(pending.remaining).toBe(0);
     expect(score(pending, 90).phase).toBe('guess');
     expect(score(pending, 89).phase).toBe('forfeit');
-    expect(score(pending, null).phase).toBe('forfeit');
+    expect(score(pending, null).scoringUnavailable).toBe(true);
     const expired = repeat(pending, 600);
-    expect(expired.phase).toBe('forfeit');
+    expect(expired.scoringUnavailable).toBe(true);
+    expect(expired.phase).toBe('clue');
+    const retry = send(expired, 'Ari', 'Port');
+    expect(score(retry, 90).phase).toBe('guess');
     const stale = step(expired, { gameData: { round: 0, submitted: pending.tick, score: 100 } });
     expect(stale.clues).toEqual([]);
   });

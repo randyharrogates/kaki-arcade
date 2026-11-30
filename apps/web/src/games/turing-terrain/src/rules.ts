@@ -17,7 +17,7 @@ interface Seat {
   feedback: string;
   revision: number;
 }
-export interface ScoreRequest { round: number; submitted: number; clue: string; word: string }
+export interface ScoreRequest { round: number; submitted: number; remainingAtSubmission?: number; clue: string; word: string }
 export interface ScoreEvent { round: number; submitted: number; score: number | null }
 interface Clue { text: string; score: number; tick: number }
 export interface TerrainState {
@@ -27,11 +27,13 @@ export interface TerrainState {
   phase: TerrainPhase;
   round: number;
   turns: readonly Turn[];
-  previousWords?: readonly string[];
+  previousWords?: readonly string[]; // Legacy host snapshots.
+  history?: DealHistory;
   target: number;
   players: readonly Seat[];
   clues: readonly Clue[];
   setterReady: boolean;
+  scoringUnavailable?: boolean;
   remaining: number;
   pending: ScoreRequest | null;
 }
@@ -43,40 +45,58 @@ export const lowClueFeedback = 'Below target. Try another clue.';
 export const answersDelay = 39;
 export const revealDuration = 5 * 60;
 
-const vocabulary = new Set(bank.map(entry => entry.word));
+// Bank positions are stable save IDs. Append new entries after the existing bank.
+const slots = new Map(bank.map((entry, index) => [entry.word, index]));
+const recentLimit = 80; // Maximum turns in one match.
+interface DealHistory extends Record<string, number[]> { counts: number[]; recent: number[] }
 
-export function validWordHistory(value: unknown): value is string[] {
-  return Array.isArray(value) && value.length <= vocabulary.size && value.every(word => typeof word === 'string')
+export function validWordHistory(value: unknown): value is string[] | DealHistory {
+  if (Array.isArray(value)) return value.length <= bank.length && value.every(word => typeof word === 'string')
     && new Set(value).size === value.length;
+  if (!value || typeof value !== 'object' || Object.keys(value).length !== 2 || !('counts' in value) || !('recent' in value)) return false;
+  return Array.isArray(value.counts) && value.counts.length <= bank.length
+    && value.counts.every(count => Number.isSafeInteger(count) && count >= 0)
+    && Array.isArray(value.recent) && value.recent.length <= recentLimit
+    && value.recent.every(id => Number.isInteger(id) && id >= 0 && id < bank.length);
 }
 
-export function saveWordHistory(state: TerrainState): string[] {
-  const seen = new Set(state.previousWords);
+function readHistory(value: unknown): DealHistory {
+  if (!validWordHistory(value)) return { counts: [], recent: [] };
+  if (!Array.isArray(value)) return value;
+  const ids = value.flatMap(word => slots.get(word) ?? []);
+  const seen = new Set(ids);
+  return { counts: bank.map((_, index) => Number(seen.has(index))), recent: ids.slice(-recentLimit) };
+}
+
+export function saveWordHistory(state: TerrainState): DealHistory {
+  const previous = state.history ?? readHistory(state.previousWords);
+  const counts = bank.map((_, index) => previous.counts[index] ?? 0);
+  const recent = [...previous.recent];
   for (const { word } of state.turns.slice(0, state.round + 1)) {
-    if (seen.has(word)) seen.clear();
-    seen.add(word);
+    const id = slots.get(word);
+    if (id === undefined) continue;
+    counts[id] = (counts[id] ?? 0) + 1;
+    recent.push(id);
   }
-  return [...seen];
+  return { counts, recent: recent.slice(-recentLimit) };
 }
 
 export function initTerrain(seed: number, players: readonly PlayerInfo[], settings: TerrainSettings, saved?: unknown): TerrainState {
-  const previousWords = validWordHistory(saved) ? saved.filter(word => vocabulary.has(word)) : [];
-  const seen = new Set(previousWords);
-  const recent = new Set(previousWords.slice(-80));
-  const random = shuffled(createRng(seed), bank);
-  // Finish the current cycle first. At rollover, favour words from older matches.
-  const deck = [...random.filter(entry => !seen.has(entry.word)),
-    ...random.filter(entry => seen.has(entry.word) && !recent.has(entry.word)),
-    ...random.filter(entry => recent.has(entry.word))];
+  const history = readHistory(saved);
+  const recent = new Set(history.recent);
+  const pool = bank.map((entry, id) => ({ entry, id }));
+  // A stable sort preserves the seeded shuffle among equally fresh words.
+  const deck = shuffled(createRng(seed), pool).sort((a, b) =>
+    (history.counts[a.id] ?? 0) - (history.counts[b.id] ?? 0) || Number(recent.has(a.id)) - Number(recent.has(b.id)));
   const turns: Turn[] = [];
   for (let lap = 0; lap < settings.turns; lap++) {
     for (const player of players) {
-      const secret = deck[turns.length];
+      const secret = deck[turns.length]?.entry;
       if (!secret) throw new Error('Turing Terrain has too few unique secrets for the match.');
       turns.push({ setter: player.id, word: secret.word, forms: secret.forms });
     }
   }
-  return { pointUnit: 100, tick: 0, revision: 0, round: 0, turns, previousWords, target: settings.target, phase: 'clue',
+  return { pointUnit: 100, tick: 0, revision: 0, round: 0, turns, history, target: settings.target, phase: 'clue',
     players: players.map(info => seat(info, false)), clues: [], setterReady: false, remaining: clueTicks, pending: null };
 }
 
@@ -122,7 +142,7 @@ function updateSeat(state: TerrainState, id: string, change: Partial<Seat>): Ter
 function setPhase(state: TerrainState, phase: TerrainPhase, remaining: number): TerrainState {
   // Permanent departures can end a turn between two simulation ticks.
   const revision = state.players.reduce((latest, player) => Math.max(latest, player.revision), state.revision) + 1;
-  return { ...state, phase, remaining, pending: null, revision };
+  return { ...state, phase, remaining, pending: null, scoringUnavailable: false, revision };
 }
 
 function submit(state: TerrainState, action: PlayerAction): TerrainState {
@@ -137,11 +157,11 @@ function submit(state: TerrainState, action: PlayerAction): TerrainState {
     }
     return updateSeat(state, action.player, { answer: text, feedback: '' });
   }
-  if (state.phase !== 'clue' || state.remaining <= 0 || state.pending || active.setter !== action.player) return state;
+  if (state.phase !== 'clue' || (state.remaining <= 0 && !state.scoringUnavailable) || state.pending || active.setter !== action.player) return state;
   const feedback = clueReason(state, text);
   const next = updateSeat(state, action.player, { feedback });
   if (feedback) return next;
-  return { ...next, pending: { round: state.round, submitted: state.tick, clue: text, word: active.word } };
+  return { ...next, pending: { round: state.round, submitted: state.tick, remainingAtSubmission: state.remaining, clue: text, word: active.word } };
 }
 
 function applyScore(state: TerrainState, event: ScoreEvent | undefined): TerrainState {
@@ -151,13 +171,13 @@ function applyScore(state: TerrainState, event: ScoreEvent | undefined): Terrain
   const belowTarget = event.score !== null && event.score < state.target;
   const checked = updateSeat({ ...state, pending: null }, setterId,
     {
-      feedback: event.score === null ? 'Scoring unavailable. Try your clue again.' : belowTarget ? lowClueFeedback : '',
+      feedback: event.score === null ? 'Gemma unavailable. Clock paused. Retry your clue.' : belowTarget ? lowClueFeedback : '',
     });
-  if (event.score === null) return checked;
+  if (event.score === null) return { ...checked, remaining: request.remainingAtSubmission ?? state.remaining, scoringUnavailable: true };
   const clues = [...checked.clues, { text: request.clue, score: event.score, tick: checked.tick }];
   return event.score >= state.target
     ? setPhase({ ...checked, clues }, 'guess', guessTicks)
-    : { ...checked, clues };
+    : { ...checked, clues, scoringUnavailable: false };
 }
 
 function settleWinners(state: TerrainState): TerrainState {
@@ -211,6 +231,7 @@ export function advanceTerrain(initial: TerrainState, inputs: StepInputs, receip
   // The controls in this batch came from the pre-tick layout. A transition opens a fresh batch.
   if (state.phase !== initial.phase) return state;
   for (const action of inputs.actions) state = submit(state, action);
+  if (state.scoringUnavailable) return state;
   state = { ...state, remaining: Math.max(0, state.remaining - 1) };
   switch (state.phase) {
     case 'clue':

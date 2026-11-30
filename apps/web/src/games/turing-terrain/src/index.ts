@@ -10,7 +10,7 @@ export type { TerrainView } from './view-types';
 
 const settings: SettingsSchema<TerrainSettings> = {
   fields: [
-    { id: 'target', kind: 'choice', label: 'Similarity target', options: Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map(value => ({ value, label: String(value) })), default: 90 },
+    { id: 'target', kind: 'choice', label: 'Clue score target', options: Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map(value => ({ value, label: String(value) })), default: 90 },
     { id: 'turns', kind: 'number', label: 'Setter turns each', min: 1, max: 10, step: 1, default: 5 },
   ],
 };
