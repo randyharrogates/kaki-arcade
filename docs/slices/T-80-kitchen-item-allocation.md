@@ -12,6 +12,8 @@ Review: clean. The independent reviewer checked all eight item sources, older sn
 
 ## Requests
 
-Compare a complete eight-cook production round after integration with the recorded renderer trace. The isolated allocation measurement establishes no end-to-end frame or collection result.
+The requested comparison is complete on the current-main issue branch. Two full eight-controller production shifts used the same live 3D stage and input routine. Host frame intervals were 18.4 ms at p95 in both rounds. A seed-matched simulation produced identical final states and used 4.4% fewer game-attributed bytes per step with the change. The historical 16.4 ms collection did not recur in the current baseline. [Measurements and reproduction](../../uat/evidence/T-80-kitchen-item-allocation/current-main.md)
 
 The item, station and versus suites passed all 82 tests, including deterministic one- and eight-cook conformance and all three team arenas. Changed-file lint passed.
+
+The current-main rerun passed 88 of 89 inventory, station, versus and conformance tests, including the one- and eight-cook whole-match check. The existing TR-054 solo selector membership replay remained unfinished at 40,000 steps on both revisions. TypeScript, changed-file ESLint and design lint passed. Review: clean for the current implementation and the before/after evidence.

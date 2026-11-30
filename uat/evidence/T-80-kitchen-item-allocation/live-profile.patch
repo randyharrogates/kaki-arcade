@@ -1,0 +1,66 @@
+--- a/uat/perf/t80-round-profile.mjs
++++ b/uat/perf/t80-round-profile.mjs
+@@ -2,7 +2,7 @@
+ import { open, readFile, writeFile } from 'node:fs/promises';
+ import { join } from 'node:path';
+ import { gunzipSync } from 'node:zlib';
+-import kitchen from './tabao-rush-console.mjs';
++import kitchen from './t80-kitchen-workload.mjs';
+
+ /** @typedef {{name:string,cat:string,ph:string,pid:number,tid:number,ts:number,dur?:number}} TraceEvent */
+ /** @param {import('playwright').CDPSession} session @param {string} path */
+@@ -28,7 +28,7 @@
+
+ /** @type {import('../../tools/perf/browser.ts').Scenario} */
+ const scenario = {
+-  name: 'tabao-rush-round-profile',
++  name: 't80-round-profile',
+   busiestRound: true,
+   frameReason: 'Diagnostic round with V8 tracing enabled. Use the separate uninstrumented match for PERF-001.',
+   async run(h, capture) {
+--- a/uat/perf/t80-kitchen-workload.mjs
++++ b/uat/perf/t80-kitchen-workload.mjs
+@@ -1,12 +1,14 @@
++import { pickGame, tvAction } from '../../tools/uat/tv-select';
++import { readyPhones, enterLevelPlay } from '../../tools/uat/cook-picker';
+ /** @typedef {typeof import('../../games/tabao-rush/dev/console-perf.ts')} ConsolePerf */
+ import assert from 'node:assert/strict';
+ import { writeFile } from 'node:fs/promises';
+ import { join } from 'node:path';
+-import { joinPhones, start, stick } from '../slices/T-17-one-level.mjs';
++import { joinPhones, chooseLevel, stick } from '../slices/T-17-one-level.mjs';
+ import { armPhoneFeedback } from '../../tools/perf/action-timing';
+ /** @type {import('../../tools/perf/browser.ts').Scenario} */
+ const scenario={
+-  name:'tabao-rush-console',
++  name:'t80-kitchen-workload',
+   // Measure the full-house kitchen with eight cooks through the production selector.
+   busiestRound:true,
+   async run(h,capture) {
+@@ -29,11 +31,21 @@
+         window.__perfEmit=(stage,player,sequence)=>window.__kakiPerfRecord?.({marker:'kaki-perf-timing-v1',stage,player,sequence,frame,epochMs:performance.timeOrigin+performance.now()});
+       });
+     }
+-    await start(h,phones,7);
+-    const textures=await h.host.locator('[data-tr-texture-bytes]').evaluate(node=>({runtimeDecodedBytes:Number(/** @type {HTMLElement} */(node).dataset.trTextureBytes),manifestDecodedBytes:Number(/** @type {HTMLElement} */(node).dataset.trManifestTextureBytes)}));
+-    assert.ok(textures.runtimeDecodedBytes>0&&textures.runtimeDecodedBytes<=256_000_000);
+-    assert.ok(textures.manifestDecodedBytes>0&&textures.manifestDecodedBytes<=256_000_000);
+-    await writeFile(join(h.evidence,'texture-memory.json'),JSON.stringify({requirement:'PERF-024',level:'zi-char-full-house',budgetBytes:256_000_000,...textures},null,2)+'\n');
++    const leader=phones[0];assert.ok(leader);
++    await pickGame(h,leader,'tabao-rush');
++    await tvAction(h,leader,'Start');
++    await chooseLevel(h,leader,'zi-char-full-house');
++    await readyPhones(phones,h.host);
++    await enterLevelPlay(phones,h.host);
++    const stage = h.host.locator('.full-kitchen[data-full-stage]');
++    await stage.waitFor();
++    const setting = await stage.evaluate(node => {
++      const view = Reflect.get(node,'currentView');
++      return {level:view.level.id, cooks:view.cooks.length};
++    });
++    assert.equal(setting.level,'zi-char-full-house');
++    assert.equal(setting.cooks,8);
++    await writeFile(join(h.evidence,'workload.json'),JSON.stringify(setting));
+     await capture.roundStart();
+     const began=performance.now();let sequence=0;
+     // Complete the real 210 s round, including >= 60 s of input on every phone.
